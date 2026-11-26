@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Konjugations-Elfmeter - Herr Emad Rashad</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:#0b3d2e;color:#fff;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:10px}
+.brand{display:flex;align-items:center;gap:10px;background:#fff;color:#222;border-radius:14px;padding:6px 10px}
+.logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#000 33%,#d00 33% 66%,#ffce00 66%);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:10px;text-shadow:0 0 3px #000}
+.brand b{font-size:15px}.brand span{font-size:13px;color:#555}
+h1{font-size:26px;margin:14px 0 4px;text-align:center}
+.card{background:#14634a;border-radius:16px;padding:14px;margin-top:10px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px}
+.big{width:100%;padding:14px;font-size:19px;font-weight:800;background:#ffce00;color:#222;margin-top:8px}
+.big.alt{background:#fff}
+input{width:100%;padding:10px;font-size:17px;border-radius:10px;border:0;margin-top:6px}
+.score{display:flex;gap:8px;justify-content:space-between;align-items:stretch}
+.sc{flex:1;text-align:center;border-radius:12px;padding:6px;background:#0d4b39;border:3px solid transparent;font-weight:700}
+.sc.on{border-color:#ffce00;background:#1b7a5a}.sc big{display:block;font-size:26px}
+.pitch{position:relative;height:210px;margin-top:10px;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(0deg,#2e9e4f 0 28px,#35ad57 28px 56px)}
+.goal{position:absolute;left:50%;top:14px;width:240px;height:100px;margin-left:-120px;border:5px solid #fff;border-bottom:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0 2px,transparent 2px 10px)}
+.keeper{position:absolute;left:50%;top:48px;width:46px;margin-left:-23px;text-align:center;transition:transform .45s ease;line-height:1}
+.ball{position:absolute;left:50%;bottom:14px;margin-left:-16px;width:32px;height:32px;transition:all .55s cubic-bezier(.2,.8,.3,1);line-height:1}
+.msg{position:absolute;left:0;right:0;bottom:50px;text-align:center;font-size:30px;font-weight:900;text-shadow:0 2px 6px #000;opacity:0;transition:opacity .2s}
+.q{text-align:center;font-size:30px;font-weight:800;margin:12px 0 2px}
+.q small{display:block;font-size:15px;font-weight:600;color:#cfe}
+.hint{text-align:center;font-size:14px;color:#cfe;min-height:20px}
+.opts{display:grid;gap:8px;margin-top:8px}
+.opts button{padding:14px;font-size:22px;font-weight:800;background:#fff;color:#16463a}
+.opts button.ok{background:#4cd964;color:#003}.opts button.bad{background:#ff5a5a;color:#fff}
+.kb{margin-top:10px}.kr{display:flex;gap:5px;margin-bottom:5px;justify-content:center}.kk{flex:1;max-width:52px;padding:12px 0;background:#0d4b39;color:#fff;font-size:20px;font-weight:700;border-radius:10px}
+.typein{display:flex;gap:8px}.typein input{font-size:22px;margin:0}
+.typein button{padding:0 18px;background:#ffce00;font-weight:800;font-size:18px}
+.prog{height:8px;background:#0d4b39;border-radius:6px;margin-top:8px;overflow:hidden}.prog i{display:block;height:100%;background:#ffce00}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}td,th{border:1px solid #2c8a6a;padding:5px;text-align:center}
+.foot{text-align:center;font-size:12px;color:#9cb;margin:14px 0}
+.row{display:flex;gap:8px}.row button{flex:1}
+.hide{display:none}
+</style></head><body><div class="wrap">
+<a id="bk" href="/teacher" style="display:none;text-align:center;margin:6px 0 0;background:rgba(0,0,0,.35);color:#fff;font:600 13px sans-serif;padding:6px 10px;border-radius:12px;text-decoration:none">← Zurück</a><div class="brand"><img src="/g/er4-logo.png" alt="ER4" width="38" height="38" style="width:38px;height:38px;object-fit:contain"><div><b>Herr Emad Rashad</b><br><span>01005192530</span></div></div>
+
+<div id="menu">
+<h1>Konjugations-Elfmeter</h1>
+<div class="hint">Jede Frage ist ein Elfmeter. Richtig = Tor. Falsch = Torwart hält!</div>
+<div class="card">
+<b>Modus</b>
+<div class="row"><button class="big" id="mSolo">Solo (1 Spieler)</button><button class="big alt" id="mTeam">2 Teams</button></div>
+<div id="pname"><input id="pn" maxlength="30" placeholder="Dein Name" autocomplete="off"></div><div id="names" class="hide"><input id="n1" maxlength="30" placeholder="Name Team 1" autocomplete="off"><input id="n2" maxlength="30" placeholder="Name Team 2" autocomplete="off"></div><div id="nmsg" role="status" style="color:#ffd24a;font-size:14px;min-height:18px;text-align:center"></div>
+<b style="display:block;margin-top:10px">Verben</b>
+<div id="verbs" class="hint" style="color:#fff;font-size:15px">kommen · wohnen · spielen · gehen · lernen · sein · sprechen · haben</div>
+<button class="big" id="start">Los! 30 Fragen</button>
+<button class="big alt" id="tbl">Tabellen ansehen</button>
+</div></div>
+
+<div id="tables" class="hide"><div class="card" id="tbox"></div><button class="big" id="back1">Zurück</button></div>
+
+<div id="game" class="hide">
+<div class="score"><div class="sc" id="s1"></div><div class="sc" id="s2"></div></div>
+<div class="prog"><i id="bar"></i></div>
+<div class="pitch"><div class="goal"></div><div class="keeper" id="gk"><svg width="46" height="52" viewBox="0 0 46 52"><circle cx="23" cy="8" r="7" fill="#f2c9a0"/><rect x="13" y="15" width="20" height="22" rx="5" fill="#ff7a00"/><rect x="14" y="37" width="7" height="14" fill="#222"/><rect x="25" y="37" width="7" height="14" fill="#222"/><path d="M13 19L3 6M33 19L43 6" stroke="#ff7a00" stroke-width="6" stroke-linecap="round"/><circle cx="3" cy="5" r="5" fill="#ffee00"/><circle cx="43" cy="5" r="5" fill="#ffee00"/></svg></div><div class="ball" id="ball"><svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#fff" stroke="#222" stroke-width="2"/><polygon points="16,9 22,13.5 20,20.5 12,20.5 10,13.5" fill="#222"/><path d="M16 9V1M22 13.5l8-3M20 20.5l5 7M12 20.5l-5 7M10 13.5l-8-3" stroke="#222" stroke-width="2"/></svg></div><div class="msg" id="msg"></div></div>
+<div class="q" id="q"></div><div class="hint" id="hint"></div>
+<div id="ans"></div>
+<div id="endrow" style="text-align:center;margin-top:14px"><button id="endbtn" style="padding:10px 18px;background:transparent;color:#fff;border:2px solid #fff8;font-weight:700;font-size:16px">Spiel beenden</button></div>
+</div>
+
+<div id="end" class="hide"><h1 id="eh"></h1><div class="card" id="eb" style="text-align:center;font-size:20px"></div><div class="card" id="wrongs"></div><div class="card" id="sendbox" style="text-align:center;margin-top:10px"><input id="sname" maxlength="30" placeholder="Dein Name" style="width:80%;padding:10px;border-radius:10px;border:0;font:inherit;text-align:center"><button class="big" id="sendbtn" style="margin-top:8px">Ergebnis an Herrn Emad senden</button><div id="sendmsg" role="status" style="margin-top:6px;font-size:14px;min-height:18px"></div></div><button class="big" id="again">Nochmal spielen</button></div>
+<div class="foot">Herr Emad Rashad · 01005192530</div>
+</div>
+<script>
+const V={
+kommen:{s:'komm',f:['komme','kommst','kommt','kommen','kommt'],en:'to come'},
+wohnen:{s:'wohn',f:['wohne','wohnst','wohnt','wohnen','wohnt'],en:'to live'},
+spielen:{s:'spiel',f:['spiele','spielst','spielt','spielen','spielt'],en:'to play'},
+gehen:{s:'geh',f:['gehe','gehst','geht','gehen','geht'],en:'to go'},
+lernen:{s:'lern',f:['lerne','lernst','lernt','lernen','lernt'],en:'to learn'},
+sein:{f:['bin','bist','ist','sind','seid'],en:'to be'},
+sprechen:{f:['spreche','sprichst','spricht','sprechen','sprecht'],en:'to speak'},
+haben:{f:['habe','hast','hat','haben','habt'],en:'to have'}};
+const P=[['ich'],['du'],['er','sie','es'],['wir','Sie','sie'],['ihr']];
+const PL=['ich','du','er/sie/es','wir/Sie/sie','ihr'];
+// sentences: [before, verb, personIndex, after, capital]
+const S=[
+['Ich','kommen',0,'aus Ägypten.'],['Er','lernen',2,'Englisch und Deutsch.'],['Rana','spielen',2,'gern Fußball.'],
+['','kommen',1,'du aus Deutschland?'],['Wo','wohnen',1,'du?'],['Wir','lernen',3,'Deutsch und Englisch.'],
+['Julia','spielen',2,'gern Fußball.'],['','gehen',3,'wir heute in die Schule?'],['Lina','wohnen',2,'in Bremen.'],
+['Er','kommen',2,'aus der Türkei.'],
+['Ich','sein',0,'Lehrer.'],['Du','sein',1,'Schüler.'],['Wir','sein',3,'in der Klasse.'],['Ihr','sein',4,'Freunde.'],
+['Er','haben',2,'einen Bruder.'],['Was','haben',1,'du am Montag?'],['Ihr','haben',4,'am Mittwoch Deutsch.'],['Wir','haben',3,'am Montag Deutsch.'],
+['Er','sprechen',2,'Arabisch.'],['Du','sprechen',1,'sehr gut Deutsch.'],['Ihr','sprechen',4,'Englisch.'],['Ich','sprechen',0,'Deutsch und Arabisch.'],
+['Sie (höflich)','sprechen',3,'Türkisch.'],['Anna','sprechen',2,'Deutsch.']];
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const $=id=>document.getElementById(id);
+let mode='solo',Q=[],qi=0,sc=[0,0],names=['Team 1','Team 2'],wrong=[],timer=null,locked=false;
+function distract(v,pi){const c=V[v].f[pi];let pool=[...new Set(V[v].f)].filter(x=>x!==c);
+ const extra=[];if(V[v].s){extra.push(V[v].s+'t',V[v].s+'e')}else extra.push(v);
+ pool=sh(pool.concat(extra.filter(x=>x!==c&&!pool.includes(x))));
+ // keep distractors that are real other forms first
+ return pool.slice(0,2)}
+function build(){
+ const forms=[];Object.keys(V).forEach(v=>[0,1,2,3,4].forEach(p=>forms.push({t:'form',v,p})));
+ const sen=S.map(s=>({t:'sen',v:s[1],p:s[2],s}));
+ // 20 forms (balanced: >=2 per verb), 10 sentences
+ let f=[];Object.keys(V).forEach(v=>f.push(...sh(forms.filter(x=>x.v===v)).slice(0,2)));
+ const rest=sh(forms.filter(x=>!f.includes(x)));f.push(...rest.slice(0,4));
+ let s=sh(sen).slice(0,10);
+ Q=sh(f.concat(s));
+ Q.forEach(q=>{q.ans=V[q.v].f[q.p];q.opts=sh([q.ans,...distract(q.v,q.p)])});
+ // sentence capital: starts sentence
+}
+function kbd(A,single){var rows=['qwertzuiop','asdfghjkl','yxcvbnm'],h='<div class="kb">';
+ rows.forEach(function(r){h+='<div class="kr">'+[].map.call(r,function(c){return '<button class="kk">'+c+'</button>'}).join('')+'</div>'});
+ h+='<div class="kr"><button class="kk">ä</button><button class="kk">ö</button><button class="kk">ü</button><button class="kk">ß</button><button class="kk" id="kbk" style="flex:1.6">⌫</button></div></div>';
+ A.insertAdjacentHTML('beforeend',h);var t=$('ti');t.readOnly=true;t.setAttribute('inputmode','none');
+ A.querySelectorAll('.kk').forEach(function(b){b.onclick=function(){if(b.id==='kbk'){t.value=t.value.slice(0,-1)}else if(single){t.value=b.textContent}else{t.value+=b.textContent}}})}
+function show(id){['menu','tables','game','end'].forEach(x=>$(x).classList.toggle('hide',x!==id))}
+function tone(f,d,ty='sine'){try{const a=window._ac||(window._ac=new (window.AudioContext||window.webkitAudioContext)());const o=a.createOscillator(),g=a.createGain();o.type=ty;o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d)}catch(e){}}
+function head(){
+ const t=mode==='team';
+ $('s1').innerHTML=(t?names[0]:'Punkte')+'<big>'+sc[0]+'</big>';
+ $('s2').classList.toggle('hide',!t);$('s2').innerHTML=names[1]+'<big>'+sc[1]+'</big>';
+ $('s1').classList.toggle('on',t&&qi%2===0);$('s2').classList.toggle('on',t&&qi%2===1);
+ $('bar').style.width=(qi/30*100)+'%'}
+function next(){
+ clearTimeout(timer);locked=false;
+ if(qi>=30)return finish();
+ head();const q=Q[qi];
+ const ball=$('ball'),gk=$('gk');ball.style.cssText='';gk.style.transform='';$('msg').style.opacity=0;
+ let who=mode==='team'?names[qi%2]+' schießt! ':'';
+ let h;
+ if(q.t==='form'){const pr=P[q.p][Math.random()*P[q.p].length|0];
+  const lab=pr==='sie'?(q.p===2?' (Singular)':' (Plural)'):pr==='Sie'?' (höflich)':'';
+  $('q').innerHTML=pr+lab+' ___ <small style="display:inline;font-size:.6em">('+q.v+')</small>';q.show=pr+' '+q.ans}
+ else{const s=q.s;const pr=s[0];
+  $('q').innerHTML=(pr?pr+' ':'')+'___ '+s[3]+' <small style="display:inline;font-size:.6em">('+q.v+')</small>';
+  q.show=(pr?pr+' ':'')+q.ans+' '+s[3]}
+ $('hint').textContent=(qi+1)+' / 30  '+who;
+ const A=$('ans');A.innerHTML='';
+ if(qi%3===2){ // type-in round
+  A.innerHTML='<div class="typein"><input id="ti" autocomplete="off" autocapitalize="none" placeholder="Schreib das Verb"><button id="ok">OK</button></div>';kbd(A,false);
+  const go=()=>answer($('ti').value.trim());$('ok').onclick=go;$('ti').onkeydown=e=>{if(e.key==='Enter')go()};
+ }else{
+  const d=document.createElement('div');d.className='opts';
+  q.opts.forEach(o=>{const b=document.createElement('button');b.textContent=(q.t==='sen'&&q.s[0]===''?cap(o):o);b.onclick=()=>answer(o,b);d.appendChild(b)});
+  A.appendChild(d)}
+}
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+function answer(val,btn){
+ if(locked)return;if(!val)return;locked=true;
+ const q=Q[qi];const ok=val.toLowerCase()===q.ans.toLowerCase();
+ const A=$('ans');
+ A.querySelectorAll('.opts button').forEach(b=>{if(b.textContent.toLowerCase()===q.ans.toLowerCase())b.classList.add('ok');else if(b===btn)b.classList.add('bad');b.disabled=true});
+ if(A.querySelector('.typein')){$('ti').disabled=true;$('ti').style.background=ok?'#4cd964':'#ff5a5a'}
+ const ball=$('ball'),gk=$('gk'),msg=$('msg');
+ const tx=(Math.random()<.5?-1:1)*(40+Math.random()*50);
+ if(ok){ball.style.transform='translate('+tx+'px,-150px) scale(.6) rotate(540deg)';gk.style.transform='translateX('+(-tx*1.1)+'px)';msg.textContent='TOR!';msg.style.color='#ffce00';sc[mode==='team'?qi%2:0]++;tone(660,.15);setTimeout(()=>tone(880,.25),150)}
+ else{ball.style.transform='translate('+tx*.3+'px,-130px) scale(.7)';gk.style.transform='translateX('+(tx*.3)+'px) scale(1.4)';msg.textContent='GEHALTEN!';msg.style.color='#ff8a8a';tone(180,.4,'sawtooth');wrong.push({q:q.show,mine:val,who:mode==='team'?names[qi%2]:''});
+  $('hint').innerHTML='Richtig: <b style="color:#fff;font-size:18px">'+q.show+'</b>'}
+ msg.style.opacity=1;head();$('s1').querySelector('big').textContent=sc[0];
+ qi++;timer=setTimeout(next,2000);
+}
+var PART=null;function base(){return typeof NQ==='undefined'?30:NQ}function tots(){var n=PART===null?base():PART;if(mode==='solo')return[n,n];return PART===null?[base()/2,base()/2]:[Math.ceil(PART/2),Math.floor(PART/2)]}
+function finish(){
+ qi=30;head();show('end');var T=tots();$('sname').value=names[0];$('sname').style.display='none';$('sendbtn').style.display='none';$('sendbtn').disabled=false;$('sendmsg').textContent='Ergebnis wird gesendet …';setTimeout(function(){$('sendbtn').click()},50);$('sendbox').style.display='';
+ if(mode==='solo'){$('eh').textContent=PART!==null?'Spiel beendet':sc[0]>=24?'Weltklasse!':sc[0]>=15?'Gut gespielt!':'Weiter üben!';$('eb').innerHTML='Ergebnis: <b>'+sc[0]+' / '+T[0]+'</b>'}
+ else{const w=sc[0]===sc[1]?'Unentschieden!':(sc[0]>sc[1]?names[0]:names[1])+' gewinnt!';$('eh').textContent=w;$('eb').innerHTML=names[0]+': <b>'+sc[0]+' / '+T[0]+'</b><br>'+names[1]+': <b>'+sc[1]+' / '+T[1]+'</b>'}
+ $('wrongs').innerHTML=wrong.length?'<b>Nochmal ansehen:</b>'+wrong.map(w=>'<div style="margin-top:6px">'+(w.who?w.who+': ':'')+'<s style="color:#f99">'+w.mine+'</s> → <b>'+w.q+'</b></div>').join(''):'<b>'+((tots()[0]+(tots()[1]||0))===0?'Kein Ergebnis':'Alles richtig!')+'</b>';
+ tone(523,.2);setTimeout(()=>tone(659,.2),200);setTimeout(()=>tone(784,.4),400)}
+function nameOk(){var m=$('nmsg');m.textContent='';if(mode==='solo'){var v=$('pn').value.trim();if(!v){m.textContent='Bitte erst deinen Namen eintragen';return false}$('n1').value=v;return true}var a=$('n1').value.trim(),b=$('n2').value.trim();if(!a||!b){m.textContent='Bitte beide Teamnamen eintragen';return false}return true}
+function setMode(m){mode=m;$('pname').classList.toggle('hide',m!=='solo');$('names').classList.toggle('hide',m!=='team');$('mSolo').className='big'+(m==='solo'?'':' alt');$('mTeam').className='big'+(m==='team'?'':' alt')}
+$('mSolo').onclick=()=>setMode('solo');$('mTeam').onclick=()=>setMode('team');
+$('start').onclick=()=>{if(!nameOk())return;PART=null;names=[$('n1').value||'Team 1',$('n2').value||'Team 2'];sc=[0,0];qi=0;wrong=[];build();show('game');next()};
+$('again').onclick=()=>show('menu');
+$('tbl').onclick=()=>{let h='';Object.keys(V).forEach(v=>{h+='<table><tr><th colspan=2>'+v+'</tr>'+V[v].f.map((f,i)=>'<tr><td>'+PL[i]+'</td><td><b>'+f+'</b></td></tr>').join('')+'</table>'});$('tbox').innerHTML=h;show('tables')};
+$('back1').onclick=()=>show('menu');
+setMode('solo');
+</script><script>if(/[?&]from=teacher/.test(location.search))document.getElementById("bk").style.display="block"</script><script>
+(function(){var PRESET=location.pathname.split('/')[2];
+document.getElementById('sendbtn').onclick=async function(){
+ var n=(mode==='team'?names[0]:document.getElementById('sname').value.trim()),msg=document.getElementById('sendmsg');
+ if(!n){msg.textContent='Bitte erst deinen Namen eintragen';return}
+ this.disabled=true;
+ try{
+  var r=await fetch('/api/preset/'+PRESET+'/result',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:n,correct:sc[0],total:tots()[0],mode:mode,name2:mode==='team'?names[1]:undefined,score2:mode==='team'?sc[1]:undefined,wrong:wrong.map(function(w){return{q:String(w.q),mine:String(w.mine)}})})});
+  msg.textContent=r.ok?'\u2713 Gesendet! Herr Emad kann dein Ergebnis jetzt sehen.':'Fehler — bitte nochmal auf Senden tippen.';if(!r.ok){this.disabled=false;this.style.display=''}
+ }catch(e){msg.textContent='Kein Internet — Ergebnis nicht gesendet.';this.disabled=false;this.style.display=''}
+};})();
+</script><script>(function(){var $=function(i){return document.getElementById(i)};
+var EB=$('endbtn'),EC=document.createElement('div');EC.style.cssText='display:none;margin-top:6px;font-weight:700';EC.innerHTML='Wirklich beenden? <button id="endyes" style="padding:10px 18px;margin:4px;background:#ffd000;color:#222;border:0;border-radius:10px;font-weight:700;font-size:16px">Ja</button><button id="endno" style="padding:10px 18px;margin:4px;background:#fff;color:#222;border:0;border-radius:10px;font-weight:700;font-size:16px">Nein</button>';EB.parentNode.appendChild(EC);EB.onclick=function(){EB.style.display='none';EC.style.display='block'};$('endno').onclick=function(){EC.style.display='none';EB.style.display=''};$('endyes').onclick=function(){EC.style.display='none';EB.style.display='';clearTimeout(timer);locked=true;PART=qi;finish()};})();</script>
+</body></html>

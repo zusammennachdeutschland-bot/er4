@@ -1,0 +1,18 @@
+name = "deutsch-spielen"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+html_handling = "drop-trailing-slash"
+run_worker_first = ["/api/*"]
+[[d1_databases]]
+binding = "DB"
+database_name = "deutsch-spielen"
+database_id = "22eafd21-b0d3-4aad-8eb1-c9c428046c9e"
+[triggers]
+crons = ["17 3 * * *"]
+[observability]
+enabled = false
+# secrets (set with wrangler secret put, never committed): TEACHER_PASSWORD, SESSION_SECRET
