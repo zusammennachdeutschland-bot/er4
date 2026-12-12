@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>العب — ER4</title>
+<style>
+:root{--navy:#1d4e74;--gold:#8a6d1c;--ink:#14202b;--muted:#5b6a78;--line:#dbe3ea;--ok:#1a8f5a;--bad:#b43c3c;--sky:#0b1c33}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,system-ui,sans-serif;background:#eef2f6;color:var(--ink);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:26px 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;width:100%;max-width:560px}
+h1{font-size:21px;margin:0 0 12px;text-align:center}
+p{margin:0 0 10px;color:var(--muted);font-size:13px;text-align:center}
+button{font:inherit;cursor:pointer;border:0}
+.mode{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:#f7fafc;color:var(--ink);text-align:right}
+.mode b{display:block;font-size:17px}
+.mode span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.mode .ico{width:44px;height:44px;flex:0 0 44px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#e7eef5}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin:8px 0;padding:13px;border:1px solid var(--line);border-radius:14px;background:#f7fafc;color:var(--ink);text-align:right;font-size:15px}
+.setrow small{color:var(--muted);font-size:12px;white-space:nowrap}
+.primary{width:100%;margin-top:12px;padding:14px;border-radius:14px;background:var(--navy);color:#fff;font-weight:800}
+.ghost{background:#e7edf3;color:var(--ink)}
+.track{position:relative;height:104px;border-radius:16px;background:linear-gradient(160deg,#0b1c33,#123152);overflow:hidden;margin:6px 0 10px}
+.starfield{position:absolute;inset:0;overflow:hidden}
+.starfield .sl{position:absolute;top:0;bottom:0;width:200%;background-repeat:repeat;animation:drift linear infinite}
+.starfield .s1{background-image:radial-gradient(1.5px 1.5px at 20px 18px,#fff,transparent),radial-gradient(1.5px 1.5px at 90px 70px,#cfe4ff,transparent),radial-gradient(1px 1px at 150px 40px,#fff,transparent),radial-gradient(1.5px 1.5px at 210px 84px,#fff,transparent),radial-gradient(1px 1px at 260px 22px,#dbe9ff,transparent);opacity:.75;animation-duration:9s}
+.starfield .s2{background-image:radial-gradient(2px 2px at 40px 60px,#fff,transparent),radial-gradient(1px 1px at 130px 30px,#fff,transparent),radial-gradient(2px 2px at 200px 70px,#e6f0ff,transparent);opacity:.5;animation-duration:5.5s}
+@keyframes drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+.glow{position:absolute;right:4px;top:24px;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle,#ffe9a8 0%,rgba(255,214,107,.45) 45%,transparent 70%);opacity:0;transition:opacity .4s}
+.glow.on{opacity:1;animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.18);opacity:1}}
+.rail{position:absolute;left:14px;right:14px;top:58px;height:2px;background:rgba(255,255,255,.25)}
+.rail b{position:absolute;top:-3px;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25);transform:translateX(-4px)}
+.rail b.on{background:#ffd66b;box-shadow:0 0 8px #ffd66b}
+.moon{position:absolute;right:8px;top:34px;width:40px;height:40px}
+.ship{position:absolute;top:28px;left:0;width:34px;height:34px;transform:translate3d(6px,0,0);transition:transform .62s cubic-bezier(.18,.9,.22,1);will-change:transform}
+.ship svg{animation:bob 2.2s ease-in-out infinite}
+.ship.go svg{animation:pop .5s}
+.flame{position:absolute;left:12px;top:26px;width:10px;height:14px;border-radius:50% 50% 60% 60%;background:linear-gradient(#ffd66b,#ff8a3d 55%,rgba(255,90,60,0));filter:blur(1px);opacity:.9;transform-origin:50% 0;animation:flame .22s steps(2) infinite}
+@keyframes flame{0%{transform:scaleY(.75) scaleX(.9)}100%{transform:scaleY(1.25) scaleX(1.05)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.ship.no{animation:shake .4s}
+.flame{position:absolute;top:30px;left:6px;width:34px;height:34px;transition:left .55s cubic-bezier(.2,.9,.25,1);opacity:0}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.22) rotate(-6deg)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
+.top b{color:var(--navy);font-size:17px}
+.bar{height:7px;border-radius:5px;background:#dfe7ee;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--navy);width:100%;transition:width .2s linear}
+.qimg{display:block;margin:6px auto 4px;max-height:150px;max-width:100%;border-radius:12px;background:#fff}
+.q{font-size:20px;font-weight:800;line-height:1.5;direction:ltr;text-align:center;margin:8px 0 4px}
+.ar{text-align:center;color:var(--muted);font-size:12px;margin-bottom:8px}
+.opt{display:block;width:100%;margin:7px 0;padding:13px;border:1px solid var(--line);border-radius:13px;background:#f7fafc;color:var(--ink);font-size:17px;direction:ltr;text-align:center}
+.opt.right{background:#e7f7ee;border-color:var(--ok);color:#0d6b43;font-weight:800}
+.opt.wrong{background:#fdecec;border-color:var(--bad);color:#8e2f2f;font-weight:800}
+.msg{text-align:center;font-size:16px;font-weight:800;margin-top:6px;min-height:24px}
+.streak{display:inline-block;padding:3px 10px;border-radius:10px;background:#fff5da;color:var(--gold);font-weight:800;font-size:12px}
+.big{font-size:36px;font-weight:900;text-align:center;color:var(--navy);margin:6px 0}
+.best{text-align:center;color:var(--gold);font-weight:800;margin-top:6px;font-size:14px}
+.mute{position:fixed;top:10px;left:10px;z-index:9;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(20,32,43,.08)}
+.mute.off #wave1,.mute.off #wave2{display:none}
+.mute.off{opacity:.6}
+.hide{display:none!important}
+.scene{position:relative;height:150px;border-radius:16px;overflow:hidden;margin:4px 0 8px;background:linear-gradient(160deg,#0b1c33,#123152)}
+.scene .starfield{position:absolute;inset:0;overflow:hidden}
+.tw .skyline{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 30px 24px,#fff,transparent),radial-gradient(1.5px 1.5px at 140px 40px,#cfe4ff,transparent),radial-gradient(1.5px 1.5px at 220px 18px,#fff,transparent),radial-gradient(1px 1px at 280px 46px,#fff,transparent);opacity:.55}
+.tw .ground{position:absolute;left:0;right:0;bottom:0;height:24px;background:#17324f}
+.tw .slot{position:absolute;bottom:20px;width:32px;height:32px;border-radius:8px;border:1px dashed rgba(255,255,255,.3);display:flex;align-items:flex-end;justify-content:center;transition:transform .3s,background .3s,border-color .3s}
+.tw .slot.built{border-style:solid;background:rgba(255,214,107,.14);border-color:rgba(255,214,107,.75)}
+.tw .slot.built::after{content:'';width:16px;height:20px;border-radius:3px 3px 0 0;background:linear-gradient(#ffd66b,#c98f1e);box-shadow:0 0 10px rgba(255,214,107,.45)}
+.tw .slot.pop{animation:pop .5s}
+.tw .lv{position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-size:10px;color:#ffd66b;font-weight:800;white-space:nowrap}
+.tw .enemy{position:absolute;bottom:28px;left:-18px;width:15px;height:15px;border-radius:50%;background:#ff7b7b;opacity:0;transition:transform .55s linear,opacity .25s}
+.tw .enemy.live{opacity:1}
+.tw .beam{position:absolute;height:3px;background:linear-gradient(90deg,rgba(255,214,107,0),#ffd66b);opacity:0;transform-origin:left center;border-radius:3px}
+.tw .beam.on{animation:beamfade .45s}
+@keyframes beamfade{0%{opacity:1}100%{opacity:0}}
+.tw .wave{position:absolute;top:8px;right:12px;font-size:12px;color:#ffd66b;font-weight:800}
+.gq .bar2{position:absolute;top:8px;right:12px;font-size:12px;color:#ffd66b;font-weight:800}
+.gq .chests{position:absolute;left:0;right:0;top:44px;display:flex;justify-content:center;gap:8px}
+.ch{position:relative;width:46px;height:38px;border-radius:8px;background:linear-gradient(#8a5a24,#5e3c17);border:1px solid rgba(255,214,107,.45);transition:background .3s,box-shadow .3s;perspective:90px}
+.ch .lid{position:absolute;left:-1px;right:-1px;top:-1px;height:12px;border-radius:8px 8px 0 0;background:linear-gradient(#c08a3a,#8a5a24);border:1px solid rgba(255,214,107,.5);transform-origin:bottom;transition:transform .38s}
+.ch.open .lid{transform:translateY(-13px) rotateX(55deg)}
+.ch.open{background:linear-gradient(#ffd66b,#e0a52a);box-shadow:0 0 14px rgba(255,214,107,.6)}
+.ch .coin{position:absolute;left:50%;top:2px;transform:translate(-50%,0);font-size:12px;font-weight:800;color:#ffd66b;opacity:0}
+.ch.open .coin{animation:coinup .9s}
+@keyframes coinup{0%{opacity:0;transform:translate(-50%,0)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
+.rd .asphalt{position:absolute;left:0;right:0;top:74px;height:42px;background:#1a2b40;border-top:2px solid rgba(255,255,255,.12);border-bottom:2px solid rgba(255,255,255,.12)}
+.rd .dash{position:absolute;top:93px;left:0;width:200%;height:3px;background:repeating-linear-gradient(90deg,#ffd66b 0 16px,transparent 16px 34px);animation:roll 1.6s linear infinite}
+.rd.fast .dash{animation-duration:.5s}
+@keyframes roll{from{transform:translateX(0)}to{transform:translateX(-34px)}}
+.rd .car{position:absolute;top:78px;left:0;width:38px;height:26px;transform:translate3d(6px,0,0);transition:transform .6s cubic-bezier(.18,.9,.22,1);will-change:transform}
+.rd .flag{position:absolute;right:4px;top:66px;width:26px;height:34px}
+.rd .glowc{position:absolute;right:0;top:62px;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle,#ffe9a8 0%,rgba(255,214,107,.4) 45%,transparent 70%);opacity:0;transition:opacity .4s}
+.rd .glowc.on{opacity:1;animation:pulse2 1.1s ease-in-out infinite}
+
+
+.scene.rk{height:252px;background:linear-gradient(180deg,#040a16 0%,#0b1c33 55%,#153a5e 100%)}
+.scene.rk .starfield{position:absolute;inset:0;overflow:hidden}
+.scene.rk .starfield .sl{position:absolute;left:0;right:0;top:0;bottom:auto;width:100%;height:200%;background-size:96px 96px;background-repeat:repeat;animation-name:fall;animation-timing-function:linear;animation-iteration-count:infinite;opacity:.9}
+@keyframes fall{from{transform:translate3d(0,-50%,0)}to{transform:translate3d(0,0,0)}}
+.scene.rk .moon{position:absolute;top:8px;right:auto;left:50%;margin-left:-23px;width:46px;height:46px;transition:transform .5s}
+.scene.rk .moon.near{transform:scale(1.12)}
+.scene.rk .pad{position:absolute;bottom:0;left:0;right:0;height:15px;background:#17324f;border-top:1px solid rgba(255,255,255,.14)}
+.scene.rk .ship{position:absolute;left:50%;top:auto;bottom:15px;width:42px;height:42px;margin-left:-21px;transition:transform .9s cubic-bezier(.22,.85,.25,1);will-change:transform}
+.scene.rk .ship svg{animation:bob 2.4s ease-in-out infinite}
+.scene.rk .ship .flame{left:15px;top:32px;width:12px;height:18px}
+.scene.rk .ship.go svg{animation:pop .5s}
+.scene.rk .ship.no{animation:shake .4s}
+.scene.rk .glow{position:absolute;top:2px;right:auto;left:50%;margin-left:-30px;width:60px;height:60px}
+
+.scene.mb{height:170px}
+.scene.mb .turn{position:absolute;top:6px;right:10px;font-size:12px;color:#ffd66b;font-weight:800}
+.scene.mb .boxes{position:absolute;inset:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:9px;padding:22px 10px 10px}
+.scene.mb .bx{width:58px;height:50px;border-radius:10px;background:linear-gradient(#2a4a6e,#1b3350);border:1px solid rgba(255,214,107,.4);display:flex;align-items:center;justify-content:center;color:#ffd66b;font-weight:800;font-size:14px;transition:transform .3s,background .3s,color .3s}
+.scene.mb .bx.pop{animation:pop .45s}
+.scene.mb .bx.gain{background:linear-gradient(#ffd66b,#d99a1e);color:#3a2a05}
+.scene.mb .bx.loss{background:linear-gradient(#e06b6b,#a83a3a);color:#fff}
+.scene.mb .bx.zero{background:#3a4b5e;color:#cbd7e3}
+.pick2{display:flex;gap:10px;margin-top:10px}
+.pick2 button{flex:1;padding:14px;border-radius:14px;background:#1d4e74;color:#fff;font-weight:800;font-size:15px}
+.pick2 button.give{background:#8a6d1c}
+
+.scene.hp{height:200px;background:#0b1c33}
+.scene.hp .pic{position:absolute;inset:0;width:100%;height:100%}
+.scene.hp .tiles{position:absolute;inset:0;display:grid;gap:2px}
+.scene.hp .tile{background:linear-gradient(160deg,#1d4e74,#16395c);border-radius:3px;transition:opacity .45s ease,transform .45s ease}
+.scene.hp .tile.gone{opacity:0;transform:scale(.55)}
+.scene.hp .cnt{position:absolute;bottom:4px;right:8px;font-size:11px;color:#ffd66b;font-weight:800;z-index:2;text-shadow:0 1px 3px #000}
+</style>
+</head>
+<body>
+<button id="mute" class="mute" aria-label="الصوت"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#1d4e74" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="wave1" d="M16.5 8.5a5 5 0 010 7"/><path id="wave2" d="M19 6a8.5 8.5 0 010 12"/></svg></button>
+
+<div class="card" id="modes">
+  <h1>اختار اللعبة</h1>
+  <button class="mode" data-m="rocket">
+    <span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1d4e74" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 2.2 4.5 5.4 4.5 9l-2 3h-5l-2-3C7.5 8.4 9 5.2 12 3z"/><circle cx="12" cy="9" r="1.6"/><path d="M9.5 15l-2 4 3-1.2M14.5 15l2 4-3-1.2"/></svg></span>
+    <span><b>صاروخي للقمر</b><span>كل إجابة صح الصاروخ يطلع خطوة</span></span>
+  </button>
+  <button class="mode" data-m="tower">
+    <span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1d4e74" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V9l3-2V4h6v3l3 2v12"/><path d="M10 21v-4h4v4"/><path d="M3 21h18"/></svg></span>
+    <span><b>أبراج وموجات</b><span>كل إجابة صح تبني برج وتضرب الموجة</span></span>
+  </button>
+  <button class="mode" data-m="gold">
+    <span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1d4e74" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 13h18"/><path d="M12 9v11"/><path d="M8 9c0-2 1.8-3.5 4-3.5S16 7 16 9"/></svg></span>
+    <span><b>صناديق ذهب</b><span>كل إجابة صح تفتح صندوق وتجمع ذهب</span></span>
+  </button>
+  <button class="mode" data-m="mystery">
+    <span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1d4e74" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M3 12h18M12 8v12"/><path d="M12 8c-1.5-3-5-3-5-1s3 2 5 1zM12 8c1.5-3 5-3 5-1s-3 2-5 1z"/></svg></span>
+    <span><b>صناديق الأسرار</b><span>كل إجابة صح تفتح صندوق — فيه مكسب وخسارة</span></span>
+  </button>
+  <button class="mode" data-m="mystery2">
+    <span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1d4e74" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="9" height="8" rx="1.5"/><rect x="13" y="9" width="9" height="8" rx="1.5"/><path d="M6.5 9V7.5A2.5 2.5 0 019 5M17.5 9V7.5A2.5 2.5 0 0015 5"/></svg></span>
+    <span><b>صناديق الأسرار — اتنين</b><span>دور بدور · احتفظ بالصندوق أو اديها لصاحبك</span></span>
+  </button>
+  <button class="mode" data-m="hidden">
+    <span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1d4e74" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 10h18M9 4v14M15 4v14M3 14h18"/></svg></span>
+    <span><b>كشف الصورة</b><span>كل إجابة صح تشيل بلاطة وتظهر جزء من الصورة</span></span>
+  </button>
+  <button class="mode" data-m="car">
+    <span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1d4e74" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14l2-5h14l2 5v3H3v-3z"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg></span>
+    <span><b>سباق سيارات</b><span>كل إجابة صح العربية تتقدم لحد العلم</span></span>
+  </button>
+  <button class="mode" data-m="duel">
+    <span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1d4e74" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 20c0-3 2.2-5 5-5s5 2 5 5M11 20c0-3 2.2-5 5-5s5 2 5 5"/></svg></span>
+    <span><b>سباق مع صاحبك</b><span>اتنين على نفس الأسئلة · نفس النقط والترتيب</span></span>
+  </button>
+  <button class="mode" data-m="room">
+    <span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1d4e74" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
+    <span><b>غرفة الفصل</b><span>كل الفصل بكود · شاشة للأستاذ وترتيب مباشر</span></span>
+  </button>
+</div>
+
+<div class="card hide" id="pick">
+  <h1 id="pickT">اختار الأسئلة</h1>
+  <div id="setList"></div>
+  <button class="primary ghost" id="back1">رجوع</button>
+</div>
+
+<div class="card hide" id="game">
+  <div class="scene" id="scene"></div>
+  <div class="top"><span>سؤال <b id="qn">1</b></span><span id="stepLbl">0</span><span>نقطك <b id="qp">0</b></span></div>
+  <div class="bar"><i id="bar"></i></div>
+  <img id="qimg" class="qimg hide" alt="">
+  <div class="q" id="qt"></div>
+  <div class="ar" id="qa"></div>
+  <div id="opts"></div>
+  <div class="msg" id="msg"></div>
+  <div style="text-align:center" id="streakBox"></div>
+</div>
+
+<div class="card hide" id="end">
+  <h1 id="endT">خلصت</h1>
+  <div class="big" id="endScore">0</div>
+  <p id="endSub"></p>
+  <div class="best" id="endBest"></div>
+  <button class="primary" id="again">العب تاني</button>
+  <button class="primary ghost" id="back2">غيّر اللعبة</button>
+</div>
+<script src="sfx.js"></script>
+<script>
+const API='https://er4-live.er4-mgr.workers.dev';
+const $=(id)=>document.getElementById(id);
+const QMS=30000, REVEAL=2600, TAKE=20;
+let STEPS=20;
+let sets=[], mode='rocket', setId='', setTitle='', qs=[], i=0, score=0, correct=0, streak=0, bestStreak=0, step=0, endsAt=0, t1=null, t2=null, answered=false, S=null;
+
+const muteBtn=$('mute');
+if(!SFX.on)muteBtn.classList.add('off');
+muteBtn.onclick=()=>{const on=SFX.toggle();muteBtn.classList.toggle('off',!on)};
+
+/* ---------- المشاهد ---------- */
+function puffs(x){
+  const sc=$('scene');
+  for(let k=0;k<5;k++){
+    const d=document.createElement('i');
+    d.style.cssText='position:absolute;left:'+(x+2)+'px;top:38px;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.7);pointer-events:none;transition:transform .7s ease-out,opacity .7s';
+    sc.appendChild(d);
+    requestAnimationFrame(()=>{d.style.transform='translate3d('+(-16-Math.random()*18)+'px,'+(6+Math.random()*8)+'px,0) scale('+(1.8+Math.random())+')';d.style.opacity='0'});
+    setTimeout(()=>d.remove(),800);
+  }
+}
+function buildRocket(){
+  const sc=$('scene'); sc.className='scene rk';
+  sc.innerHTML='<div class="starfield"><div class="sl s1"></div><div class="sl s2"></div></div>'+
+    '<div class="glow" id="glow"></div>'+
+    '<div class="moon" id="moon"><svg viewBox="0 0 40 40" width="46" height="46"><circle cx="20" cy="20" r="15" fill="#f3f0e2"/><circle cx="14" cy="15" r="3" fill="#d9d4c2"/><circle cx="24" cy="22" r="4" fill="#d9d4c2"/><circle cx="17" cy="27" r="2" fill="#d9d4c2"/></svg></div>'+
+    '<div class="pad"></div>'+
+    '<div class="ship" id="ship"><i class="flame"></i><svg viewBox="0 0 34 34" width="42" height="42"><path d="M17 2c4 3 6 7 6 12l-3 5h-6l-3-5c0-5 2-9 6-12z" fill="#e8eef5" stroke="#9fb3c6"/><circle cx="17" cy="12" r="2.6" fill="#1d4e74"/><path d="M11 16l-3 6 4-1.6M23 16l3 6-4-1.6" fill="#c94f4f"/></svg></div>';
+  const ship=sc.querySelector('#ship'), glow=sc.querySelector('#glow'), moon=sc.querySelector('#moon');
+  const paint=()=>{
+    const H=sc.clientHeight||250, W=sc.clientWidth||330;
+    const p=Math.min(1,step/STEPS);
+    const y=-(p*(H-78));
+    const drift=Math.sin(step*1.85)*(W*0.15)+Math.cos(step*0.9)*8;
+    const bank=Math.max(-14,Math.min(14,drift*0.28));
+    ship.style.transform='translate3d('+drift.toFixed(1)+'px,'+y.toFixed(1)+'px,0) rotate('+bank.toFixed(1)+'deg)';
+    glow.classList.toggle('on',step>=STEPS);
+    moon.classList.toggle('near',step>=STEPS);
+  };
+  paint();
+  return {
+    correct(){
+      paint();
+      const m=(ship.style.transform.match(/translate3d\(([-0-9.]+)px, ([-0-9.]+)px/)||[0,0,0]);
+      sparks(parseFloat(m[1])||0, parseFloat(m[2])||0);
+      ship.classList.remove('no'); ship.classList.add('go'); setTimeout(()=>ship.classList.remove('go'),600);
+    },
+    wrong(){ ship.classList.remove('go'); ship.classList.add('no'); setTimeout(()=>ship.classList.remove('no'),450); },
+    reset(){},
+    label(){ return 'خطوة '+step+'/'+STEPS }
+  };
+}
+function sparks(dx,dy){
+  const sc=$('scene');
+  for(let k=0;k<6;k++){
+    const d=document.createElement('i');
+    const jx=(Math.random()*16-8), jy=(Math.random()*10);
+    d.style.cssText='position:absolute;left:calc(50% - 3px + '+dx+'px);bottom:'+(15-dy)+'px;width:6px;height:6px;border-radius:50%;background:'+(k%2?'#ffd66b':'#fff')+';opacity:.9;pointer-events:none;transition:transform .8s ease-out,opacity .8s';
+    sc.appendChild(d);
+    requestAnimationFrame(()=>{d.style.transform='translate3d('+(jx*2)+'px,'+(26+jy*2)+'px,0) scale(.4)';d.style.opacity='0'});
+    setTimeout(()=>d.remove(),900);
+  }
+}
+const PICTURE='<svg class="pic" viewBox="0 0 400 200" preserveAspectRatio="none">'+
+  '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ec8f2"/><stop offset="1" stop-color="#cfeaf7"/></linearGradient></defs>'+
+  '<rect width="400" height="200" fill="url(#sky)"/>'+
+  '<circle cx="330" cy="42" r="24" fill="#ffd66b"/><circle cx="330" cy="42" r="32" fill="#ffd66b" opacity=".25"/>'+
+  '<path d="M0 150 L70 96 L140 150 Z" fill="#7fa07a"/><path d="M110 150 L190 84 L270 150 Z" fill="#5d8a63"/>'+
+  '<path d="M250 150 L320 104 L390 150 Z" fill="#7fa07a"/>'+
+  '<rect x="0" y="148" width="400" height="52" fill="#8ec06a"/>'+
+  '<rect x="150" y="120" width="70" height="42" fill="#f2e6cf" stroke="#b9a98c"/>'+
+  '<path d="M145 120 L185 92 L225 120 Z" fill="#c94f4f"/>'+
+  '<rect x="176" y="136" width="18" height="26" fill="#8a5a24"/>'+
+  '<rect x="205" y="128" width="12" height="12" fill="#9fd3ef" stroke="#5b8fa8"/>'+
+  '<rect x="60" y="126" width="8" height="36" fill="#8a5a24"/><circle cx="64" cy="118" r="20" fill="#3f7a46"/><circle cx="46" cy="128" r="14" fill="#4b8c52"/><circle cx="82" cy="128" r="14" fill="#4b8c52"/>'+
+  '<rect x="300" y="96" width="4" height="54" fill="#8a6d1c"/><path d="M304 98 h34 l-8 10 8 10 h-34z" fill="#c94f4f"/>'+
+  '<circle cx="110" cy="170" r="6" fill="#ffd66b"/><circle cx="130" cy="176" r="5" fill="#f28b8b"/><circle cx="150" cy="170" r="6" fill="#ffd66b"/>'+
+  '</svg>';
+function buildHidden(){
+  const sc=$('scene'); sc.className='scene hp';
+  const n=Math.max(6,STEPS);
+  const cols=n<=12?4:5;
+  sc.innerHTML=PICTURE+'<div class="tiles" style="grid-template-columns:repeat('+cols+',1fr)"></div><div class="cnt"></div>';
+  const wrap=sc.querySelector('.tiles'), cnt=sc.querySelector('.cnt');
+  const tiles=[];
+  for(let k=0;k<n;k++){const d=document.createElement('div');d.className='tile';wrap.appendChild(d);tiles.push(d)}
+  const order=tiles.map((_,k)=>k).sort(()=>Math.random()-0.5);
+  let done=0;
+  const paint=()=>{cnt.textContent='بلاطات '+done+'/'+n};
+  paint();
+  return {
+    correct(){
+      const i2=order[done]; done++;
+      if(tiles[i2]){tiles[i2].classList.add('gone');setTimeout(()=>tiles[i2].style.display='none',460)}
+      paint();
+      if(done>=n)SFX.land();
+    },
+    wrong(){},
+    reset(){},
+    label(){ return 'بلاطات '+done+'/'+n }
+  };
+}
+function buildMystery(twoP){
+  const sc=$('scene'); sc.className='scene mb';
+  sc.innerHTML='<div class="turn"></div><div class="boxes"></div>';
+  const boxes=sc.querySelector('.boxes'), turnEl=sc.querySelector('.turn');
+  const paint=()=>{turnEl.textContent = twoP ? ('دور لاعب '+mp.turn+' · ١: '+mp.s1+' · ٢: '+mp.s2) : ('صندوق '+opened+'/'+boxes.children.length)};
+  const build=()=>{boxes.innerHTML='';opened=0;for(let k=0;k<6;k++){const d=document.createElement('div');d.className='bx';d.textContent='?';boxes.appendChild(d)}};
+  var opened=0;
+  build();paint();
+  return {
+    twoP, boxes, build, paint,
+    open(){
+      const b=boxes.children[opened]; opened++;
+      const v=BOXVAL[Math.floor(Math.random()*BOXVAL.length)];
+      if(b){b.textContent=v>0?('+'+v):(v===0?'0':String(v));b.classList.add('pop',v>0?'gain':v===0?'zero':'loss');setTimeout(()=>b.classList.remove('pop'),480)}
+      if(opened>=boxes.children.length)setTimeout(()=>{build();paint()},1200);
+      paint();
+      return v;
+    },
+    correct(){},
+    wrong(){},
+    reset(){},
+    label(){ return twoP?('١: '+mp.s1+' · ٢: '+mp.s2):('صناديق '+opened+'/6') }
+  };
+}
+function buildTower(){
+  const sc=$('scene'); sc.className='scene tw';
+  sc.innerHTML='<div class="skyline"></div><div class="ground"></div><div class="wave">موجة <b>1</b></div>';
+  const slots=[];
+  for(let k=0;k<5;k++){const d=document.createElement('div');d.className='slot';d.style.left=(12+k*48)+'px';sc.appendChild(d);slots.push(d)}
+  let built=0, levels=0;
+  const waveEl=sc.querySelector('.wave b');
+  const shoot=(slot)=>{
+    const en=document.createElement('div'); en.className='enemy'; sc.appendChild(en);
+    requestAnimationFrame(()=>{en.classList.add('live'); en.style.transform='translate3d('+Math.max(40,slot.offsetLeft-30)+'px,0,0)'});
+    setTimeout(()=>{
+      const beam=document.createElement('div'); beam.className='beam';
+      beam.style.left=(slot.offsetLeft+16)+'px'; beam.style.bottom='42px'; beam.style.width='44px';
+      beam.style.transform='rotate(180deg)'; sc.appendChild(beam); beam.classList.add('on');
+      en.style.opacity='0';
+      setTimeout(()=>{beam.remove(); en.remove()},480);
+    },520);
+  };
+  return {
+    correct(){
+      if(built<5){const s=slots[built]; s.classList.add('built','pop'); setTimeout(()=>s.classList.remove('pop'),520); built++; shoot(s)}
+      else {levels++; const s=slots[(levels-1)%5]; s.innerHTML='<span class="lv">×'+(1+levels)+'</span>'; shoot(s)}
+      waveEl.textContent=String(1+Math.floor((built+levels)/3));
+    },
+    wrong(){},
+    reset(){},
+    label(){ return 'أبراج '+built+'/5'+(levels?' · تطوير '+levels:'') }
+  };
+}
+function buildGold(){
+  const sc=$('scene'); sc.className='scene gq';
+  sc.innerHTML='<div class="bar2"></div><div class="chests"></div>';
+  const wrap=sc.querySelector('.chests'), bar=sc.querySelector('.bar2');
+  let gold=0, opened=0, level=1;
+  const build=()=>{wrap.innerHTML='';for(let k=0;k<6;k++){const c=document.createElement('div');c.className='ch';c.innerHTML='<div class="lid"></div><span class="coin">+50</span>';wrap.appendChild(c)}opened=0};
+  const paint=()=>{bar.innerHTML='ذهب <b>'+gold+'</b> · مستوى <b>'+level+'</b>'};
+  build(); paint();
+  return {
+    correct(){
+      const c=wrap.children[opened]; opened++;
+      if(c){c.classList.add('open'); gold+=50*level; paint()}
+      if(opened>=6){level++; setTimeout(()=>{build(); paint()},900)}
+    },
+    wrong(){},
+    reset(){},
+    label(){ return 'ذهب '+gold }
+  };
+}
+function buildCar(){
+  const sc=$('scene'); sc.className='scene rd';
+  sc.innerHTML='<div class="asphalt"></div><div class="dash"></div><div class="glowc"></div>'+
+    '<div class="flag"><svg viewBox="0 0 26 34" width="26" height="34"><rect x="2" y="2" width="2" height="30" fill="#e8eef5"/><path d="M4 3h18l-5 6 5 6H4z" fill="#c94f4f"/></svg></div>'+
+    '<div class="car"><svg viewBox="0 0 38 26" width="38" height="26"><path d="M3 17l3-7h20l6 7v4H3z" fill="#e8eef5" stroke="#9fb3c6"/><path d="M8 10l2-4h12l4 4z" fill="#cfe4ff" stroke="#9fb3c6"/><circle cx="10" cy="21" r="3.4" fill="#2b3a4a"/><circle cx="27" cy="21" r="3.4" fill="#2b3a4a"/></svg></div>';
+  const car=sc.querySelector('.car'), glow=sc.querySelector('.glowc');
+  const paint=()=>{const w=Math.max(60,sc.clientWidth-56);car.style.transform='translate3d('+(6+w*Math.min(1,step/STEPS))+'px,0,0)';glow.classList.toggle('on',step>=STEPS)};
+  paint();
+  return {
+    correct(){ paint(); sc.classList.add('fast'); setTimeout(()=>sc.classList.remove('fast'),700) },
+    wrong(){ sc.classList.remove('fast') },
+    reset(){},
+    label(){ return 'خطوة '+step+'/'+STEPS }
+  };
+}
+let mp=null, pendingBox=0, pendingPts=0;
+const BOXVAL=[300,200,100,100,50,0,-100,-200];
+const GAMES={
+  hidden:{name:'كشف الصورة', winT:'الصورة ظهرت', build:()=>buildHidden()},
+  mystery:{name:'صناديق الأسرار', winT:'خلصت الصناديق', build:()=>buildMystery(false)},
+  mystery2:{name:'صناديق الأسرار — اتنين', winT:'خلصت الصناديق', build:()=>buildMystery(true)},
+  rocket:{name:'صاروخي للقمر', winT:'وصلت القمر', build:buildRocket},
+  tower:{name:'أبراج وموجات', winT:'الأبراج كاملة', build:buildTower},
+  gold:{name:'صناديق ذهب', winT:'خلصت الصناديق', build:buildGold},
+  car:{name:'سباق سيارات', winT:'وصلت العلم', build:buildCar}
+};
+
+/* ---------- بيانات ---------- */
+fetch('sets/index.json',{cache:'no-store'}).then(r=>r.json()).then(list=>{
+  sets=list.filter(x=>x&&x.n>=3);
+  const box=$('setList');box.innerHTML='';
+  sets.forEach(s=>{
+    const b=document.createElement('button');b.className='setrow';
+    b.innerHTML='<span></span><small></small>';
+    b.firstChild.textContent=s.title;b.lastChild.textContent=s.n+' سؤال';
+    b.onclick=()=>startMode(s.id,s.title);
+    box.appendChild(b);
+  });
+}).catch(()=>{$('setList').textContent='مش لاقي مجموعات الأسئلة.'});
+
+document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{
+  mode=b.dataset.m;
+  if(mode==='room'){location.href='host.html';return}
+  $('pickT').textContent=(mode==='duel'?'سباق مع صاحبك':GAMES[mode].name)+' — اختار الأسئلة';
+  $('modes').classList.add('hide');$('pick').classList.remove('hide');
+});
+$('back1').onclick=()=>{$('pick').classList.add('hide');$('modes').classList.remove('hide')};
+function shuf(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+
+async function startMode(id,title){
+  setId=id;setTitle=title;
+  try{
+    const data=await fetch('sets/'+encodeURIComponent(id)+'.json',{cache:'no-store'}).then(r=>r.json());
+    const list=shuf(data.questions||[]).slice(0,TAKE);
+    if(list.length<3)throw new Error('few');
+    if(mode==='duel'){
+      const r=await fetch(API+'/new',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({questions:list,mode:'classic',title:title})}).then(x=>x.json());
+      if(!r||!r.code)throw new Error('noroom');
+      location.href='play.html?room='+r.code+'&host='+r.host;return;
+    }
+    qs=list;startGame();
+  }catch(e){$('pickT').textContent='مش قادر أحمّل الأسئلة — جرّب تاني'}
+}
+
+const bestKey=()=>'er4.best.'+mode+'.'+setId;
+function startGame(){
+  i=0;score=0;correct=0;streak=0;bestStreak=0;step=0;STEPS=Math.max(3,qs.length);
+  mp = mode==='mystery2' ? {turn:1,s1:0,s2:0} : null;
+  $('pick').classList.add('hide');$('end').classList.add('hide');$('game').classList.remove('hide');
+  S=GAMES[mode].build();
+  $('stepLbl').textContent=S.label();
+  ask();
+}
+function ask(){
+  clearTimeout(t1);clearTimeout(t2);
+  const q=qs[i];answered=false;endsAt=Date.now()+QMS;
+  $('qn').textContent=(i+1)+' من '+qs.length;$('qp').textContent=score;
+  $('qt').textContent=q.q;$('qa').textContent=q.ar||'';
+  if(q.img){$('qimg').src=q.img;$('qimg').classList.remove('hide')}else{$('qimg').classList.add('hide');$('qimg').removeAttribute('src')}
+  $('msg').textContent='';$('streakBox').innerHTML=streak>1?'<span class="streak">سلسلة ×'+streak+'</span>':'';
+  const box=$('opts');box.innerHTML='';
+  q.o.forEach((o,k)=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>pick(k);box.appendChild(b)});
+  tick();
+}
+function tick(){
+  const left=Math.max(0,endsAt-Date.now());
+  $('bar').style.width=Math.max(0,Math.min(100,100*left/QMS))+'%';
+  if(left<=0){if(!answered)pick(-1);return}
+  t1=setTimeout(tick,100);
+}
+function advance(delay){
+  clearTimeout(t2);
+  t2=setTimeout(()=>{i++;if(i>=qs.length)finish(step>=STEPS);else ask()},delay);
+}
+function revealOpts(k,q){
+  [...$('opts').children].forEach((b,idx)=>{if(b.tagName!=='BUTTON'||b.classList.contains('pick2'))return;b.disabled=true;if(idx===q.ai)b.classList.add('right');else if(idx===k)b.classList.add('wrong')});
+}
+function pick(k){
+  if(answered)return;answered=true;clearTimeout(t1);
+  const q=qs[i], ok=k===q.ai, left=Math.max(0,endsAt-Date.now());
+  if(mode==='mystery'||mode==='mystery2'){
+    if(ok){
+      const mult=1+Math.min(streak,5)*0.2, pts=Math.round((100+100*(left/QMS))*mult);
+      streak++;bestStreak=Math.max(bestStreak,streak);SFX.launch();
+      const v=S.open();
+      $('stepLbl').textContent=S.label();
+      if(mode==='mystery2'){
+        pendingBox=v;pendingPts=pts;
+        $('msg').textContent='صندوق '+(v>0?'+'+v:v===0?'فاضي':v)+' — احتفظ بيه ولا اديها لصاحبك؟';
+        $('msg').style.color='#8a6d1c';
+        const row=document.createElement('div');row.className='pick2';row.id='pick2';
+        row.innerHTML='<button id="keepBtn">احتفظ بيه</button><button class="give" id="giveBtn">اديها لصاحبك</button>';
+        $('opts').appendChild(row);
+        $('keepBtn').onclick=()=>resolveBox(1);
+        $('giveBtn').onclick=()=>resolveBox(2);
+      } else {
+        score+=pts+Math.max(0,v)+(v<0?v:0);
+        $('qp').textContent=score;
+        $('msg').textContent='صح · +'+pts+(v>0?' · صندوق +'+v:v===0?' · صندوق فاضي':' · صندوق '+v);
+        $('msg').style.color='#1a8f5a';
+      }
+    } else {
+      streak=0;SFX.wrong();
+      $('msg').textContent=k<0?'الوقت خلص':'غلط';$('msg').style.color='#b43c3c';
+      if(mode==='mystery2'){mp.turn=mp.turn===1?2:1;S.paint();$('stepLbl').textContent=S.label()}
+    }
+    $('streakBox').innerHTML=streak>1?'<span class="streak">سلسلة ×'+streak+'</span>':'';
+    revealOpts(k,q);
+    if(mode==='mystery'||!ok)advance(REVEAL);
+    return;
+  }
+  if(ok){
+    const mult=1+Math.min(streak,5)*0.2, pts=Math.round((100+100*(left/QMS))*mult);
+    score+=pts;correct++;streak++;bestStreak=Math.max(bestStreak,streak);step=Math.min(STEPS,step+1);
+    $('qp').textContent=score;$('msg').textContent='صح · +'+pts;$('msg').style.color='#1a8f5a';
+    SFX.launch();S.correct();$('stepLbl').textContent=S.label();
+    if(step>=STEPS)SFX.land();
+  }else{
+    streak=0;SFX.wrong();S.wrong();
+    $('msg').textContent=k<0?'الوقت خلص':'غلط';$('msg').style.color='#b43c3c';
+  }
+  $('streakBox').innerHTML=streak>1?'<span class="streak">سلسلة ×'+streak+'</span>':'';
+  [...$('opts').children].forEach((b,idx)=>{b.disabled=true;if(idx===q.ai)b.classList.add('right');else if(idx===k)b.classList.add('wrong')});
+  t2=setTimeout(()=>{
+    i++;
+    if(i>=qs.length)finish(step>=STEPS);else ask();
+  },REVEAL);
+}
+function resolveBox(who){
+  const row=$('pick2'); if(row)row.remove();
+  const v=pendingBox, pts=pendingPts;
+  if(who===1)mp.s1+=v+pts; else mp.s2+=v+pts;
+  S.paint();$('stepLbl').textContent=S.label();
+  $('msg').textContent=(who===1?'لاعب ١':'لاعب ٢')+' خد الصندوق '+(v>0?'+'+v:v===0?'فاضي':v);
+  mp.turn=mp.turn===1?2:1;
+  setTimeout(()=>{S.paint();advance(REVEAL)},600);
+}
+function finish(landed){
+  clearTimeout(t1);clearTimeout(t2);
+  if(landed)score+=500;
+  $('game').classList.add('hide');$('end').classList.remove('hide');
+  if(mode==='mystery2'){
+    const w=mp.s1===mp.s2?'تعادل':(mp.s1>mp.s2?'لاعب ١ كسب':'لاعب ٢ كسب');
+    $('endT').textContent=w;
+    $('endScore').textContent=mp.s1+' — '+mp.s2;
+    $('endSub').textContent='لاعب ١: '+mp.s1+' · لاعب ٢: '+mp.s2+' · '+correct+' صح من '+i;
+    $('endBest').textContent='';
+    return;
+  }
+  $('endT').textContent=landed?GAMES[mode].winT:'خلصت الأسئلة';
+  $('endScore').textContent=score;
+  $('endSub').textContent=(landed?'+٥٠٠ مكافأة · ':'')+GAMES[mode].name+' · '+correct+' صح من '+i+' · أطول سلسلة '+bestStreak;
+  const prev=Number(localStorage.getItem(bestKey())||0);
+  if(score>prev){localStorage.setItem(bestKey(),String(score));$('endBest').textContent=prev?('رقم قياسي جديد — كان '+prev):'أول نتيجة ليك في اللعبة دي على المجموعة'}
+  else $('endBest').textContent='أفضل نتيجة لك: '+prev;
+}
+$('again').onclick=()=>{startGame()};
+$('back2').onclick=()=>{$('end').classList.add('hide');$('modes').classList.remove('hide')};
+</script>
+</body>
+</html>

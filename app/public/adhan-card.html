@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;font-family:"Noto Naskh Arabic","Noto Sans Arabic",system-ui,sans-serif}
+body{background:var(--sky);transition:background .4s}
+.sky{position:fixed;inset:0;background:var(--sky);overflow:hidden}
+.glow{position:absolute;left:50%;width:150vmax;height:150vmax;border-radius:50%;transform:translateX(-50%);background:radial-gradient(circle,var(--glow) 0,transparent 55%);top:var(--gy);opacity:.9;animation:breathe 6s ease-in-out infinite}
+.orb{position:absolute;left:50%;top:var(--oy);width:30vmin;height:30vmin;margin-left:-15vmin;border-radius:50%;background:var(--orb);box-shadow:0 0 12vmin 4vmin var(--orbglow);animation:float 7s ease-in-out infinite}
+.orb.moon{box-shadow:0 0 10vmin 2vmin var(--orbglow);background:radial-gradient(circle at 35% 35%,#fffdf0,#e9e2c6 70%)}
+.orb.moon::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--sky2);transform:translate(28%,-8%) scale(.86);opacity:.0}
+.cloud{position:absolute;height:6vmin;border-radius:6vmin;background:var(--cloud);opacity:.55;animation:drift linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}
+.cloud::before{width:8vmin;height:8vmin;left:18%;top:-4vmin}.cloud::after{width:11vmin;height:11vmin;left:44%;top:-6vmin}
+.star{position:absolute;width:.9vmin;height:.9vmin;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
+.hill{position:absolute;left:-10%;right:-10%;bottom:-2%;height:22vh;border-radius:50% 50% 0 0/100% 100% 0 0;background:var(--hill)}
+.hill.b{bottom:-6%;height:20vh;left:-30%;right:20%;background:var(--hill2);opacity:.9}
+.name{position:absolute;left:0;right:0;top:56%;text-align:center;font-size:21vmin;font-weight:700;color:#fff;text-shadow:0 .6vmin 4vmin rgba(0,0,0,.35);animation:rise 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes breathe{50%{transform:translateX(-50%) scale(1.06);opacity:1}}
+@keyframes float{50%{transform:translateY(-2.5vmin)}}
+@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+@keyframes tw{50%{opacity:.15;transform:scale(.6)}}
+@keyframes rise{from{opacity:0;transform:translateY(5vmin)}}
+</style></head><body>
+<div class="sky" id="sky"></div>
+<script>
+var P={
+ fajr:{n:'الفجر',sky:'linear-gradient(180deg,#0d1b3d 0%,#3b3a7a 38%,#c46b8a 72%,#f2a672 100%)',glow:'rgba(255,170,120,.55)',gy:'20vh',oy:'30vh',orb:'radial-gradient(circle at 40% 40%,#ffe9c2,#ffb58a)',og:'rgba(255,170,120,.5)',cloud:'#f2c3b5',hill:'#1c1f4a',hill2:'#2a2a63',stars:34,clouds:2,moon:0},
+ dhuhr:{n:'الظهر',sky:'linear-gradient(180deg,#2c8fe0 0%,#62b6ee 55%,#a9dbf5 100%)',glow:'rgba(255,255,255,.55)',gy:'-5vh',oy:'12vh',orb:'radial-gradient(circle at 40% 40%,#fffbe0,#ffd84a)',og:'rgba(255,230,120,.85)',cloud:'#fff',hill:'#2d9a6b',hill2:'#3bb27e',stars:0,clouds:4,moon:0},
+ asr:{n:'العصر',sky:'linear-gradient(180deg,#3a86c8 0%,#8fbbd6 45%,#f1cf8f 100%)',glow:'rgba(255,200,110,.6)',gy:'18vh',oy:'22vh',orb:'radial-gradient(circle at 40% 40%,#fff1c2,#ffb84a)',og:'rgba(255,190,90,.8)',cloud:'#fbe9c8',hill:'#3a8a5e',hill2:'#4aa070',stars:0,clouds:3,moon:0},
+ maghrib:{n:'المغرب',sky:'linear-gradient(180deg,#3a2a6b 0%,#b5476b 42%,#f2813b 78%,#ffc25a 100%)',glow:'rgba(255,120,60,.65)',gy:'30vh',oy:'38vh',orb:'radial-gradient(circle at 40% 40%,#ffe0a0,#ff7a2e)',og:'rgba(255,110,50,.85)',cloud:'#ff9f7a',hill:'#2b1a3f',hill2:'#3d2352',stars:8,clouds:2,moon:0},
+ isha:{n:'العشاء',sky:'linear-gradient(180deg,#050b1f 0%,#0c1a3d 55%,#17306b 100%)',glow:'rgba(110,140,255,.28)',gy:'8vh',oy:'14vh',orb:'',og:'rgba(235,235,200,.55)',cloud:'#2a3a6a',hill:'#060c1c',hill2:'#0a1530',stars:60,clouds:1,moon:1}
+};
+var k=(location.search.match(/k=(\w+)/)||[])[1]; var c=P[k]||P.asr;
+var s=document.documentElement.style;
+s.setProperty('--sky',c.sky);s.setProperty('--glow',c.glow);s.setProperty('--gy',c.gy);s.setProperty('--oy',c.oy);
+s.setProperty('--orb',c.orb);s.setProperty('--orbglow',c.og);s.setProperty('--cloud',c.cloud);s.setProperty('--hill',c.hill);s.setProperty('--hill2',c.hill2);
+var h='<div class="glow"></div>';
+for(var i=0;i<c.stars;i++){h+='<i class="star" style="left:'+((i*37+11)%97)+'%;top:'+((i*53+7)%52)+'%;animation-delay:'+((i%7)*.4)+'s"></i>';}
+for(var j=0;j<c.clouds;j++){h+='<i class="cloud" style="width:'+(24+j*7)+'vmin;top:'+(10+j*11)+'vh;animation-duration:'+(60+j*25)+'s;animation-delay:-'+(j*23)+'s"></i>';}
+h+='<div class="orb'+(c.moon?' moon':'')+'"></div><div class="hill b"></div><div class="hill"></div><div class="name">'+c.n+'</div>';
+document.getElementById('sky').innerHTML=h;
+</script></body></html>

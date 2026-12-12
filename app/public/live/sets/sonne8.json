@@ -1,0 +1,336 @@
+{
+ "id": "sonne8",
+ "title": "سباق الصحرا — Sonnenschein 8",
+ "questions": [
+  {
+   "q": "___ Freitag habe ich keine Schule.",
+   "o": [
+    "Um",
+    "Im",
+    "Am",
+    "In"
+   ],
+   "ai": 2,
+   "ar": "يوم الجمعة مفيش مدرسة"
+  },
+  {
+   "q": "Ich habe ___ Dienstag 3 Stunden Deutsch.",
+   "o": [
+    "im",
+    "am",
+    "um",
+    "in"
+   ],
+   "ai": 1,
+   "ar": "يوم الثلاثاء عندي ٣ حصص ألماني"
+  },
+  {
+   "q": "Wir haben ___ Wochenende frei.",
+   "o": [
+    "in",
+    "am",
+    "um",
+    "im"
+   ],
+   "ai": 1,
+   "ar": "الويك إند إجازة"
+  },
+  {
+   "q": "Meine Mutter arbeitet in der ___. Sie ist Lehrerin.",
+   "o": [
+    "Schule",
+    "Zeugnis",
+    "Note",
+    "Wettbewerb"
+   ],
+   "ai": 0,
+   "ar": "دي مدرستي"
+  },
+  {
+   "q": "In der dritten Stunde habe ich ___. Ich male gern in dieser Stunde.",
+   "o": [
+    "Kunst",
+    "Religion",
+    "Chemie",
+    "Sport"
+   ],
+   "ai": 0,
+   "ar": "الحصة التالتة عندي رسم"
+  },
+  {
+   "q": "___ ist mein Lieblingsfach. Ich arbeite gern am Computer.",
+   "o": [
+    "Informatik",
+    "Biologie",
+    "Musik",
+    "Geschichte"
+   ],
+   "ai": 0,
+   "ar": "الكمبيوتر مادتي المفضلة"
+  },
+  {
+   "q": "Die ___ sind neu. Ich lese sie jeden Tag.",
+   "o": [
+    "Bücher",
+    "Wochen",
+    "Stunden",
+    "Noten"
+   ],
+   "ai": 0,
+   "ar": "الكتب جديدة"
+  },
+  {
+   "q": "Wie heißt das? جدول الحصص",
+   "o": [
+    "der Wochentag",
+    "das Zeugnis",
+    "der Wettbewerb",
+    "der Stundenplan"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Wie heißt das? الشهادة",
+   "o": [
+    "der Wettbewerb",
+    "das Zeugnis",
+    "die Klassenarbeit",
+    "die Note"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Wie heißt das? المسابقة",
+   "o": [
+    "das Konzert",
+    "der Wettbewerb",
+    "der Stundenplan",
+    "der Zwilling"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Wie heißt das? التوأم",
+   "o": [
+    "der Wettbewerb",
+    "der Zwilling",
+    "der Bruder",
+    "das Zeugnis"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Wie heißt das? الأخوات (الإخوة)",
+   "o": [
+    "die Kinder",
+    "die Geschwister",
+    "die Zwillinge",
+    "die Eltern"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "___ ist dein Lieblingsfach?",
+   "o": [
+    "Wo",
+    "Wer",
+    "Wie",
+    "Was"
+   ],
+   "ai": 3,
+   "ar": "مادتك المفضلة إيه؟"
+  },
+  {
+   "q": "Wie viele ___ Englisch hast du in der Woche?",
+   "o": [
+    "Stundenplan",
+    "Stunde",
+    "Stunden",
+    "Uhr"
+   ],
+   "ai": 2,
+   "ar": "عندك كام حصة إنجليزي في الأسبوع؟"
+  },
+  {
+   "q": "___ Klasse gehst du?",
+   "o": [
+    "Wo",
+    "Was für",
+    "In welche",
+    "In welcher"
+   ],
+   "ai": 2,
+   "ar": "أنت في أنهي فصل؟"
+  },
+  {
+   "q": "Wie findest du Englisch? – Ich finde Englisch ___.",
+   "o": [
+    "super",
+    "gern",
+    "ja",
+    "sehr"
+   ],
+   "ai": 0,
+   "ar": "إنجليزي إيه رأيك فيه؟ – تحفة"
+  },
+  {
+   "q": "Die beste Note in Deutschland ist ___.",
+   "o": [
+    "gut",
+    "befriedigend",
+    "sehr gut",
+    "ausreichend"
+   ],
+   "ai": 2,
+   "ar": "أعلى درجة في ألمانيا"
+  },
+  {
+   "q": "___ Fächer hast du am Montag?",
+   "o": [
+    "Welche",
+    "Was für",
+    "Wie viele",
+    "Wie viel"
+   ],
+   "ai": 2,
+   "ar": "عندك كام مادة يوم الاثنين؟"
+  },
+  {
+   "q": "Ich möchte Deutsch ___.",
+   "o": [
+    "lernt",
+    "lernst",
+    "lernen",
+    "lerne"
+   ],
+   "ai": 2,
+   "ar": "عايز أتعلم ألماني"
+  },
+  {
+   "q": "___ du Deutsch lernen? – Natürlich.",
+   "o": [
+    "Möchtet",
+    "Möchte",
+    "Möchten",
+    "Möchtest"
+   ],
+   "ai": 3,
+   "ar": "عايز تتعلم ألماني؟"
+  },
+  {
+   "q": "Wir ___ nach Alex fahren.",
+   "o": [
+    "möchten",
+    "möchtest",
+    "möchtet",
+    "möchte"
+   ],
+   "ai": 0,
+   "ar": "إحنا عايزين نروح إسكندرية"
+  },
+  {
+   "q": "___ ihr Fußball spielen? – Nein.",
+   "o": [
+    "Möchtest",
+    "Möchten",
+    "Möchte",
+    "Möchtet"
+   ],
+   "ai": 3,
+   "ar": "عايزين تلعبوا كورة؟"
+  },
+  {
+   "q": "Er ___ müde. (sein)",
+   "o": [
+    "ist",
+    "bist",
+    "bin",
+    "sind"
+   ],
+   "ai": 0,
+   "ar": "هو تعبان"
+  },
+  {
+   "q": "Ich ___ Durst. (haben)",
+   "o": [
+    "haben",
+    "habe",
+    "hat",
+    "hast"
+   ],
+   "ai": 1,
+   "ar": "أنا عطشان"
+  },
+  {
+   "q": "Die Kinder ___ schnell. (rechnen)",
+   "o": [
+    "rechnet",
+    "rechnest",
+    "rechnen",
+    "rechne"
+   ],
+   "ai": 2,
+   "ar": "الأطفال بيحسبوا بسرعة"
+  },
+  {
+   "q": "Du ___ im Fach Chemie. (arbeiten)",
+   "o": [
+    "arbeite",
+    "arbeiten",
+    "arbeitest",
+    "arbeitet"
+   ],
+   "ai": 2,
+   "ar": "أنت بتشتغل في الكيمياء"
+  },
+  {
+   "q": "Hend und Iman ___ Zwillinge. (sein)",
+   "o": [
+    "sind",
+    "ist",
+    "seid",
+    "bin"
+   ],
+   "ai": 0,
+   "ar": "هند وإيمان توأم"
+  },
+  {
+   "q": "Klasse 8 ___ gerade ein Klassenfoto. (machen)",
+   "o": [
+    "machen",
+    "machst",
+    "macht",
+    "mache"
+   ],
+   "ai": 2,
+   "ar": "فصل ٨ بيعمل صورة دلوقتي"
+  },
+  {
+   "q": "Malt ___ gern? – Ja, wir malen gern.",
+   "o": [
+    "er",
+    "sie",
+    "du",
+    "ihr"
+   ],
+   "ai": 3,
+   "ar": "بتترسموا بتحبوا؟"
+  },
+  {
+   "q": "Wo ist Frau Faten? – ___ ist zu Haus.",
+   "o": [
+    "Es",
+    "Er",
+    "Sie",
+    "Ihr"
+   ],
+   "ai": 2,
+   "ar": "فين مدام فاتن؟ – في البيت"
+  }
+ ]
+}

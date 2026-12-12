@@ -1,0 +1,336 @@
+{
+ "id": "sonne7",
+ "title": "سباق العجل — Sonnenschein 7",
+ "questions": [
+  {
+   "q": "Ich ___ aus Deutschland.",
+   "o": [
+    "kommen",
+    "kommt",
+    "kommst",
+    "komme"
+   ],
+   "ai": 3,
+   "ar": "أنا جاي من ألمانيا"
+  },
+  {
+   "q": "Woher ___ du?",
+   "o": [
+    "kommst",
+    "kommt",
+    "komme",
+    "kommen"
+   ],
+   "ai": 0,
+   "ar": "انت جاي منين؟"
+  },
+  {
+   "q": "Wo ___ du? – In Berlin.",
+   "o": [
+    "wohne",
+    "wohnt",
+    "wohnen",
+    "wohnst"
+   ],
+   "ai": 3,
+   "ar": "ساكن فين؟"
+  },
+  {
+   "q": "Wie ___ du? – Ich heiße Mona.",
+   "o": [
+    "heiße",
+    "heißen",
+    "heißt",
+    "heißst"
+   ],
+   "ai": 2,
+   "ar": "اسمك إيه؟"
+  },
+  {
+   "q": "Er ___ aus der Türkei.",
+   "o": [
+    "komme",
+    "kommt",
+    "kommen",
+    "kommst"
+   ],
+   "ai": 1,
+   "ar": "هو جاي من تركيا"
+  },
+  {
+   "q": "___ du neu hier? – Ja.",
+   "o": [
+    "Ist",
+    "Bin",
+    "Bist",
+    "Sind"
+   ],
+   "ai": 2,
+   "ar": "انت جديد هنا؟"
+  },
+  {
+   "q": "Ich ___ 14 Jahre alt.",
+   "o": [
+    "bist",
+    "bin",
+    "ist",
+    "sind"
+   ],
+   "ai": 1,
+   "ar": "عندي ١٤ سنة"
+  },
+  {
+   "q": "___ Nacht, Mama!",
+   "o": [
+    "Gute",
+    "Guten",
+    "Guter",
+    "Gut"
+   ],
+   "ai": 0,
+   "ar": "تصبح على خير يا ماما"
+  },
+  {
+   "q": "Guten ___! (9 Uhr)",
+   "o": [
+    "Morgen",
+    "Tag",
+    "Nacht",
+    "Abend"
+   ],
+   "ai": 0,
+   "ar": "صباح الخير (الساعة ٩)"
+  },
+  {
+   "q": "Auf ___!",
+   "o": [
+    "Wiedersehen",
+    "später",
+    "bald",
+    "Morgen"
+   ],
+   "ai": 0,
+   "ar": "مع السلامة"
+  },
+  {
+   "q": "Was ___ du? – Ich spiele Tennis.",
+   "o": [
+    "spielt",
+    "spielst",
+    "spielen",
+    "spiele"
+   ],
+   "ai": 1,
+   "ar": "بتلعب إيه؟"
+  },
+  {
+   "q": "Ich komme ___ Ägypten.",
+   "o": [
+    "aus",
+    "in",
+    "bei",
+    "nach"
+   ],
+   "ai": 0,
+   "ar": "جاي من مصر"
+  },
+  {
+   "q": "Man macht damit Fotos. Das ist ein ___.",
+   "o": [
+    "Fotoapparat",
+    "Krokodil",
+    "Gitarre",
+    "Karte"
+   ],
+   "ai": 1,
+   "ar": "ده إيه؟ – تمساح"
+  },
+  {
+   "q": "Sie ist gelb und man isst sie. Das ist eine ___.",
+   "o": [
+    "Banane",
+    "Karte",
+    "Familie",
+    "Gitarre"
+   ],
+   "ai": 0,
+   "ar": "ده إيه؟ – موزة"
+  },
+  {
+   "q": "Es ist ein Tier, es ist grün und lebt im Nil. Das ist ein ___.",
+   "o": [
+    "Krokodil",
+    "Telefon",
+    "Fußball",
+    "Fotoapparat"
+   ],
+   "ai": 3,
+   "ar": "ده إيه؟ – كاميرا"
+  },
+  {
+   "q": "Das sind meine Eltern und meine Geschwister. Das ist meine ___.",
+   "o": [
+    "Familie",
+    "Banane",
+    "Gitarre",
+    "Karte"
+   ],
+   "ai": 0,
+   "ar": "دي عيلتي"
+  },
+  {
+   "q": "___ Gitarre ist neu.",
+   "o": [
+    "Der",
+    "Das",
+    "Die",
+    "Den"
+   ],
+   "ai": 2,
+   "ar": "الجيتار جديد"
+  },
+  {
+   "q": "___ Fußball ist neu.",
+   "o": [
+    "Den",
+    "Die",
+    "Das",
+    "Der"
+   ],
+   "ai": 3,
+   "ar": "الكورة جديدة"
+  },
+  {
+   "q": "13 = ?",
+   "o": [
+    "dreizehn",
+    "drei",
+    "dreißig",
+    "dreizehnte"
+   ],
+   "ai": 0,
+   "ar": "الرقم ١٣ بالألماني"
+  },
+  {
+   "q": "17 = ?",
+   "o": [
+    "siebzehn",
+    "siebzig",
+    "siebente",
+    "sieben"
+   ],
+   "ai": 0,
+   "ar": "الرقم ١٧ بالألماني"
+  },
+  {
+   "q": "20 = ?",
+   "o": [
+    "zwanzig",
+    "zwei",
+    "zwanzigste",
+    "zwölf"
+   ],
+   "ai": 0,
+   "ar": "الرقم ٢٠ بالألماني"
+  },
+  {
+   "q": "11 = ?",
+   "o": [
+    "elf",
+    "eins",
+    "zwölf",
+    "zehn"
+   ],
+   "ai": 0,
+   "ar": "الرقم ١١ بالألماني"
+  },
+  {
+   "q": "Wie alt ___ du?",
+   "o": [
+    "ist",
+    "bin",
+    "sind",
+    "bist"
+   ],
+   "ai": 3,
+   "ar": "عندك كام سنة؟"
+  },
+  {
+   "q": "Ahmed ___ 5 Jahre alt.",
+   "o": [
+    "bin",
+    "sind",
+    "bist",
+    "ist"
+   ],
+   "ai": 3,
+   "ar": "أحمد عنده ٥ سنين"
+  },
+  {
+   "q": "Was ___ du? – Ich spreche Arabisch.",
+   "o": [
+    "spreche",
+    "spricht",
+    "sprechen",
+    "sprichst"
+   ],
+   "ai": 3,
+   "ar": "بتتكلم إيه؟"
+  },
+  {
+   "q": "Sie ___ Volleyball.",
+   "o": [
+    "spielen",
+    "spielst",
+    "spielt",
+    "spiele"
+   ],
+   "ai": 2,
+   "ar": "هي بتلعب كرة طايرة"
+  },
+  {
+   "q": "Mona und Hany ___ aus Kairo.",
+   "o": [
+    "kommen",
+    "kommst",
+    "kommt",
+    "komme"
+   ],
+   "ai": 0,
+   "ar": "منى وهاني من القاهرة"
+  },
+  {
+   "q": "Ich verstehe ___.",
+   "o": [
+    "nicht",
+    "nichts",
+    "kein",
+    "nein"
+   ],
+   "ai": 0,
+   "ar": "أنا مش فاهم"
+  },
+  {
+   "q": "Wie geht's? – ___",
+   "o": [
+    "Wie alt?",
+    "Woher?",
+    "Wie bitte?",
+    "Danke, gut"
+   ],
+   "ai": 3,
+   "ar": "إزيك؟ – كويس"
+  },
+  {
+   "q": "Du verstehst nicht. Was sagst du?",
+   "o": [
+    "Danke, gut.",
+    "Wie bitte?",
+    "Wie alt bist du?",
+    "Wo wohnst du?"
+   ],
+   "ai": 1,
+   "ar": "مفهمتش، بتقول إيه؟"
+  }
+ ]
+}

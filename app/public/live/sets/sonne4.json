@@ -1,0 +1,336 @@
+{
+ "id": "sonne4",
+ "title": "سباق العربيات — Sonnenschein 4",
+ "questions": [
+  {
+   "q": "Ich ___ aus England. (kommen)",
+   "o": [
+    "komme",
+    "kommt",
+    "kommen",
+    "kommst"
+   ],
+   "ai": 0,
+   "ar": "أنا جاي من إنجلترا"
+  },
+  {
+   "q": "Ali ___ aus der Türkei.",
+   "o": [
+    "kommen",
+    "kommst",
+    "komme",
+    "kommt"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Wir ___ Deutsch und Englisch. (lernen)",
+   "o": [
+    "lernst",
+    "lerne",
+    "lernen",
+    "lernt"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Julia ___ gern Fußball. (spielen)",
+   "o": [
+    "spiele",
+    "spielen",
+    "spielt",
+    "spielst"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "___ du aus Deutschland? – Ja.",
+   "o": [
+    "Kommt",
+    "Kommst",
+    "Kommen",
+    "Komme"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Lina ___ in Bremen. (wohnen)",
+   "o": [
+    "wohne",
+    "wohnst",
+    "wohnen",
+    "wohnt"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Wer ist das? – ___ ist Tim.",
+   "o": [
+    "Wo",
+    "Das",
+    "Wer",
+    "Wie"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Ich ___ Englisch und ein bisschen Deutsch. (sprechen)",
+   "o": [
+    "spreche",
+    "sprechen",
+    "sprichst",
+    "spricht"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Du ___ gut Deutsch. (sprechen)",
+   "o": [
+    "spreche",
+    "spricht",
+    "sprecht",
+    "sprichst"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Er ___ Arabisch. (sprechen)",
+   "o": [
+    "sprechen",
+    "spricht",
+    "sprichst",
+    "spreche"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Ihr ___ Italienisch. (sprechen)",
+   "o": [
+    "sprichst",
+    "sprechen",
+    "spricht",
+    "sprecht"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Das ist die Hauptstadt von Österreich: ___.",
+   "o": [
+    "Wien",
+    "Berlin",
+    "London",
+    "Bern"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Frankreich – die Sprache ist ___.",
+   "o": [
+    "Französisch",
+    "Türkisch",
+    "Russisch",
+    "Italienisch"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Sie kommt aus Italien. Sie ist ___.",
+   "o": [
+    "Französin",
+    "Italienerin",
+    "Russin",
+    "Italiener"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Er kommt aus Ägypten. Er ist ___.",
+   "o": [
+    "Österreicher",
+    "Ägypter",
+    "Engländer",
+    "Ägypterin"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Wir ___ 20 Schüler. (sein)",
+   "o": [
+    "seid",
+    "sind",
+    "bin",
+    "ist"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Ihr ___ meine Freunde. (sein)",
+   "o": [
+    "ist",
+    "seid",
+    "bist",
+    "sind"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Wie heißt deine Schule? – Meine Schule ___ Schiller Schule.",
+   "o": [
+    "heißen",
+    "heißt",
+    "heiße",
+    "heißst"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "der Lehrer – die ___",
+   "o": [
+    "Lehrer",
+    "Schülerin",
+    "Lehrerin",
+    "Lehrerinnen"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "24 = ?",
+   "o": [
+    "vierundzwanzig",
+    "vierzehn",
+    "vierzig",
+    "vier"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "17 = ?",
+   "o": [
+    "siebzehn",
+    "siebenundzwanzig",
+    "sieben",
+    "siebzig"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "25 = ?",
+   "o": [
+    "fünfundzwanzig",
+    "fünfzehn",
+    "fünfzig",
+    "zwanzig"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "60 = ?",
+   "o": [
+    "sechzig",
+    "sechzehn",
+    "siebzig",
+    "sechs"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Ich ___ am Dienstag Musik. (haben)",
+   "o": [
+    "hast",
+    "hat",
+    "haben",
+    "habe"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Du ___ am Mittwoch Arabisch. (haben)",
+   "o": [
+    "habe",
+    "hast",
+    "hat",
+    "habt"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Lisa ___ jeden Tag 6 Stunden Unterricht.",
+   "o": [
+    "habe",
+    "haben",
+    "hat",
+    "hast"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Ihr ___ am Freitag Sport. (haben)",
+   "o": [
+    "hat",
+    "haben",
+    "hast",
+    "habt"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Wir haben ___ Montag Deutsch.",
+   "o": [
+    "um",
+    "am",
+    "im",
+    "an"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "In Mathe ___ wir.",
+   "o": [
+    "turnen",
+    "malen",
+    "singen",
+    "rechnen"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "In Musik ___ wir.",
+   "o": [
+    "schreiben",
+    "singen",
+    "rechnen",
+    "turnen"
+   ],
+   "ai": 1,
+   "ar": ""
+  }
+ ]
+}

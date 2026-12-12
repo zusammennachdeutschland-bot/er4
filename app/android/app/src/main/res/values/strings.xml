@@ -1,7 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">er4</string>
-    <string name="title_activity_main">er4</string>
     <string name="package_name">dev.emadrashad.er4</string>
     <string name="custom_url_scheme">dev.emadrashad.er4</string>
 </resources>

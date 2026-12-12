@@ -1,0 +1,336 @@
+{
+ "id": "sonne3",
+ "title": "سباق الصواريخ للقمر — Sonnenschein 3",
+ "questions": [
+  {
+   "q": "Das ist Peter. Er ___ 7 Jahre alt.",
+   "o": [
+    "ist",
+    "bin",
+    "bist",
+    "sind"
+   ],
+   "ai": 0,
+   "ar": "بيتر عنده ٧ سنين"
+  },
+  {
+   "q": "Wir ___ Peter und Max.",
+   "o": [
+    "ist",
+    "sind",
+    "bin",
+    "bist"
+   ],
+   "ai": 1,
+   "ar": "إحنا بيتر وماكس"
+  },
+  {
+   "q": "Du ___ Adel.",
+   "o": [
+    "bist",
+    "sind",
+    "ist",
+    "bin"
+   ],
+   "ai": 0,
+   "ar": "انت عادل"
+  },
+  {
+   "q": "Ich ___ 8 Jahre alt.",
+   "o": [
+    "ist",
+    "sind",
+    "bin",
+    "bist"
+   ],
+   "ai": 2,
+   "ar": "أنا عندي ٨ سنين"
+  },
+  {
+   "q": "die Schüler = ?",
+   "o": [
+    "die Schülerin",
+    "die Schulen",
+    "die Schüler",
+    "die Schule"
+   ],
+   "ai": 2,
+   "ar": "التلاميذ (جمع)"
+  },
+  {
+   "q": "Salma ___ Schülerin.",
+   "o": [
+    "sind",
+    "bin",
+    "bist",
+    "ist"
+   ],
+   "ai": 3,
+   "ar": "سلمى تلميذة"
+  },
+  {
+   "q": "Woher ___ du?",
+   "o": [
+    "komme",
+    "kommst",
+    "kommt",
+    "kommen"
+   ],
+   "ai": 1,
+   "ar": "انت جاي منين؟"
+  },
+  {
+   "q": "Ich ___ aus Deutschland.",
+   "o": [
+    "kommst",
+    "kommen",
+    "kommt",
+    "komme"
+   ],
+   "ai": 3,
+   "ar": "أنا جاي من ألمانيا"
+  },
+  {
+   "q": "Wir ___ aus England.",
+   "o": [
+    "komme",
+    "kommst",
+    "kommt",
+    "kommen"
+   ],
+   "ai": 3,
+   "ar": "إحنا جايين من إنجلترا"
+  },
+  {
+   "q": "Woher kommst du? – Ich komme ___ Ägypten.",
+   "o": [
+    "bei",
+    "aus",
+    "nach",
+    "in"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Guten Morgen. Wie ___ du?",
+   "o": [
+    "heißt",
+    "heißen",
+    "heiße",
+    "heißst"
+   ],
+   "ai": 0,
+   "ar": "اسمك إيه؟"
+  },
+  {
+   "q": "Der B___cker bäckt Brot.",
+   "o": [
+    "e",
+    "ä",
+    "ü",
+    "ö"
+   ],
+   "ai": 1,
+   "ar": "أنهي حرف ناقص؟"
+  },
+  {
+   "q": "In welche Schule ___ du?",
+   "o": [
+    "gehen",
+    "gehst",
+    "gehe",
+    "geht"
+   ],
+   "ai": 1,
+   "ar": "بتروح أنهي مدرسة؟"
+  },
+  {
+   "q": "Er ___ in die deutsche Schule.",
+   "o": [
+    "gehen",
+    "gehst",
+    "gehe",
+    "geht"
+   ],
+   "ai": 3,
+   "ar": "هو بيروح المدرسة الألماني"
+  },
+  {
+   "q": "Ich bin in der ___ Klasse. (4.)",
+   "o": [
+    "vier",
+    "vierten",
+    "viertel",
+    "vierte"
+   ],
+   "ai": 1,
+   "ar": "أنا في الفصل الرابع"
+  },
+  {
+   "q": "Hoda ist in der ___ Klasse. (3.)",
+   "o": [
+    "dritt",
+    "dritten",
+    "drei",
+    "dreiten"
+   ],
+   "ai": 1,
+   "ar": "هدى في الفصل التالت"
+  },
+  {
+   "q": "Adel ist in der ___ Klasse. (8.)",
+   "o": [
+    "acht",
+    "achte",
+    "achten",
+    "achtten"
+   ],
+   "ai": 2,
+   "ar": "عادل في الفصل التامن"
+  },
+  {
+   "q": "Der K___nig ist groß.",
+   "o": [
+    "ü",
+    "e",
+    "ä",
+    "ö"
+   ],
+   "ai": 3,
+   "ar": "أنهي حرف ناقص؟"
+  },
+  {
+   "q": "Ich ___ gern Musik. (hören)",
+   "o": [
+    "höre",
+    "hört",
+    "hören",
+    "hörst"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Wir ___ gern Fußball. (spielen)",
+   "o": [
+    "spielt",
+    "spielen",
+    "spielst",
+    "spiele"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Er ___ gern. (singen)",
+   "o": [
+    "singt",
+    "singe",
+    "singst",
+    "singen"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Du ___ gern Bücher. (lesen)",
+   "o": [
+    "liest",
+    "lest",
+    "lese",
+    "lesen"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Ich ___ gern. (tanzen)",
+   "o": [
+    "tanze",
+    "tanzt",
+    "tanzen",
+    "tanzst"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Die T___r ist neu.",
+   "o": [
+    "a",
+    "ü",
+    "ä",
+    "ö"
+   ],
+   "ai": 1,
+   "ar": "أنهي حرف ناقص؟"
+  },
+  {
+   "q": "Ich spiele gern ___. Man braucht einen Ball und zwei Tore.",
+   "o": [
+    "Fußball",
+    "Tennis",
+    "Karten",
+    "Boxen"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Ich spiele gern ___. Man braucht einen Schläger und ein Netz.",
+   "o": [
+    "Tennis",
+    "Fußball",
+    "Karten",
+    "Boxen"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Ich mag ___. Ich boxe jeden Tag.",
+   "o": [
+    "Boxen",
+    "Fußball",
+    "Tennis",
+    "Karten"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Was spielst du? – Ich spiele ___. Ich habe vier Karten in der Hand.",
+   "o": [
+    "Karten",
+    "Tennis",
+    "Fußball",
+    "Boxen"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Ich spiele ___ Fußball.",
+   "o": [
+    "nicht",
+    "aus",
+    "gern",
+    "mit"
+   ],
+   "ai": 2,
+   "ar": "بحب ألعب كورة"
+  },
+  {
+   "q": "Ich spiele ___ gern Boxen.",
+   "o": [
+    "gern",
+    "nicht",
+    "viel",
+    "auch"
+   ],
+   "ai": 1,
+   "ar": "مبحبش ألعب بوكس"
+  }
+ ]
+}

@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { nativeSpeak } from './nativeTts';
+import { wordPic } from './pics';
 import { AUDIO_BY_TEXT, LINES, LS, WORDS } from './data';
 import type { Ex, Lang } from './data';
 import { normCase, normSent } from './creator';
@@ -21,6 +23,8 @@ export const UI: Record<string, { en: string; ar: string }> = {
     stop: { en: 'Stop', ar: 'إيقاف' },
     tapLine: { en: 'Tap a line to hear it. Tap the eye to show or hide the translation.', ar: 'اضغط على أي سطر لتسمعه. العين تظهر أو تخفي الترجمة.' },
     cont: { en: 'Continue', ar: 'كمّل' },
+    skipall: { en: 'Skip all new words · play now', ar: 'تخطّي كل الكلمات · العب دلوقتي' },
+    skip: { en: 'Skip · next now', ar: 'تخطّي · السؤال التالي دلوقتي' },
     check: { en: 'Check', ar: 'تأكد' },
     right: { en: 'Richtig!', ar: 'Richtig! صح' },
     wrong: { en: 'Not quite. Correct:', ar: 'مش دقيق. الصح:' },
@@ -118,6 +122,7 @@ function checkGermanVoice() {
 try { window.speechSynthesis?.addEventListener?.('voiceschanged', checkGermanVoice); } catch { /* ignore */ }
 function speakText(txt: string, onEnd?: () => void, onFail?: () => void) {
     try { el?.pause(); } catch { /* ignore */ }
+    if (nativeSpeak(txt, onEnd, () => { try { const ss = window.speechSynthesis; if (ss && txt) { ss.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'de-DE'; u.rate = 0.8; u.onend = () => onEnd?.(); u.onerror = () => onFail?.(); ss.speak(u); return; } } catch { /* fall through */ } document.dispatchEvent(new CustomEvent('dg-audio-fail')); onFail?.(); })) { document.dispatchEvent(new CustomEvent('dg-audio-ok')); return; }
     checkGermanVoice();
     try {
         const ss = window.speechSynthesis;
@@ -201,11 +206,11 @@ type Item = Ex & { retry?: boolean; key: string };
 
 export const customLesson = (plan: Ex[]) => ({ id: 'custom', unit: { en: '', ar: '' }, title: { en: 'My game', ar: 'لعبتي' }, sub: { en: '', ar: '' }, s2: { en: '', ar: '' }, s3: { en: '', ar: '' }, emoji: '✏️', review: true, dialogue: [], words: [], match: [], plan, chat: [] }) as unknown as typeof LS.cur;
 
-export function Game({ t, lang, onDone, onQuit }: { t: (k: string) => string; lang: Lang; onDone: (won: boolean, xp: number, missed: Miss[]) => void; onQuit: () => void }) {
+export function Game({ t, lang, onDone, onQuit, teams }: { t: (k: string) => string; lang: Lang; onDone: (won: boolean, xp: number, missed: Miss[], pts?: [number, number]) => void; onQuit: () => void; teams?: [string, string] }) {
     const [queue, setQueue] = useState<Item[]>(() => LS.cur.plan.map((e, i) => ({ ...e, key: 'e' + i })));
     const [pos, setPos] = useState(0);
-    const [hearts, setHearts] = useState(3);
     const [xp, setXp] = useState(0);
+    const [tp, setTp] = useState<[number, number]>([0, 0]);
     const missedRef = useRef<Miss[]>([]);
     const miss = (m: Miss) => { if (!missedRef.current.some(x => missKey(x) === missKey(m))) missedRef.current = [...missedRef.current, m]; };
     const [fb, setFb] = useState<null | { ok: boolean; answer: string }>(null);
@@ -214,20 +219,21 @@ export function Game({ t, lang, onDone, onQuit }: { t: (k: string) => string; la
     const item = queue[pos];
     const answered = (ok: boolean, answer: string, m: Miss) => {
         setFb({ ok, answer });
+        if (teams && ok && !item.retry && item.k !== 'intro') { const tn = done % 2; setTp(p => (tn ? [p[0], p[1] + 1] : [p[0] + 1, p[1]])); }
         if (ok) { setXp(x => x + (item.retry ? 5 : 10)); { let n = 0; const tick = () => { if (el && !el.paused && !el.ended && n++ < 24) autoRef.current = window.setTimeout(tick, 250); else advanceRef.current(); }; autoRef.current = window.setTimeout(tick, 1100); } }
         else {
-            setHearts(h => h - 1);
             miss(m);
+            autoRef.current = window.setTimeout(() => advanceRef.current(), 3000);
             if (!item.retry) setQueue(q => [...q, { ...item, retry: true, key: item.key + 'r' }]);
         }
     };
     const advance = () => {
-        const wasOk = fb?.ok;
+        window.clearTimeout(autoRef.current);
         setFb(null);
-        if (!wasOk && hearts <= 0) { onDone(false, xp, missedRef.current); return; }
-        if (pos + 1 >= queue.length) { onDone(true, xp + 20, missedRef.current); return; }
+        if (pos + 1 >= queue.length) { onDone(true, xp + 20, missedRef.current, teams ? tp : undefined); return; }
         setPos(pos + 1);
     };
+    const skipIntros = () => { window.clearTimeout(autoRef.current); const nx = queue.findIndex((q, i) => i > pos && q.k !== 'intro'); if (nx < 0) { onDone(true, xp, missedRef.current, teams ? tp : undefined); return; } setFb(null); setPos(nx); };
     const autoRef = useRef<number>(0);
     const advanceRef = useRef<() => void>(() => undefined);
     advanceRef.current = advance;
@@ -240,8 +246,8 @@ export function Game({ t, lang, onDone, onQuit }: { t: (k: string) => string; la
         <div className="dg-top">
             <button type="button" className="dg-x" aria-label={t('close')} onClick={onQuit}>✕</button>
             <div className="dg-bar"><i style={{ width: Math.min(100, ((pos + (fb?.ok ? 1 : 0)) / queue.length) * 100) + '%' }} /></div>
-            <div className="dg-hearts" aria-label={hearts + ' hearts'}>{[0, 1, 2].map(i => <span key={i} className={i < hearts ? 'is-on' : ''}>❤</span>)}</div>
         </div>
+        {teams && item.k !== 'intro' && <div className="dg-tscore"><span className={done % 2 === 0 ? 'is-on' : ''}>{teams[0]}<b>{tp[0]}</b></span><span className={done % 2 === 1 ? 'is-on' : ''}>{teams[1]}<b>{tp[1]}</b></span></div>}
         <div className="dg-count">{item.k === 'intro' ? t('cr_newword') + ' ' + introNo + '/' + introTotal : Math.min(done + 1, total) + '/' + total}{item.retry ? ' · ' + t('retry') : ''} · ⚡ {xp}</div>
         <section key={item.key} className="dg-q">
             {item.k === 'listen' && <ChoiceEx q={t('listenQ')} audio={item.audio} options={item.options} answer={item.answer} fb={fb} onAnswer={a => { !item.retry && hooks.onAnswer?.(item.answer, a, a === item.answer); answered(a === item.answer, item.answer, { k: 'heard', de: item.answer }); }} />}
@@ -249,18 +255,18 @@ export function Game({ t, lang, onDone, onQuit }: { t: (k: string) => string; la
             {item.k === 'reply' && <ReplyEx t={t} lang={lang} item={item} fb={fb} onAnswer={a => answered(a === item.answer, item.answer, { k: 'reply', line: item.line, de: item.answer })} />}
             {item.k === 'build' && <BuildEx t={t} lang={lang} item={item} fb={fb} onAnswer={(ok, ans) => answered(ok, ans, { k: 'build', line: item.line })} />}
             {item.k === 'match' && <MatchEx t={t} lang={lang} fb={fb} onAnswer={(ok) => answered(ok, '', { k: 'match' })} />}
-            {item.k === 'intro' && <IntroEx t={t} item={item} onNext={advance} />}
+            {item.k === 'intro' && <IntroEx t={t} item={item} onNext={advance} onSkipAll={skipIntros} />}
             {item.k === 'meaning' && <ChoiceEx q={t('cr_meanq') + '  «' + item.mean + '»'} options={item.options} answer={item.word} fb={fb} onAnswer={a => { !item.retry && hooks.onAnswer?.(item.word, a, a === item.word); answered(a === item.word, item.word, { k: 'meaning', de: item.word }); }} />}
-            {item.k === 'tf' && <TfEx t={t} item={item} fb={fb} lang={lang} onAnswer={(ok, v) => { !item.retry && hooks.onAnswer?.(item.de, v, ok); answered(ok, item.truth ? t('cr_true') : t('cr_false'), { k: 'tf', de: item.truth ? item.de + ' = ' + item.mean : item.de + ' ≠ ' + item.mean }); }} />}
+            {item.k === 'tf' && <TfEx t={t} item={item} fb={fb} lang={lang} onAnswer={(ok, v, r) => { !item.retry && hooks.onAnswer?.(item.de, v, ok); answered(ok, r || (item.truth ? t('cr_true') : t('cr_false')), { k: 'tf', de: item.de + ' = ' + item.mean }); }} />}
             {item.k === 'missing' && <TypeEx t={t} mode="missing" item={item} fb={fb} onAnswer={(ok, v) => { !item.retry && hooks.onAnswer?.(item.word, v, ok); answered(ok, item.word, { k: 'missing', de: item.word }); }} />}
             {item.k === 'spell' && <TypeEx t={t} mode="spell" item={item} fb={fb} onAnswer={(ok, v) => { !item.retry && hooks.onAnswer?.(item.word, v, ok); answered(ok, item.word, { k: 'spell', de: item.word }); }} />}
             {item.k === 'odd' && <ChoiceEx q={t('cr_oddq')} options={item.options} answer={item.answer} fb={fb} onAnswer={a => { !item.retry && hooks.onAnswer?.(item.answer, a, a === item.answer); answered(a === item.answer, item.answer, { k: 'odd', de: item.answer }); }} />}
-            {item.k === 'sent' && <BuildEx t={t} lang={lang} item={{ k: 'build', line: '', tokens: item.sentence.split(' '), extra: [] }} custom={item} fb={fb} onAnswer={(ok, ans, typed) => { !item.retry && hooks.onAnswer?.(item.sentence, typed || '', ok); answered(ok, ans, { k: 'sent', de: item.sentence }); }} />}
-            {item.k === 'chat' && <ChatEx t={t} lang={lang} fb={fb} onHeart={(m) => { setHearts(h => h - 1); miss(m); }} onFinish={ok => answered(ok, '', { k: 'match' })} hearts={hearts} onOut={() => onDone(false, xp, missedRef.current)} />}
+            {item.k === 'sent' && <BuildEx t={t} lang={lang} item={{ k: 'build', line: '', tokens: item.sentence.split(' '), extra: [] }} custom={item} fb={fb} onAnswer={(ok, ans, typed) => { !item.retry && hooks.onAnswer?.(item.sentence, typed || '', ok); answered(ok, item.sentence, { k: 'sent', de: item.sentence }); }} />}
+            {item.k === 'chat' && <ChatEx t={t} lang={lang} fb={fb} onHeart={(m) => { miss(m); }} onFinish={ok => answered(ok, '', { k: 'match' })} />}
         </section>
         {fb && <div ref={fbRef} className={'dg-fb ' + (fb.ok ? 'is-ok' : 'is-bad')} role="status">
-            <div><b>{fb.ok ? t('right') : (t('wrong') + (fb.answer ? ' ' + fb.answer : ''))}</b></div>
-            {!fb.ok && <button type="button" className="dg-cta" onClick={advance}>{t('cont')}</button>}
+            <div className="dg-fbrow"><img className="dg-mascot" src={fb.ok ? IMG.mcorrect : IMG.mwrong} alt="" /><b>{fb.ok ? t('right') : (t('wrong') + (fb.answer ? ' ' + fb.answer : ''))}</b></div>
+            <button type="button" className="dg-cta dg-skip" onClick={advance}>{t('skip')}</button>
         </div>}
     </main>;
 }
@@ -274,8 +280,8 @@ function ChoiceEx({ q, audio, img, options, answer, fb, onAnswer }: { q: string;
         {audio && <div className="dg-center"><Speaker k={audio} big /></div>}
         {img && <img className="dg-qimg" src={img} alt="Scene to name" />}
         <div className="dg-opts">
-            {opts.map(o => <button type="button" key={o} disabled={!!fb} className={'dg-opt' + (fb && o === answer ? ' is-right' : '') + (fb && pick === o && o !== answer ? ' is-wrong' : '')}
-                onClick={() => { setPick(o); play(AUDIO_BY_TEXT[o] || 'say:' + o); onAnswer(o); }}><bdi dir="ltr">{o}</bdi></button>)}
+            {opts.map(o => { const pic = wordPic(o); return <button type="button" key={o} disabled={!!fb} className={'dg-opt' + (pic ? ' has-pic' : '') + (fb && o === answer ? ' is-right' : '') + (fb && pick === o && o !== answer ? ' is-wrong' : '')}
+                onClick={() => { setPick(o); play(AUDIO_BY_TEXT[o] || 'say:' + o); onAnswer(o); }}>{pic ? <img className="dg-optpic" src={pic} alt="" loading="lazy" /> : null}<bdi dir="ltr">{o}</bdi></button>; })}
         </div>
     </>;
 }
@@ -315,30 +321,74 @@ function BuildEx({ t, lang, item, fb, onAnswer, custom }: { custom?: Extract<Ex,
     </>;
 }
 
-function IntroEx({ t, item, onNext }: { t: (k: string) => string; item: Extract<Ex, { k: 'intro' }>; onNext: () => void }) {
+function IntroEx({ t, item, onNext, onSkipAll }: { t: (k: string) => string; item: Extract<Ex, { k: 'intro' }>; onNext: () => void; onSkipAll: () => void }) {
     useEffect(() => { play('say:' + item.word); }, [item.word]);
     return <>
+        <img className="dg-introart" src={IMG.intro} alt="" />
         <h2 className="dg-qt">{t('cr_introq')}</h2>
         <p className="dg-intro" dir="ltr"><bdi>{item.word}</bdi></p>
         <p className="dg-target"><bdi dir="auto">{item.mean}</bdi></p>
         <div className="dg-center"><Speaker k={'say:' + item.word} big /></div>
-        <button type="button" className="dg-cta" onClick={onNext}>{t('cr_gotit')}</button>
+        <button type="button" className="dg-cta dg-skipall" onClick={onSkipAll}>{t('skipall')}</button>
+        <button type="button" className="dg-ghost dg-nextone" onClick={onNext}>{t('cr_gotit')}</button>
     </>;
 }
 
-function TfEx({ t, item, fb, onAnswer }: { t: (k: string) => string; lang: Lang; item: Extract<Ex, { k: 'tf' }>; fb: null | { ok: boolean }; onAnswer: (ok: boolean, v: string) => void }) {
-    const [pick, setPick] = useState<boolean | null>(null);
-    useEffect(() => { play('say:' + item.de); }, [item.de]);
+
+// 4-choice builders (every game question is multiple choice).
+const VOW = ['a', 'e', 'i', 'o', 'u', 'ä', 'ö', 'ü'];
+const CONS = ['b', 'd', 'f', 'g', 'h', 'k', 'l', 'm', 'n', 'p', 'r', 's', 't', 'w', 'z', 'ch', 'sch', 'ß'];
+const isV = (c: string) => VOW.includes(c.toLowerCase());
+function mutateWord(w: string): string[] {
+    const out: string[] = []; const ch = [...w];
+    const idx = ch.map((c, i) => (/\p{L}/u.test(c) ? i : -1)).filter(i => i >= 0);
+    for (const i of shuffle(idx)) {
+        const c = ch[i]; const pool = isV(c) ? VOW : CONS;
+        const r = pool.filter(x => x !== c.toLowerCase());
+        const n = r[Math.floor(Math.random() * r.length)];
+        const m = [...ch]; m[i] = i === 0 || c !== c.toLowerCase() ? n.charAt(0).toUpperCase() + n.slice(1) : n;
+        out.push(m.join(''));
+        if (out.length >= 6) break;
+    }
+    return out;
+}
+function planPool(): { de: string; mean: string }[] {
+    const seen = new Map<string, string>();
+    for (const e of LS.cur.plan as unknown as { word?: string; mean?: string; de?: string; answer?: string }[]) {
+        const de = e.word || e.de; if (de && e.mean && !seen.has(de)) seen.set(de, e.mean);
+    }
+    return [...seen].map(([de, mean]) => ({ de, mean }));
+}
+function pickOpts(correct: string, kind: 'word' | 'chunk' | 'mean' | 'sent', hideNum = 1): string[] {
+    const set = new Set<string>([correct]);
+    const pool = planPool();
+    if (kind === 'word') { for (const w of shuffle(pool)) { if (set.size >= 4) break; if (w.de !== correct) set.add(w.de); } for (const m of mutateWord(correct)) { if (set.size >= 4) break; set.add(m); } }
+    else if (kind === 'mean') { for (const w of shuffle(pool)) { if (set.size >= 4) break; if (w.mean !== correct) set.add(w.mean); } }
+    else if (kind === 'chunk') {
+        const v = isV(correct.charAt(0));
+        for (let g = 0; g < 60 && set.size < 4; g++) { let c = ''; for (let k = 0; k < hideNum; k++) { const pl = (v ? VOW : CONS); c += pl[Math.floor(Math.random() * pl.length)]; } if (correct === correct.toUpperCase() && correct !== correct.toLowerCase()) c = c.toUpperCase(); else if (correct.charAt(0) !== correct.charAt(0).toLowerCase()) c = c.charAt(0).toUpperCase() + c.slice(1); set.add(c); }
+    } else {
+        const tk = correct.split(' ');
+        for (let g = 0; g < 30 && set.size < 4 && tk.length > 1; g++) { const a = Math.floor(Math.random() * (tk.length - 1)); const m = [...tk]; [m[a], m[a + 1]] = [m[a + 1], m[a]]; set.add(m.join(' ')); }
+        for (let g = 0; g < 30 && set.size < 4 && tk.length > 2; g++) set.add(shuffle(tk).join(' '));
+    }
+    return [...set].slice(0, 4);
+}
+function PickEx({ q, audio, target, blank, options, answer, fb, onAnswer }: { q: string; audio?: string; target?: string; blank?: string; options: string[]; answer: string; fb: null | { ok: boolean }; onAnswer: (a: string) => void }) {
+    const opts = useMemo(() => shuffle(options), [options]);
+    const [pick, setPick] = useState<string | null>(null);
+    useEffect(() => { if (audio) play(audio); }, [audio]);
     return <>
-        <h2 className="dg-qt">{t('cr_tfq')}</h2>
-        <div className="dg-center"><Speaker k={'say:' + item.de} big /></div>
-        <p className="dg-target"><bdi dir="ltr">{item.de}</bdi> = <bdi dir="auto">{item.mean}</bdi></p>
+        <h2 className="dg-qt">{q}</h2>
+        {audio && <div className="dg-center"><Speaker k={audio} big /></div>}
+        {target && <p className="dg-target"><bdi dir="auto">{target}</bdi></p>}
+        {blank && <p className="dg-blank" dir="ltr" style={{ fontSize: Math.max(18, Math.min(34, Math.floor(270 / (blank.length * 0.8)))) }}>{blank}</p>}
         <div className="dg-opts">
-            {[true, false].map(v => <button type="button" key={String(v)} disabled={!!fb} className={'dg-opt' + (fb && v === item.truth ? ' is-right' : '') + (fb && pick === v && v !== item.truth ? ' is-wrong' : '')} onClick={() => { setPick(v); onAnswer(v === item.truth, v ? 'True' : 'False'); }}>{v ? '✔ ' + t('cr_true') : '✘ ' + t('cr_false')}</button>)}
+            {opts.map(o => { const pic = wordPic(o); return <button type="button" key={o} disabled={!!fb} className={'dg-opt' + (pic ? ' has-pic' : '') + (fb && o === answer ? ' is-right' : '') + (fb && pick === o && o !== answer ? ' is-wrong' : '')}
+                onClick={() => { setPick(o); onAnswer(o); }}>{pic ? <img className="dg-optpic" src={pic} alt="" loading="lazy" /> : null}<bdi dir="ltr">{o}</bdi></button>; })}
         </div>
     </>;
 }
-
 function TypeEx({ t, mode, item, fb, onAnswer }: { t: (k: string) => string; mode: 'missing' | 'spell'; item: { word: string; mean: string; idx?: number; idxs?: number[] }; fb: null | { ok: boolean }; onAnswer: (ok: boolean, v: string) => void }) {
     const [v, setV] = useState('');
     const chars = [...item.word];
@@ -349,16 +399,66 @@ function TypeEx({ t, mode, item, fb, onAnswer }: { t: (k: string) => string; mod
     const check = () => {
         if (!v.trim() || fb) return;
         const ok = mode === 'missing' ? normCase(v.replace(/\s+/g, '')) === normCase(miss) || normCase(v) === normCase(item.word) : normCase(v) === normCase(item.word);
-        play('say:' + item.word); onAnswer(ok, v.trim());
+        onAnswer(ok, v.trim());
+        try { play('say:' + item.word); } catch { /* no audio on this device */ }
     };
+    const ref = useRef<HTMLInputElement>(null);
+    const [shift, setShift] = useState(false);
+    const ins = (ch: string) => { if (fb) return; const el = ref.current; const max = mode === 'missing' ? hide.length * 2 + 2 : 30; const a = el?.selectionStart ?? v.length, b = el?.selectionEnd ?? v.length; const nv = (v.slice(0, a) + ch + v.slice(b)).slice(0, max); setV(nv); setShift(false); const pos = Math.min(a + ch.length, nv.length); requestAnimationFrame(() => { try { el?.setSelectionRange(pos, pos); } catch { /* ignore */ } }); };
+    const back = () => { if (fb) return; const el = ref.current; const a = el?.selectionStart ?? v.length, b = el?.selectionEnd ?? v.length; const from = a === b ? Math.max(0, a - 1) : a; setV(v.slice(0, from) + v.slice(b)); requestAnimationFrame(() => { try { el?.setSelectionRange(from, from); } catch { /* ignore */ } }); };
+    const rows = ['qwertzuiopü', 'asdfghjklöä', 'yxcvbnmß'];
     return <>
         <h2 className="dg-qt">{t(mode === 'missing' ? (multi ? 'cr_missqn' : 'cr_missq') : 'cr_spellq')}</h2>
         <div className="dg-center"><Speaker k={'say:' + item.word} big /></div>
         <p className="dg-target"><bdi dir="auto">{item.mean}</bdi></p>
         {mode === 'missing' && <p className="dg-blank" dir="ltr" style={{ fontSize: Math.max(18, Math.min(34, Math.floor(270 / (chars.length * (multi ? 1.05 : 0.8))))) }}>{shown}</p>}
-        <input className="dg-type" dir="ltr" lang="de" autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-label={t('cr_missq')} disabled={!!fb} maxLength={mode === 'missing' ? hide.length * 2 + 2 : 30} value={v} onChange={e => setV(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') check(); }} />
+        <input ref={ref} inputMode="none" className="dg-type" dir="ltr" lang="de" autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-label={t('cr_missq')} disabled={!!fb} maxLength={mode === 'missing' ? hide.length * 2 + 2 : 30} value={v} onChange={e => setV(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') check(); }} />
         <p className="dg-hint">{t('cr_hint')}</p>
+        {!fb && <div className="dg-kb" dir="ltr">
+            {rows.map(r => <div className="dg-kbr" key={r}>{[...r].map(c => <button type="button" key={c} onMouseDown={e => e.preventDefault()} onClick={() => ins(shift ? c.toUpperCase() : c)}>{shift ? c.toUpperCase() : c}</button>)}</div>)}
+            <div className="dg-kbr">
+                <button type="button" className={'dg-kbw' + (shift ? ' on' : '')} onMouseDown={e => e.preventDefault()} onClick={() => setShift(!shift)}>⇧</button>
+                <button type="button" className="dg-kbs" onMouseDown={e => e.preventDefault()} onClick={() => ins(' ')}>␣</button>
+                <button type="button" className="dg-kbw" onMouseDown={e => e.preventDefault()} onClick={back}>⌫</button>
+            </div>
+        </div>}
         {!fb && <button type="button" className="dg-cta" disabled={!v.trim()} onClick={check}>{t('check')}</button>}
+    </>;
+}
+
+function MissPick({ t, mode, item, fb, onAnswer }: { t: (k: string) => string; mode: 'missing' | 'spell'; item: { word: string; mean: string; idx?: number; idxs?: number[] }; fb: null | { ok: boolean }; onAnswer: (ok: boolean, v: string) => void }) {
+    const chars = [...item.word];
+    const hide = item.idxs && item.idxs.length ? item.idxs : [item.idx!];
+    const multi = hide.length > 1;
+    const miss = hide.map(i => chars[i]).join('');
+    const shown = mode === 'missing' ? chars.map((c, i) => (hide.includes(i) ? '_' : c === ' ' ? '\u00a0\u00a0' : c)).join(multi ? '\u2009' : '') : '';
+    const options = useMemo(() => (mode === 'missing' ? pickOpts(miss, 'chunk', hide.length) : pickOpts(item.word, 'word')), [item.word]); // eslint-disable-line react-hooks/exhaustive-deps
+    const answer = mode === 'missing' ? miss : item.word;
+    return <PickEx q={mode === 'missing' ? (multi ? 'Choose the missing letters' : 'Choose the missing letter') : 'Choose the correct spelling'} audio={'say:' + item.word} target={item.mean} blank={mode === 'missing' ? shown : undefined} options={options} answer={answer} fb={fb} onAnswer={a => onAnswer(a === answer, a)} />;
+}
+
+function TfPick({ t, item, fb, lang, onAnswer }: { t: (k: string) => string; lang: Lang; item: Extract<Ex, { k: 'tf' }>; fb: null | { ok: boolean }; onAnswer: (ok: boolean, v: string, right?: string) => void }) {
+    const right = item.truth ? item.mean : planPool().find(w => w.de === item.de)?.mean;
+    const options = useMemo(() => (right ? pickOpts(right, 'mean') : []), [item.de]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!right || options.length < 2) return <TfEx t={t} item={item} fb={fb} lang={lang} onAnswer={(ok, v) => onAnswer(ok, v)} />;
+    return <PickEx q={t('cr_tfq2') === 'cr_tfq2' ? 'What does it mean?' : t('cr_tfq2')} audio={'say:' + item.de} target={item.de} options={options} answer={right} fb={fb} onAnswer={a => onAnswer(a === right, a, right)} />;
+}
+function SentPick({ t, item, fb, onAnswer }: { t: (k: string) => string; item: Extract<Ex, { k: 'sent' }>; fb: null | { ok: boolean }; onAnswer: (ok: boolean, ans: string) => void }) {
+    const options = useMemo(() => pickOpts(item.sentence, 'sent'), [item.sentence]);
+    if (options.length < 2) return <BuildEx t={t} lang="en" item={{ k: 'build', line: '', tokens: item.sentence.split(' '), extra: [] }} custom={item} fb={fb} onAnswer={(ok, ans) => onAnswer(ok, ans)} />;
+    return <PickEx q={t('cr_sentq')} options={options} answer={item.sentence} fb={fb} onAnswer={a => onAnswer(a === item.sentence, a)} />;
+}
+
+function TfEx({ t, item, fb, onAnswer }: { t: (k: string) => string; lang: Lang; item: Extract<Ex, { k: 'tf' }>; fb: null | { ok: boolean }; onAnswer: (ok: boolean, v: string, r?: string) => void }) {
+    const [pick, setPick] = useState<boolean | null>(null);
+    useEffect(() => { play('say:' + item.de); }, [item.de]);
+    return <>
+        <h2 className="dg-qt">{t('cr_tfq')}</h2>
+        <div className="dg-center"><Speaker k={'say:' + item.de} big /></div>
+        <p className="dg-target"><bdi dir="ltr">{item.de}</bdi> = <bdi dir="auto">{item.mean}</bdi></p>
+        <div className="dg-opts">
+            {[true, false].map(v => <button type="button" key={String(v)} disabled={!!fb} className={'dg-opt' + (fb && v === item.truth ? ' is-right' : '') + (fb && pick === v && v !== item.truth ? ' is-wrong' : '')} onClick={() => { setPick(v); onAnswer(v === item.truth, v ? 'True' : 'False'); }}>{v ? '✔ ' + t('cr_true') : '✘ ' + t('cr_false')}</button>)}
+        </div>
     </>;
 }
 
@@ -389,7 +489,7 @@ function MatchEx({ t, lang, fb, onAnswer }: { t: (k: string) => string; lang: La
     </>;
 }
 
-function ChatEx({ t, lang, fb, onHeart, onFinish, hearts, onOut }: { t: (k: string) => string; lang: Lang; fb: null | { ok: boolean }; onHeart: (m: Miss) => void; onFinish: (ok: boolean) => void; hearts: number; onOut: () => void }) {
+function ChatEx({ t, lang, fb, onHeart, onFinish }: { t: (k: string) => string; lang: Lang; fb: null | { ok: boolean }; onHeart: (m: Miss) => void; onFinish: (ok: boolean) => void }) {
     const [turn, setTurn] = useState(0);
     const [log, setLog] = useState<{ who: 'A' | 'B'; de: string; en: string; ar: string }[]>([]);
     const [, setErrs] = useState(0);
@@ -405,7 +505,7 @@ function ChatEx({ t, lang, fb, onHeart, onFinish, hearts, onOut }: { t: (k: stri
             setLog(g => [...g, { ...LINES[next], who: 'B' as const }]); setBad(null);
             if (turn + 1 >= LS.cur.chat.length) { setTurn(turn + 1); setTimeout(() => onFinish(true), 600); } else setTimeout(() => setTurn(turn + 1), 700);
             play(next);
-        } else { setErrs(e => e + 1); setBad(o); onHeart({ k: 'chat', line: c.line, de: c.answer }); if (hearts - 1 <= 0) setTimeout(onOut, 700); }
+        } else { setErrs(e => e + 1); setBad(o); onHeart({ k: 'chat', line: c.line, de: c.answer }); }
     };
     return <>
         <h2 className="dg-qt">{t('chatQ')}</h2>
@@ -427,13 +527,21 @@ const missView = (m: Miss, l: Lang, t: (k: string) => string) => {
     if (m.k === 'chat' || m.k === 'reply') return { q: <>{l === 'ar' ? 'آنا: ' : 'Anna: '}<bdi dir="ltr">{LINES[m.line!].de}</bdi></>, qd: 'auto' as const, a: <bdi dir="ltr">{withGloss(m.de!, l)}</bdi>, k: ak(m.de!) };
     return { q: t('missPairs'), qd: 'auto' as const, a: <>{LS.cur.match.map(id => <span key={id} className="dg-pr"><bdi dir="ltr">{WORDS[id].de}</bdi> = <bdi dir="auto">{gloss(WORDS[id], l)}</bdi></span>)}</>, k: undefined };
 };
-export function End({ t, lang, o, onAgain, onHome, onNext }: { t: (k: string) => string; lang: Lang; o: { won: boolean; xp: number; missed: Miss[]; stars: number }; onAgain: () => void; onHome: () => void; onNext?: () => void }) {
+const IMG = {
+    mcorrect: new URL('./art/mcorrect.jpg', import.meta.url).href,
+    mwrong: new URL('./art/mwrong.jpg', import.meta.url).href,
+    win: new URL('./art/win.jpg', import.meta.url).href,
+    intro: new URL('./art/intro.jpg', import.meta.url).href,
+};
+export function End({ t, lang, o, onAgain, onHome, onNext, team }: { t: (k: string) => string; lang: Lang; team?: { names: [string, string]; pts: [number, number]; label: string; draw: string }; o: { won: boolean; xp: number; missed: Miss[]; stars: number }; onAgain: () => void; onHome: () => void; onNext?: () => void }) {
     return <main className="dg-main dg-end">
+        {o.won && <img className="dg-endart" src={IMG.win} alt="" />}
         <div className="dg-bigstars" aria-label={o.stars + ' stars'}>{[1, 2, 3].map(i => <span key={i} className={i <= o.stars ? 'is-on' : ''}>★</span>)}</div>
-        <h1 className="dg-h1">{o.won ? t('won') : t('lost')}</h1>
+        <h1 className="dg-h1">{team ? (team.pts[0] === team.pts[1] ? team.draw : team.names[team.pts[0] > team.pts[1] ? 0 : 1] + team.label) : o.won ? t('won') : t('lost')}</h1>
+        {team && <p className="dg-sub">{team.names[0]} {team.pts[0]} : {team.pts[1]} {team.names[1]}</p>}
         {o.won && <p className="dg-sub">⚡ {o.xp} {t('xp')}</p>}
         {o.missed.length ? <div className="dg-rev"><b>{t('review')}</b><ul>{o.missed.map(m => { const r = missView(m, lang, t); return <li key={missKey(m)}><small>{r.q}</small><b>{r.a}</b>{r.k && <Speaker k={r.k} />}</li>; })}</ul></div> : o.won ? <p className="dg-sub">{t('perfect')}</p> : null}
-        {onNext && <button type="button" className="dg-cta" onClick={onNext}>{t('nextLesson')} ▶</button>}
+        {onNext && <button type="button" className="dg-cta" onClick={onNext}>{t('nextLesson')}</button>}
         <button type="button" className={onNext ? 'dg-link' : 'dg-cta'} onClick={onAgain}>{t('again')}</button>
         <button type="button" className="dg-link" onClick={onHome}>{t('allLessons')}</button>
         {!onNext && LS.cur.id !== 'custom' && <p className="dg-soon">🔒 {t('soon')}</p>}

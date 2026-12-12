@@ -40,13 +40,13 @@
 .dg-q{display:flex;flex-direction:column;gap:12px}.dg-qt{font-size:21px;margin:0}
 .dg-center{display:flex;justify-content:center}.dg-qimg{width:100%;height:220px;object-fit:cover;border-radius:18px;box-shadow:0 0 0 2px #111}
 .dg-opts{display:flex;flex-direction:column;gap:10px}
-.dg-opt{background:#fff!important;border-radius:16px;padding:14px;font-size:18px;font-weight:700;min-height:54px;text-align:start;box-shadow:0 3px 0 #d9cba8,0 0 0 1.5px #e8dcc4}
+.dg-opt,.dg-opt:disabled{color:#111!important;-webkit-text-fill-color:#111!important;opacity:1!important}.dg-opt{background:#fff!important;border-radius:16px;padding:14px;font-size:18px;font-weight:700;min-height:54px;text-align:start;box-shadow:0 3px 0 #d9cba8,0 0 0 1.5px #e8dcc4}
 .dg-opt:active{transform:translateY(2px)}.dg-opt.is-right{background:#cdeccf!important;box-shadow:0 0 0 3px #2eb872}.dg-opt.is-wrong{background:#ffd9d9!important;box-shadow:0 0 0 3px #e63946;animation:dg-shake .3s}
 @keyframes dg-shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .dg-target{margin:0;font-size:17px;font-weight:700;color:#5b5870}
 .dg-tray{min-height:60px;background:#fff;border-radius:16px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;box-shadow:inset 0 0 0 1.5px #e8dcc4}.dg-ph{color:#bbb;padding:8px}
 .dg-bank{display:flex;flex-wrap:wrap;gap:8px}
-.dg-tok{background:#fff!important;border-radius:12px;padding:10px 14px;font-size:18px;font-weight:700;min-height:46px;box-shadow:0 3px 0 #d9cba8,0 0 0 1.5px #e8dcc4}.dg-tok.is-in{background:#fff2b8!important}.dg-tok.is-used{opacity:.25}
+.dg-tok,.dg-tok:disabled{color:#111!important;-webkit-text-fill-color:#111!important}.dg-tok.is-used{opacity:.45}.dg-tok{background:#fff!important;border-radius:12px;padding:10px 14px;font-size:18px;font-weight:700;min-height:46px;box-shadow:0 3px 0 #d9cba8,0 0 0 1.5px #e8dcc4}.dg-tok.is-in{background:#fff2b8!important}.dg-tok.is-used{opacity:.25}
 .dg-timer{font-weight:800;color:#d00}.dg-match{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dg-match>div{display:flex;flex-direction:column;gap:8px}
 .dg-m{background:#fff!important;border-radius:14px;padding:10px;font-weight:700;min-height:52px;font-size:16px;box-shadow:0 3px 0 #d9cba8,0 0 0 1.5px #e8dcc4}
 .dg-m.is-sel{box-shadow:0 0 0 3px #2f6fed!important;background:#e4edff!important}.dg-m.is-ok{background:#cdeccf!important;opacity:.6}.dg-m.is-bad{animation:dg-shake .3s;box-shadow:0 0 0 3px #e63946!important}
@@ -85,8 +85,9 @@
 .dg-pitch{border-radius:16px;overflow:hidden;box-shadow:0 0 0 2px #1b6b2f;background:#2f9e44;margin:6px 0}.dg-pitch svg{display:block;width:100%;height:auto}
 .dg-pscore{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;background:#14532d;color:#fff;font-size:14px}.dg-pscore span{font-weight:800;color:#ffd43b}
 .dg-ball{transform-box:fill-box}.dg-ball.is-goal{animation:dgGoal .8s ease-out forwards}.dg-ball.is-miss{animation:dgMiss .9s ease-out forwards}
-@keyframes dgGoal{0%{transform:translate(0,0)}60%{transform:translate(190px,-34px) rotate(500deg)}100%{transform:translate(215px,-28px) rotate(560deg)}}
-@keyframes dgMiss{0%{transform:translate(0,0)}55%{transform:translate(172px,-30px) rotate(400deg)}100%{transform:translate(120px,-6px) rotate(-200deg)}}
+@keyframes dgGoal{0%{transform:translate(0,0)}65%{transform:translate(222px,-20px) rotate(500deg) scale(.9)}100%{transform:translate(238px,-18px) rotate(560deg) scale(.9)}}
+@keyframes dgMiss{0%{transform:translate(0,0)}60%{transform:translate(214px,-56px) rotate(400deg)}100%{transform:translate(226px,-60px) rotate(520deg)}}
+.dg-ball.is-saved{animation:dgSaved .9s ease-out forwards}@keyframes dgSaved{0%{transform:translate(0,0)}50%{transform:translate(222px,-20px) rotate(400deg)}100%{transform:translate(196px,-2px) rotate(-120deg)}}
 .dg-keeper.is-save{animation:dgSave .5s ease-out .35s both}@keyframes dgSave{to{transform:translate(-16px,-8px)}}
 .dg-tscore{display:flex;gap:8px}.dg-tscore span{flex:1;background:#fff;border-radius:14px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;font-weight:800;box-shadow:0 0 0 1.5px #e8dcc4}.dg-tscore span.is-on{box-shadow:0 0 0 3px #f59f00;background:#fff3bf}.dg-tscore b{font-size:26px}
 .dg-tcard{background:#fff;border-radius:18px;padding:16px;text-align:center;box-shadow:0 0 0 2px #e8dcc4;display:flex;flex-direction:column;gap:8px}.dg-tcard small{color:#666}.dg-tcard b{font-size:24px}.dg-tcard em{font-style:normal;font-size:28px;font-weight:900;color:#2b8a3e}
@@ -100,3 +101,66 @@
 .dg-wr{color:#b3261e}
 .dg-teams{margin:6px 0;font-weight:700;color:#0d4b39}
 .dg-teams div{margin:2px 0}
+
+/* 1.14.49: creator fields stay readable in dark mode (light box, dark text, visible placeholder and selection) */
+.dg-cr input,.dg-cr textarea,.dg-send input,.dg-type{color:#16142a;caret-color:#16142a}
+.dg-cr input::placeholder,.dg-cr textarea::placeholder,.dg-send input::placeholder,.dg-type::placeholder{color:#6d6a80;opacity:1}
+.dg-cr input::selection,.dg-cr textarea::selection,.dg-send input::selection{background:#bcd6ff;color:#16142a}
+.dg-cr input::placeholder{font-size:13px}
+.dg-paste{margin:10px 0;padding:8px 10px;border:1.5px dashed #c9bfa6;border-radius:12px}
+.dg-paste summary{font-weight:700;cursor:pointer;padding:6px 0}
+.dg-paste textarea{width:100%;box-sizing:border-box;margin:6px 0}
+.dg-ai{margin:8px 0 12px;padding-bottom:10px;border-bottom:1px solid #e6dcc4}.dg-ai textarea{width:100%;box-sizing:border-box;margin:6px 0}.dg-file{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.dg-file.off{opacity:.5}
+.dg-skipall{width:100%;margin-top:10px;min-height:48px;font-size:16px}
+.sv-games button{color:#111}
+.dg-skipall{background:#ffce00!important;color:#111!important;box-shadow:0 4px 0 #111!important}.dg-nextone{width:100%;margin-top:10px;min-height:46px;font-size:16px}
+/* 1.14.61 Glück-style game cards */
+.gc-list{display:flex;flex-direction:column;gap:14px;padding:12px 4px 20px}
+.gc-card{background:#fff;border-radius:20px;padding:12px;box-shadow:0 0 0 1px #e3e6ee,0 6px 16px rgba(20,30,70,.12);color:#16202c}
+.gc-banner{position:relative;height:150px;border-radius:14px;display:grid;place-items:center;overflow:hidden}
+.gc-banner::after{content:"";position:absolute;inset:auto 0 0 0;height:38%;background:linear-gradient(transparent,rgba(0,0,0,.28))}
+.gc-em{font-size:76px;line-height:1;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35));z-index:1}
+.gc-badge{position:absolute;top:10px;inset-inline-end:10px;z-index:2;background:rgba(20,18,50,.78);color:#fff;font-weight:700;font-size:13px;padding:4px 10px;border-radius:10px}
+.gc-title{font-size:18px;font-weight:800;margin:12px 4px 2px;color:#16202c}
+.gc-sub{font-size:15px;margin:0 4px 12px;color:#44506a}
+.gc-go{width:100%;min-height:50px;border-radius:12px;background:#263a8a;color:#fff;font-weight:800;font-size:17px}
+.gc-go:active{transform:translateY(1px)}
+.gc-card .gc-go{background:#263a8a!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+.gc-list,.gc-card{box-sizing:border-box;width:100%;min-width:0;max-width:100%}.sv-sheet{overflow-x:hidden}.gc-banner{width:100%;box-sizing:border-box}
+.sv-learn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:6px 0 2px;padding:10px;border-radius:12px;border:1.5px solid #263a8a;background:#fff!important;color:#263a8a!important;font-weight:700;font-size:15px}
+
+.dg-fbrow{display:flex;align-items:center;gap:12px}.dg-mascot{width:56px;height:56px;border-radius:14px;object-fit:cover;flex:none}
+.dg-endart,.dg-introart{display:block;width:100%;max-width:420px;aspect-ratio:16/9;object-fit:cover;border-radius:18px;margin:0 auto 10px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.dg-introart{max-height:150px}
+
+.dg-ball.is-goal-l{animation:dgGoalL .8s ease-out forwards}.dg-ball.is-goal-r{animation:dgGoalR .8s ease-out forwards}
+@keyframes dgGoalL{0%{transform:translate(0,0)}70%{transform:translate(208px,-44px) rotate(500deg) scale(.8)}100%{transform:translate(212px,-42px) rotate(560deg) scale(.7)}}
+@keyframes dgGoalR{0%{transform:translate(0,0)}70%{transform:translate(246px,-44px) rotate(500deg) scale(.8)}100%{transform:translate(250px,-42px) rotate(560deg) scale(.7)}}
+.dg-keeper{transform-box:fill-box;transform-origin:center bottom}.dg-keeper.is-dive-r{animation:dgDiveR .45s ease-out .25s both}.dg-keeper.is-dive-l{animation:dgDiveL .45s ease-out .25s both}
+@keyframes dgDiveR{to{transform:translate(14px,2px) rotate(28deg)}}@keyframes dgDiveL{to{transform:translate(-14px,2px) rotate(-28deg)}}
+.dg-net{transform-box:fill-box;transform-origin:center}.dg-net.is-rip{animation:dgRip .6s ease-out .45s}
+@keyframes dgRip{25%{transform:scale(1.06,1.1)}50%{transform:scale(.96,.94)}75%{transform:scale(1.02,1.03)}}
+.dg-ball{transform-origin:center}
+
+.sv-mode{display:flex;gap:8px;padding:10px 14px 0}.sv-mode button{flex:1;padding:10px;border-radius:12px;border:1.5px solid #263a8a;background:#fff!important;color:#263a8a!important;font-weight:700;font-size:15px}.sv-mode button.is-on{background:#263a8a!important;color:#fff!important}
+.sv-mode{position:sticky;top:0;z-index:5;background:#fff;padding-bottom:8px;margin-bottom:8px}
+
+/* 1.14.76: lesson/game views use the whole screen; the action row is pinned to the bottom and always fully visible */
+body .sv-overlay { padding-left: 0; padding-right: 0; padding-bottom: 0; background: var(--card, #fff); align-items: stretch; height: 100vh; height: 100dvh; height: calc(100dvh / var(--z, 1)); }
+body .sv-sheet { max-width: none; width: 100%; border-radius: 0; box-shadow: none; height: 100%; }
+body .sv-body { padding-bottom: 0; }
+body .sv-foot { position: sticky; bottom: 0; z-index: 3; background: var(--card, #fff); margin: auto -12px 0; padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--hairline, #e5e7eb); }
+body .sv-next { min-height: 52px; font-size: 17px; flex: 1 1 auto; }
+body .dg-fb { position: sticky; bottom: 0; z-index: 5; margin: 0 -16px; border-radius: 18px 18px 0 0; padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+
+.dg-kb{margin:8px 0 4px;display:flex;flex-direction:column;gap:5px}
+.dg-kbr{display:flex;gap:4px;justify-content:center}
+.dg-kbr button{flex:1;max-width:36px;height:40px;border-radius:8px;border:1px solid rgba(128,128,128,.4);background:rgba(128,128,128,.15);color:inherit;font-size:17px;font-weight:600;padding:0}
+.dg-kbr button.dg-kbw{max-width:56px;flex:1.5}
+.dg-kbr button.dg-kbs{max-width:none;flex:5}
+.dg-kbr button.on{background:#1a8f5a;color:#fff}
+
+/* صور الألعاب: صورة صغيرة مع كل اختيار، وصورة لكل لعبة في القائمة */
+.dg-opt.has-pic{display:flex;align-items:center;gap:12px;padding:8px 12px;min-height:68px}
+.dg-optpic{width:52px;height:52px;border-radius:12px;object-fit:cover;flex:0 0 auto;background:#fff}
+.egt{width:44px;height:44px;border-radius:11px;object-fit:cover;vertical-align:middle;margin-inline-end:10px;flex:0 0 auto}

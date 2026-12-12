@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>غرفة مباشرة — ER4</title>
+<style>
+:root{--navy:#1d4e74;--gold:#8a6d1c;--ink:#14202b;--muted:#5b6a78;--card:#fff;--line:#dbe3ea;--bg:#eef2f6;--ok:#1a8f5a;--bad:#b43c3c}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1100px;margin:0 auto;padding:18px}
+h1{font-size:clamp(20px,2.4vw,30px);margin:0 0 4px}
+.sub{color:var(--muted);font-size:clamp(13px,1.3vw,16px);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select,input,button{font:inherit}
+select,input{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;min-width:200px}
+#setup .row select,#setup .row button{width:100%;max-width:420px}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px 20px;font-weight:700;background:var(--navy);color:#fff}
+button.ghost{background:#e7edf3;color:var(--ink)}
+button.gold{background:var(--gold)}
+button:disabled{opacity:.45;cursor:default}
+.code{font-size:clamp(44px,9vw,96px);font-weight:900;letter-spacing:.14em;color:var(--navy);line-height:1;margin:6px 0 10px}
+.link{font-size:clamp(13px,1.4vw,17px);color:var(--muted);word-break:break-all}
+.board{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.pl{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:clamp(16px,1.8vw,22px)}
+.pl .n{flex:1;font-weight:800}
+.pl .r{color:var(--muted);font-weight:800;min-width:34px}
+.pl .s{font-weight:900;color:var(--navy);min-width:70px;text-align:left}
+.pl.out{opacity:.45}
+.pl.top{border-color:var(--gold);box-shadow:0 0 0 2px rgba(138,109,28,.18)}
+.qimg{display:block;margin:6px auto 4px;max-height:170px;max-width:100%;border-radius:12px;background:#fff}
+.q{font-size:clamp(24px,3.4vw,46px);font-weight:900;line-height:1.5;margin:6px 0 12px;direction:ltr;text-align:center}
+.ar{text-align:center;color:var(--muted);font-size:clamp(14px,1.5vw,20px);margin-bottom:10px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{padding:14px;border:1px solid var(--line);border-radius:14px;background:#f7fafc;font-size:clamp(16px,2vw,24px);direction:ltr;text-align:center}
+.opt.right{background:#e7f7ee;border-color:var(--ok);color:#0d6b43;font-weight:800}
+.meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:clamp(13px,1.4vw,17px);margin-top:6px}
+.big{font-size:clamp(22px,3vw,36px);font-weight:900}
+.hide{display:none!important}
+.bar{height:10px;border-radius:6px;background:#dfe7ee;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--navy);width:100%;transition:width .25s linear}
+.win{background:linear-gradient(180deg,#fff8e1,#fff);border-color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>غرفة مباشرة</h1>
+  <p class="sub">نفس السؤال للكل في نفس اللحظة · نقط على السرعة والصحة · سلاسل</p>
+
+  <div id="setup" class="card">
+    <div class="sub" style="margin:0 0 6px">١ · اختار اللعبة</div>
+    <div class="row">
+      <select id="mode">
+        <option value="classic">كلاسيك — ترتيب بالنقط</option>
+        <option value="royale">خروج المغلوب — ٣ غلطات وتخرج</option>
+      </select>
+    </div>
+    <div class="sub" style="margin:12px 0 6px">٢ · اختار الأسئلة</div>
+    <div class="row">
+      <select id="set"></select>
+    </div>
+    <div class="row">
+      <button id="open">افتح غرفة</button>
+    </div>
+    <p class="sub" id="setErr" style="margin:10px 0 0"></p>
+  </div>
+
+  <div id="room" class="hide">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <div class="sub" style="margin:0">كود الدخول</div>
+          <div class="code" id="code">----</div>
+        </div>
+        <div style="text-align:left">
+          <div class="sub" style="margin:0">لينك الطلبة</div>
+          <div class="link" id="link"></div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button id="start" class="gold">ابدأ اللعب</button>
+        <button id="next" class="ghost hide">السؤال التالي</button>
+        <button id="pause" class="ghost hide">إيقاف مؤقت</button>
+        <button id="stop" class="ghost">اقفل الغرفة</button>
+        <span class="meta" id="stat"></span>
+      </div>
+    </div>
+
+    <div class="card hide" id="qcard">
+      <img id="qimg" class="qimg hide" alt="">
+      <div class="q" id="qtext"></div>
+      <div class="ar" id="qar"></div>
+      <div class="opts" id="qopts"></div>
+      <div class="bar"><i id="qbar"></i></div>
+      <div class="meta"><span id="qcount"></span><span id="qans"></span></div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><b>الترتيب</b><span class="meta" id="alive"></span></div>
+      <div class="board" id="board"></div>
+    </div>
+  </div>
+</div>
+<script src="sfx.js"></script>
+<script>
+const API='https://er4-live.er4-mgr.workers.dev';
+let SETS=[];
+const $=(id)=>document.getElementById(id);
+let room=null,host=null,timer=null,last=null,paused=false;
+// قايمة المجموعات وأسئلتها بتتقرأ من ملفات على نفس الموقع (مفيش مشاكل CORS).
+fetch('sets/index.json',{cache:'no-store'}).then(r=>r.json()).then(list=>{
+  SETS=list.filter(x=>x&&x.id&&x.n>=3);
+  SETS.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.title;$('set').appendChild(o)});
+  if(!SETS.length)$('setErr').textContent='مفيش مجموعات متاحة.';
+}).catch(()=>{$('setErr').textContent='مش لاقي مجموعات الأسئلة.'});
+const j=async(p,body)=>{const r=await fetch(API+p,{method:body?'POST':'GET',headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined,cache:'no-store'});const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||('http'+r.status)),{data:d,status:r.status});return d};
+$('open').onclick=async()=>{
+  $('open').disabled=true;$('setErr').textContent='بجهّز الأسئلة…';
+  try{
+    const sid=$('set').value;
+    if(!sid)throw new Error('noset');
+    const set=await fetch('sets/'+encodeURIComponent(sid)+'.json',{cache:'no-store'}).then(r=>r.json());
+    const mode=$('mode').value;
+    let r=null;
+    for(let i=0;i<5;i++){try{r=await j('/new',{questions:set.questions,mode,title:$('set').selectedOptions[0].textContent});break}catch(e){if(e.status!==409)throw e}}
+    if(!r)throw new Error('nofree');
+    room=r.code;host=r.host;
+    $('setup').classList.add('hide');$('room').classList.remove('hide');
+    $('code').textContent=room;
+    $('link').textContent=location.origin+'/live/play.html?room='+room;
+    tick();
+  }catch(e){$('setErr').textContent='مش قادر أفتح الغرفة ('+(e.data&&e.data.error||e.message)+'). جرّب تاني.'}
+  $('open').disabled=false;
+};
+$('start').onclick=()=>{advance(true)};
+$('next').onclick=()=>{advance(false)};
+$('pause').onclick=async()=>{try{const d=await j('/pause?room='+room,{host,on:!paused});paused=d.paused;$('pause').textContent=paused?'استكمال':'إيقاف مؤقت'}catch(e){}};
+$('stop').onclick=async()=>{try{await j('/close?room='+room,{host})}catch(e){};clearInterval(timer);location.reload()};
+async function advance(first){
+  try{const d=await j('/next?room='+room,{host});last=d;render(d)}catch(e){}
+}
+async function tick(){
+  clearInterval(timer);
+  const loop=async()=>{try{const d=await j('/host?room='+room+'&host='+host);last=d;render(d)}catch(e){}};
+  await loop();
+  timer=setInterval(loop,1500);
+}
+function render(d){
+  $('start').classList.toggle('hide',d.phase!=='lobby');
+  $('next').classList.toggle('hide',d.phase==='lobby'||d.phase==='done');
+  $('pause').classList.toggle('hide',d.phase==='lobby'||d.phase==='done');
+  if(typeof d.paused==='boolean'){paused=d.paused;$('pause').textContent=paused?'استكمال':'إيقاف مؤقت'}
+  if(d.paused)$('qans').textContent='متوقف';
+  $('stat').textContent=d.players+' لاعب · '+d.total+' سؤال';
+  $('alive').textContent=d.mode==='royale'?'فاضل '+d.alive:'';
+  const showQ=d.q&&(d.phase==='q'||d.phase==='between');
+  $('qcard').classList.toggle('hide',!showQ);
+  if(showQ){
+    $('qtext').textContent=d.q.text;
+    if(d.q.img){$('qimg').src=d.q.img;$('qimg').classList.remove('hide')}else{$('qimg').classList.add('hide');$('qimg').removeAttribute('src')}
+    $('qar').textContent=d.q.ar||'';
+    $('qopts').innerHTML='';
+    d.q.opts.forEach((o,i)=>{const el=document.createElement('div');el.className='opt'+(d.phase==='between'&&i===d.answer?' right':'');el.textContent=o;$('qopts').appendChild(el)});
+    $('qcount').textContent='سؤال '+(d.i+1)+' / '+d.total;
+    const answered=d.board.length?d.board.filter(p=>p.score>=0).length:0;
+    $('qans').textContent=d.phase==='between'?'الإجابة الصح: '+d.q.opts[d.answer]:(d.endsAt?Math.max(0,Math.round((d.endsAt-d.now)/1000))+' ث':'');
+    const pct=d.phase==='q'&&d.endsAt?Math.max(0,Math.min(100,100*(d.endsAt-d.now)/15000)):0;
+    $('qbar').style.width=(d.phase==='q'?pct:100)+'%';
+  }
+  const b=$('board');b.innerHTML='';
+  if(d.phase==='done'&&d.board.length){
+    const w=document.createElement('div');w.className='card win';w.innerHTML='<div class="big">خلصنا</div>';
+    b.appendChild(w);
+  }
+  d.board.forEach((p,i)=>{const el=document.createElement('div');el.className='pl'+(p.alive?'':' out')+(i===0&&d.phase==='done'?' top':'');el.innerHTML='<span class="r">'+(i+1)+'.</span><span class="n"></span><span class="s">'+p.score+'</span>'+(d.mode==='royale'?'<span class="meta">'+(p.alive?'فاضل':'خرج')+' · '+p.strikes+'/3</span>':'')+(p.streak>1?'<span class="meta">سلسلة '+p.streak+'</span>':'');el.querySelector('.n').textContent=p.name;b.appendChild(el)});
+  if(!d.board.length){const e=document.createElement('div');e.className='meta';e.textContent='مستنيين الطلبة يدخلوا بالكود…';b.appendChild(e)}
+}
+</script>
+</body>
+</html>

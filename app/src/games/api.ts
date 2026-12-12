@@ -85,11 +85,20 @@ async function teacher(path: string, method = 'GET', body?: unknown): Promise<Re
 }
 
 export type GameRow = { id: string; title: string; created_at: number; plays: number };
-export type ResRow = { id: number; name: string; stars: number; correct: number; total: number; answers: { q: string; a: string; ok: boolean }[]; created_at: number; v?: number };
+export type ResRow = { id: number; name: string; stars: number; correct: number; total: number; answers: { q: string; a: string; ok: boolean }[]; created_at: number; v?: number; secs?: number | null; kind?: string | null };
 
 export async function listGames(): Promise<GameRow[]> {
     const r = await teacher('/api/games');
     return (r.j.games as GameRow[]) || [];
+}
+export async function gameContent(id: string): Promise<{ title: string; content: unknown } | null> {
+    const r = await raw('/api/play/' + id, 'GET');
+    return r.status === 200 && r.j.content ? { title: String(r.j.title || ''), content: r.j.content } : null;
+}
+export async function aiFill(words: string, image?: string): Promise<{ lines?: string; error?: string }> {
+    const r = await teacher('/api/ai/fill', 'POST', { words, image });
+    if (r.status === 200 && typeof r.j.lines === 'string') return { lines: r.j.lines };
+    return { error: String(r.j.error || r.status) };
 }
 export async function publishGame(title: string, content: unknown): Promise<string> {
     const r = await teacher('/api/games', 'POST', { title, content });
@@ -107,7 +116,7 @@ export async function deleteResult(id: number): Promise<void> {
     await teacher('/api/results/' + id, 'DELETE');
 }
 
-export type PresetResRow = { id: number; name: string; correct: number; total: number; detail: { mode: string; name2: string | null; score2: number | null; wrong: { q: string; mine: string }[] }; created_at: number };
+export type PresetResRow = { id: number; name: string; correct: number; total: number; detail: { mode: string; name2: string | null; score2: number | null; wrong: { q: string; mine: string }[]; running?: boolean; of?: number }; created_at: number };
 export async function presetResults(preset: string): Promise<PresetResRow[]> {
     const r = await teacher('/api/preset/' + preset + '/results');
     return (r.j.results as PresetResRow[]) || [];
@@ -118,3 +127,9 @@ export async function deletePresetResult(id: number): Promise<void> {
 
 export const studentLink = (id: string) => 'https://deutsch-spielen.er4-mgr.workers.dev/p/' + id;
 export const teamLink = (id: string) => 'https://deutsch-spielen.er4-mgr.workers.dev/t/' + id;
+
+export type LiveRow = { game_id: string; sid: string; name: string; kind: string; n: number; of_n: number; correct: number; last: string; secs: number; updated: number; done: number; title: string };
+export async function livePlays(): Promise<{ now: number; plays: LiveRow[] }> {
+    const r = await teacher('/api/live');
+    return { now: Number(r.j.now) || Date.now(), plays: (r.j.plays as LiveRow[]) || [] };
+}

@@ -1,0 +1,336 @@
+{
+ "id": "sonne9",
+ "title": "سباق الأدغال — Sonnenschein 9",
+ "questions": [
+  {
+   "q": "Wie heißt das? وقت الفراغ",
+   "o": [
+    "die Freizeit",
+    "die Welt",
+    "die Lust",
+    "die Stunde"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Das ist mein ___. Ich fahre jeden Tag damit.",
+   "o": [
+    "Fahrrad",
+    "Kino",
+    "Klavier",
+    "Geige"
+   ],
+   "ai": 0,
+   "ar": "دي عجلتي"
+  },
+  {
+   "q": "Ich spiele ___. Es hat schwarze und weiße Tasten.",
+   "o": [
+    "Klavier",
+    "Fahrrad",
+    "Kino",
+    "Geige"
+   ],
+   "ai": 0,
+   "ar": "أنا بعزف بيانو"
+  },
+  {
+   "q": "Sie spielt sehr gut ___. Sie hat vier Saiten und einen Bogen.",
+   "o": [
+    "Geige",
+    "Klavier",
+    "Tennis",
+    "Fahrrad"
+   ],
+   "ai": 0,
+   "ar": "هي بتعزف كمان حلو"
+  },
+  {
+   "q": "Der ___ ist bunt.",
+   "o": [
+    "Politiker",
+    "Filmstar",
+    "Schmetterling",
+    "Beruf"
+   ],
+   "ai": 2,
+   "ar": "الفراشة ملونة"
+  },
+  {
+   "q": "Wie heißt das? الكرة الأرضية / الفضاء",
+   "o": [
+    "der Spaß",
+    "der Weltraum",
+    "der Schluss",
+    "der Alltag"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Wie heißt das? فيلم / السينما",
+   "o": [
+    "das Recht",
+    "das Konzert",
+    "das Fest",
+    "das Kino"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Am Wochenende gehe ich ins ___.",
+   "o": [
+    "Konzert",
+    "Fest",
+    "Kino",
+    "Recht"
+   ],
+   "ai": 2,
+   "ar": "الويك إند بروح السينما"
+  },
+  {
+   "q": "Ich ___ Klavier spielen. (können)",
+   "o": [
+    "kannst",
+    "kann",
+    "können",
+    "könnt"
+   ],
+   "ai": 1,
+   "ar": "أنا أعرف أعزف بيانو"
+  },
+  {
+   "q": "Du ___ heute lernen. (müssen)",
+   "o": [
+    "musst",
+    "müssen",
+    "müsst",
+    "muss"
+   ],
+   "ai": 0,
+   "ar": "لازم تذاكر النهاردة"
+  },
+  {
+   "q": "Wir ___ uns um 8 Uhr. (treffen)",
+   "o": [
+    "treffe",
+    "trifft",
+    "treffen",
+    "trefft"
+   ],
+   "ai": 2,
+   "ar": "إحنا هنتقابل الساعة ٨"
+  },
+  {
+   "q": "Er ___ jeden Tag Fußball. (trainieren)",
+   "o": [
+    "trainieren",
+    "trainiert",
+    "trainierst",
+    "trainiere"
+   ],
+   "ai": 1,
+   "ar": "هو بيتمرن كورة كل يوم"
+  },
+  {
+   "q": "Wie heißt das? المهنة",
+   "o": [
+    "der Beruf",
+    "der Alltag",
+    "der Spaß",
+    "der Schluss"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Wie heißt das? لاعب كورة",
+   "o": [
+    "der Schmetterling",
+    "der Fußballspieler",
+    "der Politiker",
+    "der Filmstar"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Sie ___ Geld. (verdienen)",
+   "o": [
+    "verdiene",
+    "verdient",
+    "verdienst",
+    "verdienen"
+   ],
+   "ai": 1,
+   "ar": "هي بتكسب فلوس"
+  },
+  {
+   "q": "Es ist viertel nach sieben. Wie viel Uhr ist es?",
+   "o": [
+    "7:45",
+    "7:30",
+    "6:45",
+    "7:15"
+   ],
+   "ai": 3,
+   "ar": "الساعة سبع وربع"
+  },
+  {
+   "q": "Es ist halb acht. Wie viel Uhr ist es?",
+   "o": [
+    "7:30",
+    "7:00",
+    "7:45",
+    "8:30"
+   ],
+   "ai": 0,
+   "ar": "الساعة سبعة ونص"
+  },
+  {
+   "q": "Es ist viertel vor acht. Wie viel Uhr ist es?",
+   "o": [
+    "8:15",
+    "7:45",
+    "7:15",
+    "8:45"
+   ],
+   "ai": 1,
+   "ar": "الساعة تمانية إلا ربع"
+  },
+  {
+   "q": "Eine ___ hat 60 Minuten.",
+   "o": [
+    "Stunde",
+    "Zeit",
+    "Minute",
+    "Uhr"
+   ],
+   "ai": 0,
+   "ar": "الساعة فيها ٦٠ دقيقة"
+  },
+  {
+   "q": "Der Film dauert 2 ___.",
+   "o": [
+    "Uhren",
+    "Uhr",
+    "Minuten",
+    "Stunden"
+   ],
+   "ai": 3,
+   "ar": "الفيلم مدته ساعتين"
+  },
+  {
+   "q": "Ich kaufe eine ___.",
+   "o": [
+    "Uhr",
+    "Minute",
+    "Stunde",
+    "Zeit"
+   ],
+   "ai": 0,
+   "ar": "هشتري ساعة"
+  },
+  {
+   "q": "___ Sommer fliegen wir nach Deutschland.",
+   "o": [
+    "Am",
+    "Im",
+    "Um",
+    "In der"
+   ],
+   "ai": 1,
+   "ar": "في الصيف بنسافر ألمانيا"
+  },
+  {
+   "q": "___ 8 Uhr beginnt der Film.",
+   "o": [
+    "Am",
+    "Um",
+    "Im",
+    "In der"
+   ],
+   "ai": 1,
+   "ar": "الفيلم يبدأ الساعة ٨"
+  },
+  {
+   "q": "___ Nacht ist es ganz dunkel.",
+   "o": [
+    "Im",
+    "Um",
+    "Am",
+    "In der"
+   ],
+   "ai": 3,
+   "ar": "بالليل الدنيا ضلمة"
+  },
+  {
+   "q": "Ich treibe ___ Ferien jeden Tag Sport.",
+   "o": [
+    "im",
+    "in den",
+    "in der",
+    "am"
+   ],
+   "ai": 1,
+   "ar": "في الإجازة بعمل رياضة كل يوم"
+  },
+  {
+   "q": "Mein Geburtstag ist ___ dritten Mai.",
+   "o": [
+    "im",
+    "am",
+    "um",
+    "in"
+   ],
+   "ai": 1,
+   "ar": "عيد ميلادي ٣ مايو"
+  },
+  {
+   "q": "Mein Onkel fliegt heute ___ 14 Uhr.",
+   "o": [
+    "um",
+    "im",
+    "am",
+    "in"
+   ],
+   "ai": 0,
+   "ar": "عمي مسافر النهاردة الساعة ٢"
+  },
+  {
+   "q": "Der ägyptische Muttertag ist im ___.",
+   "o": [
+    "März",
+    "Mai",
+    "Juni",
+    "April"
+   ],
+   "ai": 0,
+   "ar": "عيد الأم المصري في مارس"
+  },
+  {
+   "q": "___ ist der vierte Monat im Jahr.",
+   "o": [
+    "April",
+    "Juni",
+    "August",
+    "März"
+   ],
+   "ai": 0,
+   "ar": "الشهر الرابع في السنة"
+  },
+  {
+   "q": "Der Herbst ist im September, Oktober und ___.",
+   "o": [
+    "November",
+    "Dezember",
+    "Januar",
+    "Juli"
+   ],
+   "ai": 0,
+   "ar": "الخريف في سبتمبر وأكتوبر و..."
+  }
+ ]
+}

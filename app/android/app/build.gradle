@@ -1,14 +1,19 @@
 apply plugin: 'com.android.application'
 
+// نسخة الضيف (Boda) بتتبنى بـ -Pguest: app id مستقل، أرقام نسخة مستقلة، وتوقيع مستقل.
+def guestBuild = project.hasProperty('guest')
+def releaseSigningFile = rootProject.file(guestBuild ? 'keystore.guest.properties' : 'keystore.properties')
 android {
     namespace = "dev.emadrashad.er4"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "dev.emadrashad.er4"
+        applicationId guestBuild ? "dev.er4.guest" : "dev.emadrashad.er4"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 13
-        versionName "1.10-ota"
+        versionCode guestBuild ? 28 : 298
+        versionName guestBuild ? "1.0.28" : "1.14.339"
+        resValue "string", "app_name", guestBuild ? "ER4" : "er4"
+        resValue "string", "title_activity_main", guestBuild ? "ER4" : "er4"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -17,10 +22,9 @@ android {
         }
     }
     signingConfigs {
-        release {
+        if (releaseSigningFile.isFile()) release {
             def ksProps = new Properties()
-            def ksFile = rootProject.file('keystore.properties')
-            ksFile.withInputStream { ksProps.load(it) }
+            releaseSigningFile.withInputStream { ksProps.load(it) }
             storeFile rootProject.file(ksProps['storeFile'])
             storePassword ksProps['storePassword']
             keyAlias ksProps['keyAlias']
@@ -31,7 +35,7 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.release
+            if (releaseSigningFile.isFile()) signingConfig signingConfigs.release
         }
     }
 }

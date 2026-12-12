@@ -14,11 +14,20 @@ export const isRtl = (): boolean => current === 'ar';
 // de/en translations live in i18n.dict.ts (generated + hand-reviewed).
 import { STR } from './i18n.dict';
 
+// إيموجي جوه نصوص الواجهة بيطلع مربع فاضي على أجهزة مفيهاش خط الإيموجي،
+// فبنشيله من النص. الأيقونات بتيجي صور Fluent Emoji 3D من مجلد icons.
+const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{2190}-\u{21FF}]/gu;
+export function stripEmoji(s: string): string {
+    if (!EMOJI.test(s)) return s;
+    EMOJI.lastIndex = 0;
+    return s.replace(EMOJI, '').replace(/[ \t]{2,}/g, ' ').trim();
+}
+
 export function T(ar: string, ctx?: string): string {
-    if (current === 'ar') return ar;
+    if (current === 'ar') return stripEmoji(ar);
     const hit = STR[ctx ? ar + '#' + ctx : ar] ?? STR[ar];
-    if (!hit) return ar;
-    return current === 'de' ? (hit.de ?? ar) : (hit.en ?? ar);
+    if (!hit) return stripEmoji(ar);
+    return stripEmoji(current === 'de' ? (hit.de ?? ar) : (hit.en ?? ar));
 }
 
 // نص فيه قيم متغيرة: Tf('حصة {name} اتدفعت', { name }) — الترجمة بتحافظ على الأماكن {key}.
@@ -29,10 +38,9 @@ export function Tf(arTemplate: string, vars: Record<string, string | number>): s
 }
 
 // الأرقام: عربي-هندي في العربي، أرقام لاتينية في Deutsch/English.
+// الأرقام لاتينية في كل اللغات (قرار صاحب التطبيق): 4:30 و1300، زي نص التذكيرات.
 export function digits(v: string | number): string {
-    const s = String(v);
-    if (current === 'ar') return s.replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
-    return s;
+    return String(v);
 }
 
 export const LANGS: { id: Lang; name: string }[] = [

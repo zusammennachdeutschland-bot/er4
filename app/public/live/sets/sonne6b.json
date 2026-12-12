@@ -1,0 +1,237 @@
+{
+ "id": "sonne6b",
+ "title": "سباق الأثاث — Sonnenschein 6 (Lektion 2)",
+ "questions": [
+  {
+   "q": "Darin hängen die Kleider. Das ist ___.",
+   "o": [
+    "der Schrank",
+    "das Regal",
+    "der Schreibtisch",
+    "die Kommode"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Darin bleibt das Essen kalt. Das ist ___.",
+   "o": [
+    "der Kühlschrank",
+    "der Computer",
+    "der Schrank",
+    "der Herd"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Ein Stuhl mit Armlehnen, sehr bequem. Das ist ___.",
+   "o": [
+    "der Sessel",
+    "der Schrank",
+    "das Sofa",
+    "der Stuhl"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Darin schläft man. Das ist ___.",
+   "o": [
+    "das Bett",
+    "das Sofa",
+    "das Regal",
+    "die Kommode"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Er liegt auf dem Boden. Das ist ___.",
+   "o": [
+    "der Teppich",
+    "der Spiegel",
+    "das Bild",
+    "das Regal"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Damit arbeitet man im Internet. Das ist ___.",
+   "o": [
+    "der Computer",
+    "der Fernseher",
+    "der Herd",
+    "der Wecker"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Man sitzt am Tisch darauf. Das ist ___.",
+   "o": [
+    "der Stuhl",
+    "der Tisch",
+    "der Sessel",
+    "der Schreibtisch"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Darin sieht man sein Gesicht. Das ist ___.",
+   "o": [
+    "der Spiegel",
+    "der Wecker",
+    "der Teppich",
+    "das Bild"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Darin stehen die Bücher. Das ist ___.",
+   "o": [
+    "das Regal",
+    "die Kommode",
+    "das Bild",
+    "der Schrank"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Darauf kocht man das Essen. Das ist ___.",
+   "o": [
+    "der Herd",
+    "der Ventilator",
+    "der Kühlschrank",
+    "der Computer"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Sie macht das Zimmer hell. Das ist ___.",
+   "o": [
+    "die Lampe",
+    "die Dusche",
+    "der Wecker",
+    "die Badewanne"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Daran arbeitet man im Arbeitszimmer. Das ist ___.",
+   "o": [
+    "der Schreibtisch",
+    "der Schrank",
+    "das Regal",
+    "der Tisch"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Darauf sitzt die Familie im Wohnzimmer. Das ist ___.",
+   "o": [
+    "das Sofa",
+    "das Bett",
+    "der Sessel",
+    "das Regal"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Er klingelt am Morgen. Das ist ___.",
+   "o": [
+    "der Wecker",
+    "der Spiegel",
+    "der Ventilator",
+    "der Fernseher"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Sie hat Schubladen für die Kleidung. Das ist ___.",
+   "o": [
+    "die Kommode",
+    "das Bett",
+    "das Regal",
+    "der Schrank"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Damit sieht man Filme im Wohnzimmer. Das ist ___.",
+   "o": [
+    "der Fernseher",
+    "der Computer",
+    "der Ventilator",
+    "der Wecker"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Es hängt an der Wand. Das ist ___.",
+   "o": [
+    "das Bild",
+    "der Spiegel",
+    "der Teppich",
+    "das Regal"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Darin badet man. Das ist ___.",
+   "o": [
+    "die Badewanne",
+    "das Bett",
+    "die Lampe",
+    "die Dusche"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Er macht im Sommer Luft. Das ist ___.",
+   "o": [
+    "der Ventilator",
+    "der Computer",
+    "der Fernseher",
+    "der Wecker"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Man isst darauf im Esszimmer. Das ist ___.",
+   "o": [
+    "der Tisch",
+    "das Regal",
+    "der Schreibtisch",
+    "der Stuhl"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Darin wäscht man sich morgens. Das ist ___.",
+   "o": [
+    "die Dusche",
+    "die Lampe",
+    "das Regal",
+    "die Badewanne"
+   ],
+   "ai": 0,
+   "ar": ""
+  }
+ ]
+}

@@ -1,0 +1,336 @@
+{
+ "id": "sonne6",
+ "title": "سباق الطيارات للمدينة — Sonnenschein 6",
+ "questions": [
+  {
+   "q": "In der Stadt ist die Luft ___.",
+   "o": [
+    "ruhig",
+    "besser",
+    "sauber",
+    "nicht sauber"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Auf dem Land ist es ___.",
+   "o": [
+    "hoch",
+    "unruhig",
+    "laut",
+    "ruhig"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "In der Stadt gibt es Kinos, Museen und ___.",
+   "o": [
+    "Felder",
+    "Bauernhöfe",
+    "Theater",
+    "Gärten"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Ich wohne ___ einer Wohnung.",
+   "o": [
+    "in",
+    "auf",
+    "aus",
+    "mit"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Er wohnt in einem ___. (viele Stockwerke)",
+   "o": [
+    "Hochhaus",
+    "Bauernhaus",
+    "Zimmer",
+    "Garten"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Hat dein Haus ___ Garten?",
+   "o": [
+    "ein",
+    "einem",
+    "einen",
+    "eine"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "___ Küche",
+   "o": [
+    "der",
+    "die",
+    "den",
+    "das"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "___ Badezimmer",
+   "o": [
+    "das",
+    "der",
+    "den",
+    "die"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Viele Autos und viele Hochhäuser: Stadt oder Land?",
+   "o": [
+    "Land",
+    "Stadt",
+    "Garten",
+    "Dorf"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Die Häuser sind nicht hoch, die Luft ist sauber: Stadt oder Land?",
+   "o": [
+    "Land",
+    "Hochhaus",
+    "Wohnung",
+    "Stadt"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Es gibt ___ Tisch im Wohnzimmer.",
+   "o": [
+    "eine",
+    "einem",
+    "einen",
+    "ein"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Es gibt ___ Sofa.",
+   "o": [
+    "einem",
+    "eine",
+    "ein",
+    "einen"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Es gibt ___ Lampe.",
+   "o": [
+    "ein",
+    "einem",
+    "einen",
+    "eine"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Es gibt ___ Schrank im Wohnzimmer. (nein)",
+   "o": [
+    "kein",
+    "einen",
+    "keinen",
+    "keine"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Es gibt ___ Bett im Zimmer. (nein)",
+   "o": [
+    "kein",
+    "keine",
+    "ein",
+    "keinen"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Es gibt ___ Dusche im Bad. (nein)",
+   "o": [
+    "eine",
+    "keine",
+    "kein",
+    "keinen"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Im Wohnzimmer gibt es einen ___. Man sieht damit fern.",
+   "o": [
+    "Fernseher",
+    "Herd",
+    "Kühlschrank",
+    "Bett"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "In der Küche gibt es einen ___ und einen Kühlschrank. Man kocht darauf.",
+   "o": [
+    "Herd",
+    "Teppich",
+    "Schrank",
+    "Spiegel"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Im Schlafzimmer habe ich ein ___.",
+   "o": [
+    "Herd",
+    "Bett",
+    "Auto",
+    "Waschbecken"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Im ___ ist ein Doppelbett.",
+   "o": [
+    "Badezimmer",
+    "Elternzimmer",
+    "Garten",
+    "Garage"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Wie gefällt dir das Schlafzimmer? – ___ ist hell und groß.",
+   "o": [
+    "Das",
+    "Sie",
+    "Er",
+    "Es"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Wie gefällt dir der Garten? – ___ gefällt mir gut.",
+   "o": [
+    "Er",
+    "Sie",
+    "Der",
+    "Es"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Wie gefällt dir die Küche? – ___ ist schön.",
+   "o": [
+    "Die",
+    "Sie",
+    "Es",
+    "Er"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "groß ≠ ___",
+   "o": [
+    "klein",
+    "breit",
+    "hell",
+    "teuer"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "neu ≠ ___",
+   "o": [
+    "hell",
+    "alt",
+    "klein",
+    "billig"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "billig ≠ ___",
+   "o": [
+    "alt",
+    "dunkel",
+    "groß",
+    "teuer"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "hell ≠ ___",
+   "o": [
+    "breit",
+    "neu",
+    "dunkel",
+    "schmal"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "schön ≠ ___",
+   "o": [
+    "gut",
+    "schmal",
+    "ordentlich",
+    "hässlich"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "breit ≠ ___",
+   "o": [
+    "klein",
+    "schmal",
+    "dunkel",
+    "hell"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "ordentlich ≠ ___",
+   "o": [
+    "unruhig",
+    "unordentlich",
+    "dunkel",
+    "hässlich"
+   ],
+   "ai": 1,
+   "ar": ""
+  }
+ ]
+}

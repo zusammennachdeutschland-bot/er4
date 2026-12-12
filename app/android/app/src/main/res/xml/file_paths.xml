@@ -2,4 +2,9 @@
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
     <external-path name="my_images" path="." />
     <cache-path name="my_cache_images" path="." />
+    <external-files-path name="updates" path="." />
+    <!-- الـAPK بيتنزّل في الملفات الداخلية بتاعة التطبيق (/files/updates)، ولازم جذر مطابق هنا
+         وإلا FileProvider بيرفض الملف وشاشة التثبيت مابتفتحش. -->
+    <files-path name="internal_updates" path="updates" />
+    <files-path name="internal_files" path="." />
 </paths>

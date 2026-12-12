@@ -1,0 +1,2174 @@
+{
+ "id": "klasse3",
+ "title": "Klasse 3 · Prüfung",
+ "questions": [
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p01.png",
+   "o": [
+    "Basketball spielen",
+    "Computerspiele spielen",
+    "lesen",
+    "boxen"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p02.png",
+   "o": [
+    "Basketball spielen",
+    "Computerspiele spielen",
+    "lesen",
+    "boxen"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p03.png",
+   "o": [
+    "Basketball spielen",
+    "Computerspiele spielen",
+    "lesen",
+    "boxen"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p04.png",
+   "o": [
+    "Fußball spielen",
+    "Musik hören",
+    "lesen",
+    "Karten spielen"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p05.png",
+   "o": [
+    "Fußball spielen",
+    "Musik hören",
+    "lesen",
+    "Karten spielen"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p06.png",
+   "o": [
+    "Fußball spielen",
+    "Musik hören",
+    "lesen",
+    "Karten spielen"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p07.png",
+   "o": [
+    "malen",
+    "Fußball spielen",
+    "schreiben",
+    "Musik hören"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p08.png",
+   "o": [
+    "malen",
+    "Fußball spielen",
+    "schreiben",
+    "Musik hören"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p09.png",
+   "o": [
+    "malen",
+    "Fußball spielen",
+    "schreiben",
+    "Musik hören"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p10.png",
+   "o": [
+    "tanzen",
+    "singen",
+    "Tennis spielen",
+    "schreiben"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p11.png",
+   "o": [
+    "tanzen",
+    "singen",
+    "Tennis spielen",
+    "schreiben"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p12.png",
+   "o": [
+    "tanzen",
+    "singen",
+    "Tennis spielen",
+    "schreiben"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p13.png",
+   "o": [
+    "Basketball spielen",
+    "Karten spielen",
+    "singen",
+    "turnen"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p14.png",
+   "o": [
+    "Basketball spielen",
+    "Karten spielen",
+    "singen",
+    "turnen"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p15.png",
+   "o": [
+    "Basketball spielen",
+    "Karten spielen",
+    "singen",
+    "turnen"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p16.png",
+   "o": [
+    "Computerspiele spielen",
+    "boxen",
+    "Basketball spielen",
+    "lesen"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p17.png",
+   "o": [
+    "Computerspiele spielen",
+    "boxen",
+    "Basketball spielen",
+    "lesen"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p18.png",
+   "o": [
+    "Computerspiele spielen",
+    "boxen",
+    "Basketball spielen",
+    "lesen"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p19.png",
+   "o": [
+    "singen",
+    "Musik hören",
+    "malen",
+    "Tennis spielen"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p20.png",
+   "o": [
+    "singen",
+    "Musik hören",
+    "malen",
+    "Tennis spielen"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p21.png",
+   "o": [
+    "singen",
+    "Musik hören",
+    "malen",
+    "Tennis spielen"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p22.png",
+   "o": [
+    "tanzen",
+    "lesen",
+    "turnen",
+    "Tennis spielen"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p23.png",
+   "o": [
+    "tanzen",
+    "lesen",
+    "turnen",
+    "Tennis spielen"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p24.png",
+   "o": [
+    "tanzen",
+    "lesen",
+    "turnen",
+    "Tennis spielen"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p25.png",
+   "o": [
+    "malen",
+    "Fußball spielen",
+    "Basketball spielen",
+    "schreiben"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p26.png",
+   "o": [
+    "malen",
+    "Fußball spielen",
+    "Basketball spielen",
+    "schreiben"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p27.png",
+   "o": [
+    "malen",
+    "Fußball spielen",
+    "Basketball spielen",
+    "schreiben"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p28.png",
+   "o": [
+    "turnen",
+    "Fußball spielen",
+    "schreiben",
+    "Karten spielen"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p29.png",
+   "o": [
+    "turnen",
+    "Fußball spielen",
+    "schreiben",
+    "Karten spielen"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-p30.png",
+   "o": [
+    "turnen",
+    "Fußball spielen",
+    "schreiben",
+    "Karten spielen"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "Fußball spielen",
+    "Tennis spielen",
+    "Basketball spielen",
+    "die Schule"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "lesen",
+    "malen",
+    "schreiben",
+    "der Ball"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "singen",
+    "tanzen",
+    "Musik hören",
+    "das Buch"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "boxen",
+    "turnen",
+    "Karten spielen",
+    "der Kuli"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "das Hobby",
+    "der Sport",
+    "das Spiel",
+    "der Lehrer"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "gern",
+    "nicht gern",
+    "lieber",
+    "die Klasse"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "Guten Morgen",
+    "Guten Tag",
+    "Guten Abend",
+    "Tennis"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "ich",
+    "du",
+    "er",
+    "mein"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "spiele",
+    "spielst",
+    "spielt",
+    "das Spiel"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "gehe",
+    "gehst",
+    "geht",
+    "gehen"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "komme",
+    "kommst",
+    "kommt",
+    "kommen"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "bin",
+    "bist",
+    "ist",
+    "sein"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "die Schule",
+    "die Klasse",
+    "der Lehrer",
+    "das Hobby"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "eins",
+    "zwei",
+    "drei",
+    "der Montag"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "Montag",
+    "Dienstag",
+    "Mittwoch",
+    "die Musik"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "der Bleistift",
+    "das Heft",
+    "das Buch",
+    "Fußball"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "die Tasche",
+    "der Tisch",
+    "der Stuhl",
+    "singen"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "meine Schule",
+    "meine Klasse",
+    "mein Hobby",
+    "malen"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "Was ist dein Hobby?",
+    "Was spielst du gern?",
+    "Wie heißt du?",
+    "Ich spiele gern."
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "Woher kommst du?",
+    "Wo wohnst du?",
+    "In welche Klasse gehst du?",
+    "Ich bin zehn."
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "der Fußball",
+    "der Basketball",
+    "der Tennisball",
+    "das Malen"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "die Gitarre",
+    "die Flöte",
+    "das Klavier",
+    "turnen"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "der Montag",
+    "der Dienstag",
+    "der Mittwoch",
+    "das Singen"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "Hallo",
+    "Tschüss",
+    "Auf Wiedersehen",
+    "der Freund"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "der Lehrer",
+    "die Lehrerin",
+    "der Schüler",
+    "die Schule"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "malen",
+    "lesen",
+    "schreiben",
+    "der Stuhl"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "Basketball spielen",
+    "boxen",
+    "turnen",
+    "das Heft"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "die Klasse",
+    "die Schule",
+    "der Freund",
+    "gern"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "heute",
+    "morgen",
+    "gestern",
+    "das Spiel"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Wort passt nicht?",
+   "o": [
+    "gut",
+    "sehr gut",
+    "schlecht",
+    "der Ball"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Ich ______ gern Fußball.",
+   "o": [
+    "spiele",
+    "spielst",
+    "spielt",
+    "spielen"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Du ______ gern Tennis.",
+   "o": [
+    "spielst",
+    "spiele",
+    "spielt",
+    "spielen"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Er ______ gern Basketball.",
+   "o": [
+    "spielt",
+    "spiele",
+    "spielst",
+    "spielen"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Wir ______ gern Karten.",
+   "o": [
+    "spielen",
+    "spielt",
+    "spiele",
+    "spielst"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Was ______ du gern?",
+   "o": [
+    "spielst",
+    "spielt",
+    "spielen",
+    "spiele"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Ich ______ gern Musik.",
+   "o": [
+    "höre",
+    "hörst",
+    "hört",
+    "hören"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Sie ______ gern.",
+   "o": [
+    "singt",
+    "singe",
+    "singst",
+    "singen"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "______ ist dein Hobby?",
+   "o": [
+    "Was",
+    "Wer",
+    "Wie",
+    "Wo"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Mein Hobby ______ Malen.",
+   "o": [
+    "ist",
+    "bist",
+    "sind",
+    "bin"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Ich ______ in die Schule.",
+   "o": [
+    "gehe",
+    "gehst",
+    "geht",
+    "gehen"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "In ______ Klasse gehst du?",
+   "o": [
+    "welche",
+    "welcher",
+    "welches",
+    "welchen"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Ich bin in ______ dritten Klasse.",
+   "o": [
+    "der",
+    "die",
+    "das",
+    "den"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Ich komme ______ Ägypten.",
+   "o": [
+    "aus",
+    "in",
+    "von",
+    "bei"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Ich wohne ______ Kairo.",
+   "o": [
+    "in",
+    "aus",
+    "von",
+    "am"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "______ heißt du?",
+   "o": [
+    "Wie",
+    "Wo",
+    "Was",
+    "Wer"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "______ alt bist du?",
+   "o": [
+    "Wie",
+    "Wo",
+    "Was",
+    "Wann"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Ich ______ zehn Jahre alt.",
+   "o": [
+    "bin",
+    "bist",
+    "ist",
+    "sind"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Ich spiele ______ Fußball.",
+   "o": [
+    "gern",
+    "gern nicht",
+    "nicht gern",
+    "kein"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Ich spiele ______ gern Karten.",
+   "o": [
+    "nicht",
+    "sehr",
+    "kein",
+    "nichts"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Ich spiele gern ______.",
+   "o": [
+    "Tennis",
+    "Tennisses",
+    "der Tennis",
+    "dem Tennis"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Er ______ gern Musik.",
+   "o": [
+    "hört",
+    "höre",
+    "hörst",
+    "hören"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "______ spielst du gern?",
+   "o": [
+    "Was",
+    "Wer",
+    "Wie",
+    "Wo"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Meine Schule ______ Al Aison.",
+   "o": [
+    "heißt",
+    "heiße",
+    "heißen",
+    "heißt du"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Ich gehe in die ______ Klasse.",
+   "o": [
+    "vierte",
+    "vierter",
+    "vierten",
+    "viertes"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Das ______ mein Freund.",
+   "o": [
+    "ist",
+    "sind",
+    "bist",
+    "bin"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "______ Kinder spielen Fußball.",
+   "o": [
+    "Die",
+    "Der",
+    "Das",
+    "Den"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Ich habe ______ Ball.",
+   "o": [
+    "einen",
+    "ein",
+    "eine",
+    "einem"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Wir ______ Deutsch.",
+   "o": [
+    "lernen",
+    "lernt",
+    "lerne",
+    "lernst"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Sie ______ in Kairo.",
+   "o": [
+    "wohnt",
+    "wohne",
+    "wohnst",
+    "wohnen"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "______ kommst du? - Aus Ägypten.",
+   "o": [
+    "Woher",
+    "Wohin",
+    "Wo",
+    "Wann"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w01.png",
+   "o": [
+    "schreiben",
+    "Basketball spielen",
+    "singen",
+    "turnen"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w02.png",
+   "o": [
+    "singen",
+    "schreiben",
+    "boxen",
+    "lesen"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w03.png",
+   "o": [
+    "Fußball spielen",
+    "Computerspiele spielen",
+    "turnen",
+    "lesen"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w04.png",
+   "o": [
+    "Fußball spielen",
+    "tanzen",
+    "singen",
+    "boxen"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w05.png",
+   "o": [
+    "Fußball spielen",
+    "Basketball spielen",
+    "singen",
+    "Karten spielen"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w06.png",
+   "o": [
+    "Tennis spielen",
+    "lesen",
+    "malen",
+    "schreiben"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w07.png",
+   "o": [
+    "Karten spielen",
+    "malen",
+    "singen",
+    "Musik hören"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w08.png",
+   "o": [
+    "Computerspiele spielen",
+    "schreiben",
+    "Musik hören",
+    "boxen"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w09.png",
+   "o": [
+    "Tennis spielen",
+    "singen",
+    "Basketball spielen",
+    "schreiben"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w10.png",
+   "o": [
+    "turnen",
+    "singen",
+    "Computerspiele spielen",
+    "Tennis spielen"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w11.png",
+   "o": [
+    "Tennis spielen",
+    "tanzen",
+    "Computerspiele spielen",
+    "malen"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w12.png",
+   "o": [
+    "Computerspiele spielen",
+    "Fußball spielen",
+    "Tennis spielen",
+    "Basketball spielen"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w13.png",
+   "o": [
+    "turnen",
+    "Basketball spielen",
+    "Karten spielen",
+    "boxen"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w14.png",
+   "o": [
+    "tanzen",
+    "Musik hören",
+    "Basketball spielen",
+    "turnen"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w15.png",
+   "o": [
+    "Karten spielen",
+    "Musik hören",
+    "Fußball spielen",
+    "Basketball spielen"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w16.png",
+   "o": [
+    "turnen",
+    "boxen",
+    "Karten spielen",
+    "Tennis spielen"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w17.png",
+   "o": [
+    "Tennis spielen",
+    "lesen",
+    "Computerspiele spielen",
+    "schreiben"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w18.png",
+   "o": [
+    "singen",
+    "Computerspiele spielen",
+    "lesen",
+    "boxen"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w19.png",
+   "o": [
+    "lesen",
+    "singen",
+    "malen",
+    "boxen"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w20.png",
+   "o": [
+    "singen",
+    "tanzen",
+    "Karten spielen",
+    "Musik hören"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w21.png",
+   "o": [
+    "Basketball spielen",
+    "Musik hören",
+    "singen",
+    "boxen"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w22.png",
+   "o": [
+    "boxen",
+    "tanzen",
+    "Computerspiele spielen",
+    "Fußball spielen"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w23.png",
+   "o": [
+    "Fußball spielen",
+    "Tennis spielen",
+    "singen",
+    "Computerspiele spielen"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w24.png",
+   "o": [
+    "schreiben",
+    "lesen",
+    "singen",
+    "turnen"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w25.png",
+   "o": [
+    "Computerspiele spielen",
+    "singen",
+    "Fußball spielen",
+    "malen"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w26.png",
+   "o": [
+    "lesen",
+    "Tennis spielen",
+    "schreiben",
+    "Basketball spielen"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w27.png",
+   "o": [
+    "Computerspiele spielen",
+    "Tennis spielen",
+    "tanzen",
+    "Basketball spielen"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w28.png",
+   "o": [
+    "Musik hören",
+    "Tennis spielen",
+    "turnen",
+    "Karten spielen"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w29.png",
+   "o": [
+    "Karten spielen",
+    "lesen",
+    "Musik hören",
+    "Fußball spielen"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Schreib das passende Wort!",
+   "img": "sets/img/k3-w30.png",
+   "o": [
+    "tanzen",
+    "schreiben",
+    "singen",
+    "boxen"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "der Fu_ball — Welcher Buchstabe fehlt?",
+   "o": [
+    "x",
+    "a",
+    "ß",
+    "ü"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "das Te_nis — Welcher Buchstabe fehlt?",
+   "o": [
+    "ck",
+    "b",
+    "n",
+    "x"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "der Basket_all — Welcher Buchstabe fehlt?",
+   "o": [
+    "b",
+    "ü",
+    "ö",
+    "o"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "bo_en — Welcher Buchstabe fehlt?",
+   "o": [
+    "m",
+    "x",
+    "o",
+    "t"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Kar_en spielen — Welcher Buchstabe fehlt?",
+   "o": [
+    "u",
+    "r",
+    "ck",
+    "t"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Computer_piele — Welcher Buchstabe fehlt?",
+   "o": [
+    "ü",
+    "h",
+    "s",
+    "b"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Mu_ik hören — Welcher Buchstabe fehlt?",
+   "o": [
+    "m",
+    "t",
+    "r",
+    "s"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "tan_en — Welcher Buchstabe fehlt?",
+   "o": [
+    "r",
+    "l",
+    "z",
+    "i"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "sin_en — Welcher Buchstabe fehlt?",
+   "o": [
+    "k",
+    "l",
+    "g",
+    "ck"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "schr_iben — Welcher Buchstabe fehlt?",
+   "o": [
+    "ü",
+    "e",
+    "n",
+    "k"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "le_en — Welcher Buchstabe fehlt?",
+   "o": [
+    "g",
+    "s",
+    "ö",
+    "sch"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "ma_en — Welcher Buchstabe fehlt?",
+   "o": [
+    "ä",
+    "h",
+    "l",
+    "o"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "tur_en — Welcher Buchstabe fehlt?",
+   "o": [
+    "e",
+    "n",
+    "m",
+    "u"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "das Ho_by — Welcher Buchstabe fehlt?",
+   "o": [
+    "b",
+    "ck",
+    "ä",
+    "t"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "die Sch_le — Welcher Buchstabe fehlt?",
+   "o": [
+    "e",
+    "ß",
+    "ä",
+    "u"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "die Kla_se — Welcher Buchstabe fehlt?",
+   "o": [
+    "ck",
+    "s",
+    "l",
+    "h"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "der Le_rer — Welcher Buchstabe fehlt?",
+   "o": [
+    "u",
+    "h",
+    "ä",
+    "s"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "der Sch_ler — Welcher Buchstabe fehlt?",
+   "o": [
+    "a",
+    "k",
+    "ü",
+    "x"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "der Mon_ag — Welcher Buchstabe fehlt?",
+   "o": [
+    "t",
+    "ä",
+    "x",
+    "n"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "der Diens_ag — Welcher Buchstabe fehlt?",
+   "o": [
+    "a",
+    "t",
+    "x",
+    "u"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "der Mitt_och — Welcher Buchstabe fehlt?",
+   "o": [
+    "ck",
+    "w",
+    "a",
+    "s"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "das Bu_h — Welcher Buchstabe fehlt?",
+   "o": [
+    "t",
+    "i",
+    "c",
+    "ß"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "das He_t — Welcher Buchstabe fehlt?",
+   "o": [
+    "f",
+    "ß",
+    "u",
+    "b"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "der Bleis_ift — Welcher Buchstabe fehlt?",
+   "o": [
+    "e",
+    "ü",
+    "t",
+    "s"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "die Ta_che — Welcher Buchstabe fehlt?",
+   "o": [
+    "s",
+    "r",
+    "e",
+    "ß"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "die Ta_el — Welcher Buchstabe fehlt?",
+   "o": [
+    "sch",
+    "e",
+    "s",
+    "f"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "der Ku_i — Welcher Buchstabe fehlt?",
+   "o": [
+    "sch",
+    "o",
+    "l",
+    "h"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "der Fre_nd — Welcher Buchstabe fehlt?",
+   "o": [
+    "ö",
+    "t",
+    "u",
+    "x"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "das M_dchen — Welcher Buchstabe fehlt?",
+   "o": [
+    "l",
+    "ö",
+    "ä",
+    "b"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "der Jun_e — Welcher Buchstabe fehlt?",
+   "o": [
+    "u",
+    "g",
+    "ß",
+    "ö"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "A:  Guten Tag.\nB:  Guten (1) ____ .\nA:  Wie (2) ____ du?\nB:  Ich heiße Sara.\nA:  Woher (3) ____ du?\nB:  Aus Ägypten.",
+   "o": [
+    "Montag · Mittwoch · spiele",
+    "Klasse · heißt · gehe",
+    "alt · wohnst · wohne",
+    "Tag · heißt · kommst"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "A:  Was ist dein (4) ____ ?\nB:  Mein Hobby ist Malen.\nA:  Was (5) ____ du gern?\nB:  Ich spiele gern Fußball.\nA:  Ich (6) ____ auch gern Fußball.",
+   "o": [
+    "Abend · Hör · spiele",
+    "Montag · Mittwoch · spiele",
+    "Hobby · spielst · spiele",
+    "alt · wohnst · wohne"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "A:  Was spielst du nicht (7) ____ ?\nB:  Ich spiele nicht gern Karten.\nA:  Ich (8) ____ gern Tennis.\nB:  Tennis ist (9) ____ .",
+   "o": [
+    "Klasse · heißt · gehe",
+    "Montag · Mittwoch · spiele",
+    "gern · spiele · toll",
+    "Lies · lese · schreib"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "A:  In welche (10) ____ gehst du?\nB:  Ich gehe in die dritte Klasse.\nA:  Wie (11) ____ deine Schule?\nB:  Meine Schule heißt Al Aison.\nA:  Ich (12) ____ in die vierte Klasse.",
+   "o": [
+    "Sprich · heiße · alt",
+    "Tag · heißt · kommst",
+    "alt · wohnst · wohne",
+    "Klasse · heißt · gehe"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "A:  Wie (13) ____ bist du?\nB:  Ich bin zehn Jahre alt.\nA:  Und wo (14) ____ du?\nB:  Ich wohne in Kairo.\nA:  Ich (15) ____ auch in Kairo.",
+   "o": [
+    "Abend · Hör · spiele",
+    "Klasse · heißt · gehe",
+    "alt · wohnst · wohne",
+    "Lies · lese · schreib"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "A:  (16) ____ du gern Musik?\nB:  Ja, ich höre gern Musik.\nA:  Und (17) ____ du gern?\nB:  Ja, ich singe gern.\nA:  Ich (18) ____ nicht gern.",
+   "o": [
+    "Montag · Mittwoch · spiele",
+    "Lies · lese · schreib",
+    "Hörst · singst · singe",
+    "alt · wohnst · wohne"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "A:  Was machst du am (19) ____ ?\nB:  Ich spiele Basketball.\nA:  Am (20) ____ spiele ich Tennis.\nB:  Super! Ich (21) ____ auch Tennis.",
+   "o": [
+    "Hörst · singst · singe",
+    "Montag · Mittwoch · spiele",
+    "Abend · Hör · spiele",
+    "alt · wohnst · wohne"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "A:  (22) ____ bitte langsam!\nB:  Ja, gern. Wie heißt du?\nA:  Ich (23) ____ Omar.\nB:  Und wie (24) ____ bist du?",
+   "o": [
+    "gern · spiele · toll",
+    "Sprich · heiße · alt",
+    "Hobby · spielst · spiele",
+    "Klasse · heißt · gehe"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "A:  (25) ____ bitte den Text!\nB:  Okay. Ich (26) ____ den Text.\nA:  Danke. Jetzt (27) ____ bitte das Wort!",
+   "o": [
+    "Klasse · heißt · gehe",
+    "Tag · heißt · kommst",
+    "alt · wohnst · wohne",
+    "Lies · lese · schreib"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "A:  Guten Abend!\nB:  Guten (28) ____ !\nA:  (29) ____ bitte zu!\nB:  Ja. Ich (30) ____ gern Fußball.\nBewertungsschlüssel\nPunkte\nNote\n180 - 162\nsehr gut\n161 - 144\ngut\n143 - 126\nbefriedigend\n125 - 108\nausreichend\n107 - 90\nmangelhaft\nunter 90\nungenügend\nJede Aufgabe zählt einen Punkt.",
+   "o": [
+    "Klasse · heißt · gehe",
+    "Abend · Hör · spiele",
+    "Hörst · singst · singe",
+    "Sprich · heiße · alt"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-v01.png",
+   "o": [
+    "der Käse",
+    "der Bär",
+    "der Bäcker",
+    "der Käfer"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-v02.png",
+   "o": [
+    "der Käse",
+    "der Bär",
+    "der Bäcker",
+    "der Käfer"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-v03.png",
+   "o": [
+    "der Käse",
+    "der Bär",
+    "der Bäcker",
+    "der Käfer"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-v04.png",
+   "o": [
+    "das Mädchen",
+    "der Käse",
+    "der Bär",
+    "die Hände"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-v05.png",
+   "o": [
+    "das Mädchen",
+    "der Käse",
+    "der Bär",
+    "die Hände"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-v06.png",
+   "o": [
+    "das Mädchen",
+    "der Käse",
+    "der Bär",
+    "die Hände"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-v07.png",
+   "o": [
+    "der Löffel",
+    "das Öl",
+    "der König",
+    "der Löwe"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-v08.png",
+   "o": [
+    "der Löffel",
+    "das Öl",
+    "der König",
+    "der Löwe"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-v09.png",
+   "o": [
+    "der Löffel",
+    "das Öl",
+    "der König",
+    "der Löwe"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-v10.png",
+   "o": [
+    "der Löwe",
+    "der König",
+    "die Vögel",
+    "das Öl"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-v11.png",
+   "o": [
+    "der Löwe",
+    "der König",
+    "die Vögel",
+    "das Öl"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-v12.png",
+   "o": [
+    "die Würfel",
+    "die Mütze",
+    "die Bücher",
+    "die Wüste"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-v13.png",
+   "o": [
+    "die Würfel",
+    "die Mütze",
+    "die Bücher",
+    "die Wüste"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-v14.png",
+   "o": [
+    "die Würfel",
+    "die Mütze",
+    "die Bücher",
+    "die Wüste"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-v15.png",
+   "o": [
+    "die Tür",
+    "der Schlüssel",
+    "die Bücher",
+    "die Mütze"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-v16.png",
+   "o": [
+    "die Tür",
+    "der Schlüssel",
+    "die Bücher",
+    "die Mütze"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-v17.png",
+   "o": [
+    "die Tür",
+    "der Schlüssel",
+    "die Bücher",
+    "die Mütze"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-v18.png",
+   "o": [
+    "das Kleid",
+    "das Eis",
+    "schreiben",
+    "das Ei"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-v19.png",
+   "o": [
+    "das Kleid",
+    "das Eis",
+    "schreiben",
+    "das Ei"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-v20.png",
+   "o": [
+    "das Kleid",
+    "das Eis",
+    "schreiben",
+    "das Ei"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-v21.png",
+   "o": [
+    "drei",
+    "das Ei",
+    "zwei",
+    "vier"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-v22.png",
+   "o": [
+    "drei",
+    "das Ei",
+    "zwei",
+    "vier"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-v23.png",
+   "o": [
+    "drei",
+    "das Ei",
+    "zwei",
+    "vier"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-x01.png",
+   "o": [
+    "die Schülerin",
+    "der Schüler",
+    "die Schule",
+    "die Schüler"
+   ],
+   "ai": 1,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-x02.png",
+   "o": [
+    "die Schülerin",
+    "der Schüler",
+    "die Schule",
+    "die Schüler"
+   ],
+   "ai": 0,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-x03.png",
+   "o": [
+    "die Schülerin",
+    "der Schüler",
+    "die Schule",
+    "die Schüler"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-x04.png",
+   "o": [
+    "Österreich",
+    "England",
+    "Ägypten",
+    "Deutschland"
+   ],
+   "ai": 2,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-x05.png",
+   "o": [
+    "Österreich",
+    "England",
+    "Ägypten",
+    "Deutschland"
+   ],
+   "ai": 3,
+   "ar": ""
+  },
+  {
+   "q": "Welches Bild passt?",
+   "img": "sets/img/k3-x06.png",
+   "o": [
+    "Österreich",
+    "England",
+    "Ägypten",
+    "Deutschland"
+   ],
+   "ai": 1,
+   "ar": ""
+  }
+ ]
+}

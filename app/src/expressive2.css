@@ -1,0 +1,584 @@
+/* ============================================================================
+   ER4 — الطبقة التانية للاتجاه «Expressive»
+   بتكمّل اللي expressive.css بدأه على الشاشات اللي ما كانتش في الموكاب:
+   الشيتات والصناديق المودال، البورتال، الألعاب، ومساحات الكتابة والشرائح.
+   لوك بس — مفيش أي وظيفة أو معلومة بتتغير هنا.
+   ============================================================================ */
+
+/* ---- العناوين: نفس خط العناوين في كل الكروت ---- */
+.file-group > h2,
+.em-set2 section.file-group > h2,
+.pt-page > h2 {
+    font-family: var(--x-head);
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    font-size: 16px;
+}
+
+/* ---- الأرقام الكبيرة: تقيلة وثابتة العرض ---- */
+.em-stat-num,
+.em-dues-amt,
+.em-sheet-clock,
+.em-dues-card-v,
+.em-pkg,
+.em-score,
+.pt-code strong {
+    font-family: var(--x-head);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.3px;
+}
+
+/* ---- الشيت السفلي (إضافة طالب، الحصة، الدفع، التذكيرات…) ---- */
+.em-sheet {
+    background: var(--x-surface);
+    border-radius: var(--x-r-lg) var(--x-r-lg) 0 0;
+    padding: 18px 18px calc(28px + env(safe-area-inset-bottom, 0px));
+    box-shadow: var(--x-shadow-up);
+    border: 0;
+}
+.em-sheet-grip {
+    width: 44px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--x-surface-3);
+    margin: 0 auto 12px;
+}
+.em-sheet-head { align-items: center; }
+.em-sheet-title {
+    font-family: var(--x-head);
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    margin-top: 4px;
+}
+.em-sheet-sub { color: var(--x-ink-2); font-size: 13px; }
+.em-sheet-x {
+    background: var(--x-surface-2);
+    border: 0;
+    border-radius: 999px;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    color: var(--x-ink-2);
+}
+.em-sheet-row-label { color: var(--x-ink-2); font-size: 12.5px; font-weight: 700; }
+.em-sheet-status { font-weight: 700; }
+.em-sheet-links { gap: 10px; }
+.em-sheet-report {
+    background: var(--x-acc-soft);
+    color: var(--x-acc-ink);
+    border: 0;
+    border-radius: var(--x-r-sm);
+    font-weight: 700;
+}
+.em-sheet-meta,
+.em-sheet-msgs { color: var(--x-ink-2); font-size: 12.5px; }
+.em-sheet-center .em-sheet { border-radius: var(--x-r-lg); }
+.em-sheet-clock { font-size: 36px; letter-spacing: 0; }
+
+/* ---- المودال والدرج ---- */
+.em-modal {
+    background: var(--x-surface);
+    border-radius: var(--x-r);
+    box-shadow: 0 24px 60px rgba(10, 10, 30, 0.3);
+    border: 0;
+}
+.em-drawer {
+    background: var(--x-surface);
+    border-radius: 0 var(--x-r) var(--x-r) 0;
+    box-shadow: var(--x-shadow);
+}
+.em-drawer-head { font-family: var(--x-head); font-weight: 800; }
+.em-drawer-nav a { border-radius: var(--x-r-sm); background: var(--x-surface-2); font-weight: 600; }
+.em-drawer-nav a.active { background: var(--x-acc-soft); color: var(--x-acc-ink); }
+.em-drawer-sec { border-radius: var(--x-r); background: var(--x-surface-2); }
+.em-fab-sheet {
+    background: var(--x-surface);
+    border: 0;
+    border-radius: var(--x-r);
+    box-shadow: var(--x-shadow);
+    padding: 8px;
+}
+.em-fab-sheet a,
+.em-fab-sheet button {
+    border-radius: var(--x-r-sm);
+    font-weight: 700;
+}
+.em-fab-sheet a:active,
+.em-fab-sheet button:active { background: var(--x-surface-2); }
+
+/* ---- مساحات الكتابة والشرائح ---- */
+.em-report {
+    background: var(--x-surface-2);
+    border: 1.5px solid transparent;
+    border-radius: var(--x-r-sm);
+    font-size: 14px;
+    line-height: 24px;
+    padding: 14px;
+}
+.em-report:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--x-acc-soft);
+    background: var(--x-surface);
+}
+.em-pkg {
+    background: var(--x-tint-green);
+    color: var(--x-ok-ink);
+    border-radius: 999px;
+    padding: 5px 13px;
+    font-size: 13px;
+}
+.em-pkg.is-low { background: var(--x-tint-red); color: var(--x-bad-ink); }
+.em-code { color: var(--x-ink-2); }
+.em-swatch { border-radius: 999px; }
+
+/* ---- فاضي / رسايل ---- */
+.em-empty,
+.cr-empty,
+.pt-empty {
+    background: var(--x-surface-2);
+    border: 0;
+    border-radius: var(--x-r);
+    color: var(--x-ink-2);
+    font-weight: 600;
+    padding: 22px 16px;
+    text-align: center;
+}
+
+/* ---- الرسوم الصغيرة ---- */
+.em-chart {
+    background: var(--x-surface-2);
+    border: 0;
+    border-radius: var(--x-r);
+    padding: 14px;
+}
+.em-chart-grid { stroke: var(--x-line); }
+.em-chart-legend,
+.em-chart-foot { color: var(--x-ink-2); font-size: 12px; }
+.em-chart-last { font-family: var(--x-head); font-weight: 800; }
+
+/* ---- بورتال الواجبات ---- */
+.pt-page > h2 { font-size: 17px; }
+.pt-c,
+.pt-asg,
+.pt-row {
+    background: var(--x-surface);
+    border: 0;
+    border-radius: var(--x-r);
+    box-shadow: var(--x-shadow);
+    padding: 16px;
+}
+.pt-chip {
+    background: var(--x-surface-2);
+    border: 0;
+    border-radius: 999px;
+    font-weight: 700;
+    color: var(--x-ink);
+    padding: 9px 14px;
+}
+.pt-chip.on,
+.pt-chip.is-on { background: var(--x-acc-soft); color: var(--x-acc-ink); }
+.pt-code { background: var(--x-surface-2); border: 0; border-radius: var(--x-r-sm); }
+.pt-code strong { font-size: 20px; letter-spacing: 2px; }
+.pt-due { color: var(--x-ink-2); font-size: 12.5px; font-weight: 700; }
+.pt-asg-h { font-family: var(--x-head); font-weight: 800; font-size: 15px; }
+.pt-datein { border-radius: var(--x-r-sm); }
+.pt-err { background: var(--x-tint-red); color: var(--x-bad-ink); border-radius: var(--x-r-sm); }
+
+/* ---- شاشات اللعب (مدرب الكلمات) ---- */
+.sv-sheet { border-radius: var(--x-r); background: var(--x-surface); }
+.sv-head { border-bottom: 0; padding: 12px 14px 6px; }
+.sv-logo { border-radius: var(--x-r-sm); background: var(--x-acc-soft); }
+.sv-title strong { font-family: var(--x-head); font-weight: 800; }
+.sv-ib { border-radius: var(--x-r-sm); background: var(--x-surface-2) !important; }
+.sv-tabs { gap: 8px; }
+.sv-tab {
+    border-radius: 999px;
+    background: var(--x-surface-2) !important;
+    color: var(--x-ink-2) !important;
+    font-weight: 700;
+}
+.sv-tab.on { background: var(--accent) !important; color: var(--x-surface) !important; }
+.sv-stages { border-bottom: 0; gap: 6px; }
+.sv-st {
+    border-radius: var(--x-r-sm) !important;
+    border: 0 !important;
+    background: var(--x-surface-2) !important;
+    font-family: var(--x-head);
+    font-weight: 800;
+}
+.sv-card {
+    border: 0;
+    border-radius: var(--x-r);
+    background: var(--x-surface-2);
+    padding: 18px 16px;
+}
+.sv-word { font-family: var(--x-head); font-weight: 800; letter-spacing: -0.5px; }
+.sv-mean { border: 0; background: var(--x-acc-soft); border-radius: 999px; }
+.sv-mean.big { background: transparent; }
+.sv-ex { border: 0; border-radius: var(--x-r-sm); background: var(--x-surface); }
+.sv-pill { background: var(--x-surface-3); border-radius: 999px; }
+.sv-opt,
+.sv-opt > button {
+    border-radius: var(--x-r-sm);
+    background: var(--x-surface);
+    border: 0;
+    font-weight: 700;
+}
+.sv-opt.on { background: var(--x-acc-soft); }
+.sv-count,
+.sv-qtitle,
+.sv-ask { color: var(--x-ink-2); font-weight: 700; }
+.sv-score { font-family: var(--x-head); font-weight: 800; }
+.sv-spk { border-radius: 999px; }
+
+/* ---- كروت الألعاب (الصفحة) ---- */
+.sv-games,
+.sv-foot { border-radius: var(--x-r); }
+
+/* ---- الإعدادات: الأقسام الداخلية بقت بلوكات لونية بدل خطوط رفيعة ---- */
+.em-set2 section.file-group section.file-group {
+    background: var(--x-surface-2);
+    border-top: 0;
+    border-radius: var(--x-r-sm);
+    padding: 14px 16px;
+    margin: 0 0 10px;
+    gap: 12px;
+}
+.em-set2 section.file-group section.file-group > h2 {
+    font-family: var(--x-head);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--x-ink-2);
+    letter-spacing: 0;
+}
+.em-set2 .file-caption { color: var(--x-ink-2); font-size: 12.5px; line-height: 20px; }
+
+/* ---- الكروت اللي بتتفتح وتتقفل: مقبض واضح بدل سهم سايب ---- */
+.em-foldbtn { min-height: 44px; }
+.em-foldchev,
+.em-fold > section.file-group > h2::after { opacity: .7; }
+.em-foldcard { padding: 6px 4px; }
+.em-foldcard > .em-foldbtn { padding: 8px 6px; }
+
+/* ---- ملف الطالب: بلوك علوي لوني + صفوف أهدى ---- */
+.em-stu-top {
+    background: var(--x-surface-2);
+    border-radius: var(--x-r);
+    padding: 16px;
+}
+.em-stu-acts { gap: 8px; }
+.em-stu-acts .em-ghost { border-radius: 999px; }
+.em-sub-row { padding: 2px 0; }
+
+/* ---- المستحقات: صفوف لونية ---- */
+.em-dues-row {
+    background: var(--x-surface-2);
+    border-radius: var(--x-r-sm);
+    padding: 12px 14px;
+}
+.em-dues-row + .em-dues-row { margin-top: 8px; }
+.em-dues-sub { color: var(--x-ink-2); font-size: 12.5px; }
+
+/* ---- بورتال: صفوف الأكواد ---- */
+.pt-row,
+.pt-code { background: var(--x-surface-2); border-radius: var(--x-r-sm); }
+.pt-c { padding: 18px 16px; }
+
+/* ---- داخل الكروت اللونية الحقول بتبقى على السطح الأبيض عشان تبان ---- */
+.em-set2 section.file-group section.file-group .em-input,
+.em-set2 section.file-group section.file-group select { background: var(--x-surface); }
+
+/* ---- مقبض الفتح والقفل: دايرة صغيرة بدل سهم سايب ---- */
+.em-fold > section.file-group > h2::after,
+.em-foldbtn::after {
+    width: 26px;
+    height: 26px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--x-surface-3);
+    color: var(--x-ink-2);
+    font-size: 10px;
+    opacity: 1;
+}
+
+/* ---- نسخة الضيف: سطر حالة تحت تنبيه الأذان ---- */
+.ib-note {
+    margin: 8px 2px 0;
+    padding: 9px 13px;
+    border-radius: 999px;
+    background: var(--x-tint-amber);
+    color: #7a4a00;
+    font-size: 12.5px;
+    font-weight: 700;
+}
+:root[data-theme="dark"] .ib-note { background: var(--x-tint-amber); color: #ffd79a; }
+
+
+/* زر تشغيل الذكر وهو مقفول (مفيش تسجيل) يبان مقفول مش زي الشغال. */
+.ib-adh-play:disabled { opacity: .32; }
+.ib-adh-play:disabled svg { opacity: 1; }
+
+
+/* ============================================================================
+   كروت المجموعات والطلبة: صف واضح لكل حاجة، من غير زحمة
+   ============================================================================ */
+.xg-card {
+    background: var(--x-surface);
+    border: 1px solid var(--x-line);
+    border-radius: var(--x-r-sm);
+    padding: 14px 14px 12px;
+    margin: 0 0 10px;
+    box-shadow: var(--x-shadow);
+}
+.xg-head { display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%;
+    background: transparent; border: 0; padding: 0; margin: 0; font: inherit; color: inherit;
+    text-align: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.xg-chev { margin-inline-start: auto; flex-shrink: 0; font-size: 15px; line-height: 1; color: var(--x-ink-2);
+    transition: transform .18s ease; transform: rotate(0deg); }
+.xg-chev.is-open { transform: rotate(180deg); }
+.xg-body { margin-top: 10px; padding-top: 6px; border-top: 1px solid var(--x-line);
+    display: flex; flex-direction: column; gap: 2px; }
+.xg-srow { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+.xg-sname { font-size: 13.5px; font-weight: 700; color: var(--x-ink); }
+.xg-sph { margin-inline-start: auto; font-size: 12px; font-weight: 600; color: var(--x-ink-2); font-variant-numeric: tabular-nums; }
+.xg-empty { font-size: 12.5px; color: var(--x-ink-2); padding: 4px 0; }
+.xg-name { font-family: var(--x-head); font-weight: 800; font-size: 16px; color: var(--x-ink); letter-spacing: -0.2px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xg-chips { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.xg-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--x-surface-3); color: var(--x-ink-2);
+    border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600;
+    white-space: nowrap;
+}
+.xg-chip-alt { background: var(--x-tint-blue); color: var(--x-acc-ink); }
+.xg-chip-none { background: var(--x-tint-amber); color: #7a5200; }
+.xg-meta { display: flex; align-items: center; justify-content: flex-start; gap: 8px 12px; margin-top: 8px; flex-wrap: wrap; }
+.xg-wa { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.xg-wa-open { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 1px solid #25d366; background: color-mix(in srgb, #25d366 14%, transparent); color: inherit; font: inherit; font-size: 13.5px; font-weight: 700; text-decoration: none; }
+.xg-wa-open:active { transform: scale(0.97); }
+.xg-wa-cp { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--hairline); background: var(--card); color: inherit; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+
+.xg-when { display: inline-flex; align-items: center; gap: 6px; color: var(--x-ink-2); font-size: 13px; font-weight: 600; }
+.xg-when svg { opacity: .65; }
+.xg-price { display: inline-flex; align-items: baseline; gap: 6px; font-family: var(--x-head); font-weight: 800; font-variant-numeric: tabular-nums; color: var(--x-ink); font-size: 15px; }
+.xg-per { font-size: 12px; font-weight: 600; color: var(--x-ink-2); }
+.xg-scope { font-size: 11px; font-weight: 700; color: var(--x-acc-ink); background: var(--x-acc-soft); border-radius: 999px; padding: 3px 8px; }
+.xg-scope.is-warn { color: #7a5200; background: var(--x-tint-amber); }
+.xg-acts { display: flex; justify-content: center; gap: 14px; margin-top: 12px; }
+.xg-btn {
+    appearance: none; border: 1px solid var(--x-line); background: var(--x-surface-2);
+    color: var(--x-ink); border-radius: 50%; width: 44px; height: 44px; padding: 0;
+    display: grid; place-items: center;
+    font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.xg-btn svg { display: block; }
+.xg-btn:disabled { opacity: .45; }
+.xg-btn-main { background: var(--x-acc-soft); border-color: transparent; color: var(--x-acc-ink); }
+.xg-btn-del { color: var(--x-bad-ink); background: #fff; border-color: var(--x-line); }
+.xg-priv {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--x-surface-2); border: 1px solid var(--x-line);
+    border-radius: 14px; padding: 8px 10px; margin: 0 0 10px;
+}
+.xg-priv-l { flex: 1; font-size: 13px; font-weight: 700; color: var(--x-ink); }
+.xg-btn-slim { padding: 6px 14px; font-size: 12px; }
+
+.xs-tools { display: flex; align-items: center; gap: 8px; }
+.xs-search { flex: 1; }
+.xs-add { width: 46px; height: 46px; border-radius: 15px; border: 0; background: var(--accent); color: #fff; display: grid; place-items: center; flex-shrink: 0; cursor: pointer; }
+.xs-add-close { width: auto; padding: 0 16px; font-size: 13px; font-weight: 700; background: var(--x-surface-3); color: var(--x-ink); }
+.xs-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 6px; margin-top: 8px; width: 100%; }
+.xs-meta .em-pkg, .xs-meta .em-due { font-size: 12px; }
+.x-pad-bottom { height: 88px; }
+.xs-chip { display: inline-flex; align-items: center; gap: 4px; background: var(--x-surface-3); color: var(--x-ink-2); border-radius: 999px; padding: 3px 9px; font-size: 12px; font-weight: 600; }
+.xs-tags { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+.em-chipbar { overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; }
+.em-chipbar::-webkit-scrollbar { display: none; }
+
+/* ---- صف أيقونات دائري: زي كارت الدرس في المرجع (دوائر متساوية، واحدة ملوّنة للإجراء المهم) ---- */
+.em-actions.em-acts-icons {
+    display: flex; align-items: center; justify-content: center;
+    gap: 12px; padding: 10px 4px 12px; flex-wrap: wrap;
+}
+.em-actions.em-acts-icons .em-ghost,
+.em-actions.em-acts-icons a.em-ghost {
+    width: 42px; height: 42px; min-height: 42px; padding: 0;
+    border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--x-card, #fff); border: 1px solid var(--x-line);
+    color: var(--x-ink); box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+}
+.em-actions.em-acts-icons .em-ghost svg { margin: 0; vertical-align: 0; }
+.em-actions.em-acts-icons .em-wa {
+    background: var(--x-tint-amber); border-color: #eccb8f; color: #8a5300;
+}
+:root[data-theme="dark"] .em-actions.em-acts-icons .em-wa { color: #ffd79a; border-color: #5b4820; }
+.em-actions.em-acts-icons .em-wa-wrap { display: inline-flex; }
+.em-actions.em-acts-icons .file-caption { flex-basis: 100%; text-align: center; margin: 0; }
+
+/* ---- صف أيقونات كارت الدرس القادم: دوائر زي المرجع، واحدة ملوّنة للإجراء المهم ---- */
+.x-hero-acts { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; }
+.x-hero-ic {
+    width: 42px; height: 42px; padding: 0; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--x-surface, #fff); border: 1px solid var(--x-line);
+    color: var(--x-ink); box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+    text-decoration: none; cursor: pointer;
+}
+.x-hero-ic svg { margin: 0; vertical-align: 0; }
+.x-hero-ic.is-main { background: var(--x-tint-amber); border-color: #eccb8f; color: #8a5300; }
+:root[data-theme="dark"] .x-hero-ic.is-main { color: #ffd79a; border-color: #5b4820; }
+@media (prefers-reduced-motion: no-preference) { .x-hero-ic:active { transform: scale(0.96); } }
+
+/* ---- الشريط السفلي: أيقونات ملوّنة من غير أسماء ---- */
+.em-nav .em-nav-l { display: none; }
+.em-nav a { padding: 10px 8px; gap: 0; min-height: 46px; }
+.em-nav a .em-ico-nav, .em-nav a svg { width: 24px; height: 24px; }
+.em-nav a.t-home svg { color: #2f6bff; }
+.em-nav a.t-students svg { color: #12a150; }
+.em-nav a.t-portal svg { color: #7c4dff; }
+.em-nav a.t-games svg { color: #f76707; }
+.em-nav a.t-course svg { color: #0ea5a5; }
+.em-nav a.t-ibada svg { color: #6366f1; }
+.em-nav a.t-settings svg { color: #64748b; }
+.em-nav a.active svg,
+.em-nav a[aria-current="page"] svg { color: var(--accent-ink); }
+:root[data-theme="dark"] .em-nav a.t-settings svg { color: #94a3b8; }
+.em-nav a.active, .em-nav a[aria-current="page"] { padding-inline: 9px; }
+
+/* ---- صفحة الواجبات: حقول بعناوين وأقسام واضحة، ومساحة تحت الشريط السفلي ---- */
+.pt-page { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+.pt-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.pt-lbl { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+.pt-sec { margin: 4px 0 14px; }
+.pt-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+.pt-sec-n { font-size: 12px; font-weight: 800; color: var(--x-acc-ink); background: var(--x-acc-soft); border-radius: 999px; padding: 2px 10px; }
+.pt-sgrp { margin-bottom: 10px; }
+.pt-sgrp-h { font-size: 12px; font-weight: 700; color: var(--ink-2); margin-bottom: 6px; }
+.pt-page .pt-chip.on, .pt-page .pt-chip.is-on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+
+/* ---- الواجبات: أقسام ومجموعات بتقفل وتفتح، وهو اللي يفتحها ---- */
+.pt-sgrp { margin-bottom: 8px; }
+.pt-sgrp-h {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 9px 12px; border-radius: 12px; border: 1px solid var(--x-line);
+    background: var(--x-surface-2, var(--page)); color: var(--ink);
+    font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; text-align: start;
+}
+.pt-sgrp-meta { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); font-weight: 700; }
+.pt-sgrp-chev { display: inline-block; transition: transform 0.18s ease; }
+.pt-sgrp.is-open .pt-sgrp-chev { transform: rotate(180deg); }
+.pt-sgrp .pt-chips { margin-top: 8px; }
+
+/* ---- كارت الأذكار: نفس لوك كارت الآية (كحلي، نص أبيض، والأزرار دوائر هادية وواحدة ملوّنة) ---- */
+.ib-adh-card {
+    background: #ffffff;
+    border: 2px solid #0f243a;
+    border-radius: 20px;
+    box-shadow: 0 10px 24px rgba(15, 36, 58, 0.14);
+    color: #0f243a;
+}
+.ib-adh-card .ib-adh-text { color: #14283c; text-shadow: none; }
+.ib-adh-card .ib-adh-rep { color: #45607a; }
+.ib-adh-card .ib-adh-more { background: #eef3f8; color: #0f243a; box-shadow: none; }
+.ib-adh-card .ib-adh-arw { background: #f3f7fb; border-color: #c3d3e3; color: #0f243a; }
+.ib-adh-card .ib-adh-count { background: #f4c97a; border-color: #e0b463; color: #46300a; box-shadow: 0 4px 12px rgba(180, 140, 60, 0.20); }
+.ib-adh-card .ib-adh-count.is-done { background: #0f243a; border-color: #0f243a; color: #f4c97a; box-shadow: none; }
+.ib-adh-card .ib-adh-play { background: #f3f7fb; border-color: #c3d3e3; color: #0f243a; }
+.ib-adh-card .ib-adh-play.is-on { background: #0f243a; border-color: #0f243a; color: #ffffff; }
+.ib-adh-card .ib-adh-say { color: #45607a; }
+.ib-adh-card .ib-adh-say.is-off { color: rgba(15, 36, 58, 0.35); }
+.ib-adh-card { height: clamp(230px, 34vh, 360px); }
+
+/* ---------- المصحف: كل سورة في بلوك لوحدها + الآية اللي بتتقرا ---------- */
+.ib-sura-block { display: block; }
+.ib-sura-block + .ib-sura-block { margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(120, 140, 165, .3); }
+.ib-sura-block .ib-surah { display: block; width: fit-content; max-width: 100%; margin: 8px auto 6px; padding: 4px 16px; line-height: 1.7; }
+.ib-sura-text { display: block; }
+.ib-ayah.is-rec { background: rgba(244, 201, 122, .26); border-radius: 9px; box-shadow: 0 0 0 2px rgba(244, 201, 122, .38); }
+.ib-rec-row { margin: 8px 0 10px; }
+.ib-rec.is-on { background: rgba(244, 201, 122, .22); color: #8a5a00; }
+
+/* كل الأذكار في صفحة واحدة: كل ذكر بلوك لوحده ورا بعضه */
+.ib-adh-stack { display: flex; flex-direction: column; gap: 14px; }
+.ib-adh-item .ib-adh-tw { display: block; }
+.ib-adh-item .ib-adh-text { white-space: pre-line; overflow-wrap: anywhere; line-height: 1.95; }
+.ib-adh-item .ib-adh-more { display: none; }
+.ib-adh-item .ib-adh-head { display: flex; justify-content: center; }
+.ib-adh-item .ib-adh-ctr { display: flex; justify-content: center; gap: 12px; }
+
+/* ---- صفحة الأذكار: عنوان + كل الأذكار كروت بيضاء ورا بعضها، وكل كارت له شريط سفلي بالعدّ والمشاركة ---- */
+.ib-adh-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 12px; flex-wrap: nowrap; }
+.ib-adh-ttl { font-size: 18px; font-weight: 800; color: var(--ink); flex: 1 1 auto; min-width: 0; }
+.ib-adh-tools { display: flex; gap: 8px; }
+.ib-adh-tool { min-width: 44px; height: 36px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); font-weight: 800; font-size: 14px; }
+.ib-adh-stack { display: flex; flex-direction: column; gap: 16px; }
+.ib-adh-item { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 6px 18px rgba(18, 40, 60, .06); }
+.ib-adh-item.is-on { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent); }
+.ib-adh-body { padding: 18px 16px 16px; }
+.ib-adh-txt { text-align: center; line-height: 2; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
+.ib-adh-foot { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: color-mix(in srgb, var(--accent) 12%, var(--card)); border-top: 1px solid color-mix(in srgb, var(--accent) 22%, var(--card)); }
+.ib-adh-fbtn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--card)); background: var(--card); color: var(--accent); font-weight: 800; font-size: 13px; }
+.ib-adh-fbtn.ib-adh-fplay { padding: 0 10px; }
+.ib-adh-fbtn.is-on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.ib-adh-frep { margin-inline-start: auto; color: var(--ink-2); font-weight: 700; font-size: 13px; }
+.ib-adh-fcount { min-width: 38px; height: 38px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--card)); background: var(--card); color: var(--accent); font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums; }
+.ib-adh-fcount.is-done { background: color-mix(in srgb, var(--accent) 18%, var(--card)); border-color: transparent; }
+.ib-adh-set { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: 13px; }
+.ib-adh-set.is-on { background: var(--card); color: var(--accent); }
+.ib-adh-item.is-rec { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.ib-adh-item.is-rec .ib-adh-body { background: color-mix(in srgb, var(--accent) 7%, var(--card)); }
+.ib-adh-audio { display: none; }
+.ib-adh-set { padding: 0 14px; font-size: 13.5px; box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 26%, transparent); }
+.ib-adh-set span { white-space: nowrap; }
+
+/* ---- شيت الحصة: زرار أساسي واحد واضح في كل حالة، وخط الكلام العربي مفصول عن خط الأرقام ---- */
+.em-sheet-grid .em-btn.em-sheet-primary { background: var(--accent); color: #fff; border-color: transparent; box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 26%, transparent); }
+.em-sheet-write-2 { background: var(--tint) !important; color: var(--accent) !important; box-shadow: none !important; border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--hairline)); }
+.em-sheet-clock.em-sheet-cd { font-family: 'IBM Plex Sans Arabic', var(--er4-font, system-ui), system-ui, sans-serif; font-weight: 700; }
+
+/* ===== طبقة تنسيق موحّدة: زراير وأيقونات وحالات (2026-12-09) ===== */
+:root { --btn-h: 42px; --btn-r: 12px; --btn-px: 16px; }
+.em-ghost, a.em-ghost, .ib-adh-tool, .ib-adh-set, .xg-btn, .dg-cta, .gc-go {
+    min-height: var(--btn-h); border-radius: var(--btn-r); padding: 0 var(--btn-px);
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    font-weight: 700; line-height: 1.1;
+    transition: background .15s ease, border-color .15s ease, transform .06s ease, box-shadow .15s ease;
+}
+.em-ghost:active, a.em-ghost:active, .ib-adh-tool:active, .ib-adh-set:active, .xg-btn:active, .dg-cta:active, .gc-go:active { transform: translateY(1px); }
+.em-ghost:focus-visible, .em-btn:focus-visible, .em-statebtn:focus-visible, .xg-btn:focus-visible, .dg-cta:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.em-btn, .em-sheet-primary { min-height: var(--btn-h); border-radius: var(--btn-r); font-weight: 800; }
+.em-chip { min-height: 34px; border-radius: 999px; font-weight: 700; }
+/* سهم الطي: شكل مرسوم بدل حرف */
+.em-fold > section.file-group > h2::after { content: ''; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); opacity: .45; margin-inline-start: auto; }
+.em-fold > section.file-group.is-open > h2::after, .em-fold > section.file-group:first-child > h2::after { transform: rotate(225deg); }
+/* زر صوت الأذكار كأيقونة موحّدة */
+.ib-play { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 11px; border: 1px solid var(--hairline); background: var(--card); color: var(--edge); cursor: pointer; }
+.ib-play.is-on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+/* شاشة وضع الهدوء (اختصار الضغط الطويل على الأيقونة) */
+.em-quiet { display: flex; flex-direction: column; gap: 14px; }
+.em-quiet-state { font-size: 15px; font-weight: 800; color: var(--ink-2); text-align: center; padding: 6px 0; }
+.em-quiet-state.is-on { color: var(--accent); }
+.em-quiet-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.em-quiet-grid .em-btn { width: 100%; }
+
+/* صف «إعدادات العبادة»: زرار بعرض السطر، شكله زي صفوف الإعدادات التانية. */
+.ib-setrow {
+    width: 100%;
+    font: inherit;
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+}
+.ib-setrow-hint { color: var(--ink-2); font-size: 12.5px; font-weight: 600; }
+
+/* نافذة الظهور: ساعتين جنب بعض في صف واحد */
+.em-win { display: inline-flex; align-items: center; gap: 8px; }
+.em-win .em-time { width: 104px; padding: 7px 6px; text-align: center; font-variant-numeric: tabular-nums; }
+.em-win-sep { color: var(--ink-2); font-weight: 700; }
+.em-win .em-time::-webkit-calendar-picker-indicator { display: none; }
