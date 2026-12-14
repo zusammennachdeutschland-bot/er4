@@ -475,7 +475,7 @@ function LessonSheet({ s, groups, students, state, setState, reminders, setRemin
     const fmtClock = (v: number) => `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`;
     const goReport = () => { try { localStorage.setItem(REPORT_LAST_KEY, JSON.stringify({ groupId: g?.id ?? '', studentId: '', date: s.d, time: fmtTime(s.start), cardName: s.name, needGroup: !g })); } catch { /* non-fatal */ } };
     return <div className="em-sheet-overlay em-sheet-center" role="dialog" aria-modal="true" aria-label={Tf('تفاصيل حصة {v0}', { v0: s.name })} onClick={onClose}>
-        <div className="em-sheet" onClick={(e) => e.stopPropagation()}>
+        <div className="em-sheet em-sheet-lesson" onClick={(e) => e.stopPropagation()}>
             <div className="em-sheet-grip" />
             <div className="em-sheet-head">
                 <div>

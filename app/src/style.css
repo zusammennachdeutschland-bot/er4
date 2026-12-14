@@ -1577,3 +1577,35 @@ a.em-setrow .em-setrow-side { color: var(--accent); font-size: 13px; font-weight
 /* أزرار صف المستحقات: تذكير + تم الدفع + إعفاء في سطر واحد بيلف لو ضاق. */
 .em-dues-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .em-dues-acts > * { flex: 0 0 auto; }
+
+/* شاشة تفاصيل الحصة: خط وأزرار أصغر، عشان تخلص من غير سكرول طويل. */
+.em-sheet-center .em-sheet-lesson { padding: 12px 12px 14px; border-radius: 18px; }
+.em-sheet-lesson .em-sheet-head { gap: 6px; }
+.em-sheet-lesson .em-sheet-title { font-size: 16px; margin-top: 4px; }
+.em-sheet-lesson .em-sheet-sub { font-size: 11px; margin-top: 1px; }
+.em-sheet-lesson .em-chip { min-height: 26px; font-size: 11px; padding: 0 9px; border-radius: 13px; }
+.em-sheet-lesson .em-sheet-x { min-width: 32px; min-height: 32px; font-size: 14px; }
+.em-sheet-lesson .em-sheet-meta { margin: 8px 0 0; gap: 8px; }
+.em-sheet-lesson .em-sheet-meta .em-sheet-clock { font-size: 20px; letter-spacing: 0.5px; }
+.em-sheet-lesson .em-sheet-meta .em-sheet-cd { font-size: 13px; }
+.em-sheet-lesson .em-sheet-status { font-size: 12px; margin: 4px 0 0; }
+.em-sheet-lesson .em-sheet-write { min-height: 30px; padding: 8px 12px; margin-top: 8px; font-size: 13px; border-radius: 11px; gap: 6px; }
+.em-sheet-lesson .em-sheet-write svg { width: 16px; height: 16px; }
+.em-sheet-lesson .em-sheet-write .em-ico { width: 16px; height: 16px; }
+.em-sheet-lesson .em-sheet-grid { gap: 6px; margin-top: 6px; }
+.em-sheet-lesson .em-sheet-grid .em-btn,
+.em-sheet-lesson .em-sheet-grid .em-ghost { min-height: 38px; font-size: 12.5px; border-radius: 11px; padding: 6px 8px; }
+.em-sheet-lesson .em-sheet-att { gap: 3px; padding: 4px 0 2px; }
+.em-sheet-lesson .em-sheet-row-label { font-size: 12px; }
+.em-sheet-lesson .em-att-wrap { gap: 5px; }
+.em-sheet-lesson .em-att-chip { min-height: 32px; font-size: 11.5px; padding: 3px 9px; border-radius: 11px; }
+.em-sheet-lesson .em-att-chip .em-ico { width: 15px; height: 15px; }
+.em-sheet-lesson .em-sheet-msgs { gap: 6px; margin-top: 6px; }
+.em-sheet-lesson .em-sheet-msgs .em-ghost { min-height: 38px; font-size: 12.5px; border-radius: 11px; padding: 6px 8px; }
+.em-sheet-lesson .em-sheet-msgs .em-ghost .em-ico { width: 14px; height: 14px; }
+.em-sheet-lesson .em-sheet-row { margin: 6px 0; gap: 5px; }
+.em-sheet-lesson .em-min-chip { min-height: 28px; font-size: 11px; padding: 2px 8px; }
+.em-sheet-lesson .em-bell { min-width: 32px; min-height: 32px; padding: 4px 8px; }
+.em-sheet-lesson .em-bell .em-ico { width: 18px; height: 18px; }
+.em-sheet-lesson .em-sheet-foot { margin-top: 8px; }
+.em-sheet-lesson .em-sheet-foot .em-ghost { min-height: 34px; font-size: 12px; padding: 6px 12px; }
