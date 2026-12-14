@@ -1573,3 +1573,7 @@ a.em-setrow .em-setrow-side { color: var(--accent); font-size: 13px; font-weight
     backdrop-filter: blur(1.5px);
     -webkit-backdrop-filter: blur(1.5px);
 }
+
+/* أزرار صف المستحقات: تذكير + تم الدفع + إعفاء في سطر واحد بيلف لو ضاق. */
+.em-dues-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.em-dues-acts > * { flex: 0 0 auto; }

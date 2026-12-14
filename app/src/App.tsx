@@ -42,7 +42,8 @@ type Homework = { id: string; groupId: string; title: string; due: string; done:
 type Grade = { id: string; studentId: string; exam: string; score: number; outOf: number };
 type Payment = { id: string; studentId: string; month: string; amount: number; paid: boolean; paidDue?: number; reconDone?: boolean; reconPrevPaid?: boolean };
 type GroupPayment = { id: string; groupId: string; month: string; paid: boolean; amount?: number };
-type Data = { course?: Record<string, import('./course').CourseRec>; students: Student[]; groups: GroupT[]; sessions: Session[]; homework: Homework[]; grades: Grade[]; payments: Payment[]; groupPayments?: GroupPayment[] };
+type Waiver = { id: string; studentId: string; month: string; amount: number; at: string };
+type Data = { course?: Record<string, import('./course').CourseRec>; students: Student[]; groups: GroupT[]; sessions: Session[]; homework: Homework[]; grades: Grade[]; payments: Payment[]; groupPayments?: GroupPayment[]; waivers?: Waiver[] };
 
 // Fresh installations have no seed data. Existing local data is loaded by useLocalState.
 const REAL: Data = { groups: [], students: [], sessions: [], homework: [], grades: [], payments: [] };
@@ -1566,6 +1567,12 @@ function computeDues(data: Data, month: string): { rows: Record<string, DueRow>;
             });
         }
     });
+    // الإعفاء بيتشال من المستحق في كل حساب للشهر — ومش بيتحسب إنه اتحصل ولا بيتضاف للمدفوع.
+    (data.waivers ?? []).filter((w) => w.month === month).forEach((w) => {
+        const r = rows[w.studentId];
+        if (!r || r.due === null || r.due === undefined) return;
+        rows[w.studentId] = { ...r, due: Math.max(0, r.due - w.amount) };
+    });
     return { rows, groups };
 }
 
@@ -2391,8 +2398,10 @@ function duesRows(data: Data) {
         const sm = studentMoney(data, st);
         const pay = data.payments.find((p) => p.studentId === st.id && p.month === m);
         const registered = pay && !pay.paid && pay.amount > 0 ? pay.amount : 0;
-        const owed = Math.max(sm.owed, registered);
-        return { st, owed, group: groupOf(data, st.groupId), registered: registered > 0 };
+        const waivedRec = (data.waivers ?? []).find((w) => w.studentId === st.id && w.month === m);
+        const owedRaw = Math.max(sm.owed, registered);
+        const owed = waivedRec ? 0 : owedRaw;
+        return { st, owed, owedRaw, waived: !!waivedRec, group: groupOf(data, st.groupId), registered: registered > 0 };
     }).filter((r) => r.owed > 0).sort((a, b) => b.owed - a.owed);
 }
 function duesText(st: Student, owed: number): string {
@@ -2411,10 +2420,46 @@ function HomeDuesCard({ data }: { data: Data }) {
         <span className="em-dues-card-arrow" aria-hidden="true">‹</span>
     </Link>;
 }
-function DuesPage({ data }: { data: Data }) {
+function DuesPage({ data, update }: { data: Data; update: (fn: (d: Data) => Data) => void }) {
     const m = monthStr();
     const rows = duesRows(data);
     const total = rows.reduce((s, r) => s + r.owed, 0);
+    const [undo, setUndo] = useState<{ kind: 'paid' | 'waived'; name: string; amount: number; paymentId?: string; prev?: Payment | null; waiverId?: string } | null>(null);
+    // «تم الدفع»: بيسجل دفع حقيقي بالمبلغ المستحق وبيشيل الصف من اللي عليه فلوس.
+    const markPaid = (st: Student, owed: number) => {
+        if (!window.confirm(Tf('تسجّل إن {v0} دفع {v1} لشهر {v2}؟ المبلغ هيتحسب متحصّل.', { v0: st.name, v1: pounds(owed), v2: monthName(m) }))) return;
+        const prev = data.payments.find((pp) => pp.studentId === st.id && pp.month === m) ?? null;
+        const id = prev ? prev.id : uid();
+        update((d) => {
+            const exists = d.payments.some((pp) => pp.studentId === st.id && pp.month === m);
+            return exists
+                ? { ...d, payments: d.payments.map((pp) => (pp.studentId === st.id && pp.month === m ? { ...pp, paid: true, amount: owed, paidDue: owed } : pp)) }
+                : { ...d, payments: [...d.payments, { id, studentId: st.id, month: m, amount: owed, paid: true, paidDue: owed }] };
+        });
+        setUndo({ kind: 'paid', name: st.name, amount: owed, paymentId: id, prev });
+    };
+    // «إعفاء»: بيتشال المبلغ من المستحق من غير ما يتسجل إنه دفع.
+    const waive = (st: Student, owed: number) => {
+        if (!window.confirm(Tf('تعفي {v0} من {v1} لشهر {v2}؟ المبلغ مش هيتسجل إنه دفع.', { v0: st.name, v1: pounds(owed), v2: monthName(m) }))) return;
+        const id = uid();
+        update((d) => ({ ...d, waivers: [...(d.waivers ?? []), { id, studentId: st.id, month: m, amount: owed, at: new Date().toISOString() }] }));
+        setUndo({ kind: 'waived', name: st.name, amount: owed, waiverId: id });
+    };
+    const undoLast = () => {
+        if (!undo) return;
+        if (undo.kind === 'paid') {
+            const prev = undo.prev;
+            update((d) => ({
+                ...d,
+                payments: prev
+                    ? d.payments.map((pp) => (pp.id === prev.id ? prev : pp))
+                    : d.payments.filter((pp) => pp.id !== undo.paymentId),
+            }));
+        } else {
+            update((d) => ({ ...d, waivers: (d.waivers ?? []).filter((w) => w.id !== undo.waiverId) }));
+        }
+        setUndo(null);
+    };
     return <>
         <div className="em-dues-back"><Link className="em-ghost" to="/" onClick={() => leaveThrough()}>‹ {T('الرئيسية')}</Link></div>
         <Group label={T('مين عليه فلوس')} icon="1f4b0" heading>
@@ -2431,8 +2476,16 @@ function DuesPage({ data }: { data: Data }) {
                     <span className="em-item-sub">{[group?.name ?? '', registered ? T('مستحقات مسجّلة') : T('من الحصص')].filter(Boolean).join(' · ')}</span>
                 </div>
                 <bdi className="em-dues-amt">{pounds(owed)}</bdi>
-                <WaPicker targets={waTargets(st)} text={duesText(st, owed)} label={<><Ic n="chat" s={15} />{T('تذكير')}</>} />
+                <div className="em-dues-acts">
+                    <WaPicker targets={waTargets(st)} text={duesText(st, owed)} label={<><Ic n="chat" s={15} />{T('تذكير')}</>} />
+                    <FileButton variant="secondary" onClick={() => markPaid(st, owed)}>{T('تم الدفع')}</FileButton>
+                    <FileButton variant="ghost" onClick={() => waive(st, owed)}>{T('إعفاء')}</FileButton>
+                </div>
             </div>)}
+        </Group> : null}
+        {undo ? <Group label={T('آخر حركة')} heading>
+            <Caption>{undo.kind === 'paid' ? Tf('اتسجل إن {v0} دفع {v1}.', { v0: undo.name, v1: pounds(undo.amount) }) : Tf('{v0} اتعفى من {v1} — مش متسجل إنه دفع.', { v0: undo.name, v1: pounds(undo.amount) })}</Caption>
+            <FileButton variant="ghost" onClick={undoLast}>{T('تراجع')}</FileButton>
         </Group> : null}
     </>;
 }
@@ -4065,7 +4118,7 @@ export function App() {
             <Route path="/groups" element={<Navigate to="/students" replace />} />
             <Route path="/search" element={<SearchPage data={data} onPickStudent={(id) => { setSelectedStudent(id); navigate('/student'); }} onPickGroup={(id) => { setEditGroupId(id); navigate('/students'); }} />} />
             <Route path="/payments" element={<Navigate to="/" replace />} />
-            <Route path="/dues" element={<DuesPage data={data} />} />
+            <Route path="/dues" element={<DuesPage data={data} update={update} />} />
             <Route path="/session-report" element={<SessionReport data={data} update={update} />} />
             <Route path="/report" element={<Navigate to="/settings" replace />} />
             {GUEST ? null : <Route path="/games/hallo48" element={<Hallo48Page data={data} selected={selectedStudent} onSelect={setSelectedStudent} />} />}

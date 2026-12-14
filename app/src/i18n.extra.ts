@@ -1,6 +1,14 @@
 import { STR } from './i18n.dict';
 import { PUBLIC_SHARE } from './variant';
 Object.assign(STR, {
+    '{v0} ({v1})': { de: '{v0} ({v1})', en: '{v0} ({v1})' },
+    'تم الدفع': { de: 'Bezahlt', en: 'Paid' },
+    'إعفاء': { de: 'Erlassen', en: 'Waive' },
+    'آخر حركة': { de: 'Letzte Aktion', en: 'Last action' },
+    'تسجّل إن {v0} دفع {v1} لشهر {v2}؟ المبلغ هيتحسب متحصّل.': { de: 'Eintragen, dass {v0} {v1} für {v2} bezahlt hat? Der Betrag zählt als erhalten.', en: 'Record that {v0} paid {v1} for {v2}? The amount will count as received.' },
+    'تعفي {v0} من {v1} لشهر {v2}؟ المبلغ مش هيتسجل إنه دفع.': { de: '{v0} von {v1} für {v2} befreien? Der Betrag wird nicht als Zahlung erfasst.', en: 'Waive {v1} for {v0} for {v2}? It will not be recorded as a payment.' },
+    'اتسجل إن {v0} دفع {v1}.': { de: 'Erfasst: {v0} hat {v1} bezahlt.', en: 'Recorded: {v0} paid {v1}.' },
+    '{v0} اتعفى من {v1} — مش متسجل إنه دفع.': { de: '{v0} wurde von {v1} befreit — nicht als Zahlung erfasst.', en: '{v0} was waived {v1} — not recorded as a payment.' },
     'تحسب كمان الحصص المسجلة من أول {v0} بنفس السعر؟\nموافق = احسبها · إلغاء = سيبها من غير حساب (الأمان).': { de: 'Auch die seit {v0} erfassten Stunden zum selben Preis berechnen?\nOK = berechnen · Abbrechen = unberechnet lassen (sicher).', en: 'Also count the lessons recorded since {v0} at the same price?\nOK = count them · Cancel = leave them uncounted (safe).' },
     'في نسخة محفوظة على النت. موافق = حمّلها على الجهاز ده (بيانات الجهاز الحالية هتتبدّل). إلغاء = ارفع بيانات الجهاز ده مكانها.': { de: 'Es gibt eine gespeicherte Kopie online. OK = auf dieses Gerät laden (Daten dieses Geräts werden ersetzt). Abbrechen = Daten dieses Geräts hochladen.', en: 'There is a saved copy online. OK = load it on this device (current data will be replaced). Cancel = upload this device data over it.' },
     'مفيش نت دلوقتي.': { de: 'Gerade keine Internetverbindung.', en: 'No internet right now.' },
