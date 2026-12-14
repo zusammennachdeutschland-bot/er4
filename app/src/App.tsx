@@ -616,7 +616,7 @@ function upcomingSessions(schedule: Schedule | null, groups: GroupT[], students:
     }
     return out;
 }
-function WeekGrid({ schedule, groups, students, onEditGroup, state, setState, reminders, setReminders }: { schedule: Schedule | null; groups: GroupT[]; students: Student[]; onEditGroup: (id: string) => void; state: SessionStateMap; setState: (v: SessionStateMap | ((p: SessionStateMap) => SessionStateMap)) => void; reminders: ReminderMap; setReminders: (v: ReminderMap | ((p: ReminderMap) => ReminderMap)) => void }) {
+function WeekGrid({ schedule, groups, students, onEditGroup, state, setState, reminders, setReminders, onLessonVisibility }: { onLessonVisibility: (open: boolean) => void; schedule: Schedule | null; groups: GroupT[]; students: Student[]; onEditGroup: (id: string) => void; state: SessionStateMap; setState: (v: SessionStateMap | ((p: SessionStateMap) => SessionStateMap)) => void; reminders: ReminderMap; setReminders: (v: ReminderMap | ((p: ReminderMap) => ReminderMap)) => void }) {
     const [offset, setOffset] = useState(0);
     const [sel, setSel] = useState<string | null>(null);
     const [school, setSchool] = useLocalState<SchoolSlot[]>('er4.school.v2', initSchool());
@@ -682,7 +682,7 @@ function WeekGrid({ schedule, groups, students, onEditGroup, state, setState, re
                     {days.map((x, i) => <div key={keys[i]} className={'em-wk-col' + (keys[i] === now.date ? ' is-today' : '')} style={{ height: hours.length * PX }}>
                         {hours.map((h) => <i key={h} className="em-wk-line" style={{ top: (h - lo) * PX }} />)}
                         {school.filter((z) => z.dow === x.getDay()).map((z) => <div key={z.id} role="button" tabIndex={0} className="em-wk-ev is-school" style={{ top: ((z.start / 60) - lo) * PX, height: Math.max(26, ((z.end - z.start) / 60) * PX - 2), cursor: 'pointer' }} onClick={() => setForm(z)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setForm(z); } }}><b>{T(z.title)}</b><bdi>{hhmm(z.start)}</bdi></div>)}
-                        {sess.filter((y) => y.d === keys[i]).map((y) => { const k = `${y.name}-${y.d}-${y.start}`; const on = sel === k; const gy = groupForCard(y.name, groups, students); const onl = gy?.online ?? y.online; return <div key={k} role="button" tabIndex={0} aria-pressed={on} className={'em-wk-ev' + (onl ? ' is-online' : '') + (on ? ' is-sel' : '') + (state[sessionKey(y)]?.st === 'done' ? ' is-done' : state[sessionKey(y)]?.st === 'cancelled' ? ' is-cancelled' : '')} style={{ top: ((y.start / 60) - lo) * PX, height: Math.max(40, ((y.end - y.start) / 60) * PX - 2), cursor: 'pointer' }} onClick={() => setSel(on ? null : k)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSel(on ? null : k); } }}><b>{shortName(y.name)}</b><bdi>{hhmm(y.start)}</bdi></div>; })}
+                        {sess.filter((y) => y.d === keys[i]).map((y) => { const k = `${y.name}-${y.d}-${y.start}`; const on = sel === k; const gy = groupForCard(y.name, groups, students); const onl = gy?.online ?? y.online; return <div key={k} role="button" tabIndex={0} aria-pressed={on} className={'em-wk-ev' + (onl ? ' is-online' : '') + (on ? ' is-sel' : '') + (state[sessionKey(y)]?.st === 'done' ? ' is-done' : state[sessionKey(y)]?.st === 'cancelled' ? ' is-cancelled' : '')} style={{ top: ((y.start / 60) - lo) * PX, height: Math.max(40, ((y.end - y.start) / 60) * PX - 2), cursor: 'pointer' }} onClick={() => { onLessonVisibility(!on); setSel(on ? null : k); }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onLessonVisibility(!on); setSel(on ? null : k); } }}><b>{shortName(y.name)}</b><bdi>{hhmm(y.start)}</bdi></div>; })}
                     </div>)}
                 </div>
             </div>
@@ -690,7 +690,7 @@ function WeekGrid({ schedule, groups, students, onEditGroup, state, setState, re
         {sel ? (() => {
             const y = sess.find((x) => `${x.name}-${x.d}-${x.start}` === sel);
             if (!y) return null;
-            return <LessonSheet s={y} groups={groups} students={students} state={state} setState={setState} reminders={reminders} setReminders={setReminders} onEditGroup={onEditGroup} onClose={() => setSel(null)} />;
+            return <LessonSheet s={y} groups={groups} students={students} state={state} setState={setState} reminders={reminders} setReminders={setReminders} onEditGroup={onEditGroup} onClose={() => { onLessonVisibility(false); setSel(null); }} />;
         })() : null}
         <Caption>{sess.length > 0 ? Tf('{v0} حصة الأسبوع ده.', { v0: toArDigits(sess.length) }) : covered || all.length === 0 ? T('مفيش حصص مسجلة في الأسبوع ده.') : T('كل حصص الأسبوع ده اتسجلت.')}</Caption>
     </Group>;
@@ -909,6 +909,8 @@ function NextLessonHero({ schedule, data }: { schedule: Schedule | null; data: D
 }
 
 function Home({ migr, setMigr, plan, setPlan, update, data, schedule, reminders, setReminders, sessionState, setSessionState, checksOn, setChecksOn, onEditGroup, ready }: { ready: boolean; migr: Migr114; setMigr: (v: Migr114) => void; plan: PricePlanState; setPlan: (v: PricePlanState) => void; update: (fn: (d: Data) => Data) => void; data: Data; schedule: Schedule | null; reminders: ReminderMap; setReminders: (v: ReminderMap | ((p: ReminderMap) => ReminderMap)) => void; sessionState: SessionStateMap; setSessionState: (v: SessionStateMap | ((p: SessionStateMap) => SessionStateMap)) => void; checksOn: boolean; setChecksOn: (v: boolean) => void; onEditGroup: (id: string) => void }) {
+    const [paymentsOpen, setPaymentsOpen] = useState(false);
+    const [timetableLessonOpen, setTimetableLessonOpen] = useState(false);
     const months = [...new Set(data.payments.map((p) => p.month))].sort();
     const m = months[months.length - 1] ?? monthStr();
     const monthPayments = data.payments.filter((p) => p.month === m);
@@ -929,10 +931,10 @@ function Home({ migr, setMigr, plan, setPlan, update, data, schedule, reminders,
         {GUEST ? null : <HomeDuesCard data={data} />}
         {GUEST ? null : <HomeHomeworkCard />}
         {GUEST ? null : <HomeFeedCard />}
-        <WeekGrid schedule={schedule} groups={data.groups} students={data.students} onEditGroup={onEditGroup} state={sessionState} setState={setSessionState} reminders={reminders} setReminders={setReminders} />
+        <WeekGrid schedule={schedule} groups={data.groups} students={data.students} onEditGroup={onEditGroup} state={sessionState} setState={setSessionState} reminders={reminders} setReminders={setReminders} onLessonVisibility={(open) => { setTimetableLessonOpen(open); if (open) setPaymentsOpen(false); }} />
         <MigrNotice m={migr} setM={setMigr} update={update} />
         <PricePlanNotice plan={plan} setPlan={setPlan} data={data} update={update} />
-        <Payments data={data} update={update} ready={ready} />
+        <div style={timetableLessonOpen ? { visibility: 'hidden' } : undefined} inert={timetableLessonOpen}><Payments data={data} update={update} ready={ready} open={paymentsOpen} setOpen={setPaymentsOpen} /></div>
             </>;
 }
 
@@ -1603,7 +1605,7 @@ function MoneyNum({ v }: { v: number }) {
     return <bdi>{pounds(useCountUp(v))}</bdi>;
 }
 
-function Payments({ data, update, ready }: { data: Data; update: (fn: (d: Data) => Data) => void; ready: boolean }) {
+function Payments({ data, update, ready, open, setOpen }: { data: Data; update: (fn: (d: Data) => Data) => void; ready: boolean; open: boolean; setOpen: (open: boolean) => void }) {
     const months = [...new Set(data.payments.map((p) => p.month))].sort();
     // الشهر الافتراضي هو الشهر الحالي — مش آخر شهر فيه دفعات (ده اللي كان بيخلي «الشهر مش مظبوط»).
     // اختياره بيتحفظ، وبنستخدمه بس طول ما لسه فيه بيانات؛ لو مفيش، بنرجع للشهر الحالي.
@@ -1624,19 +1626,22 @@ function Payments({ data, update, ready }: { data: Data; update: (fn: (d: Data) 
         const p = data.payments.find((pp) => pp.studentId === s.id && pp.month === month);
         return { student: s, group: g, payment: p, d: dues.rows[s.id] ?? { n: 0, unpaid: 0, due: null, kind: 'none' as const } };
     });
-    const fullyPaid = (r: { payment?: Payment; d: DueRow }) => Boolean(r.payment?.paid && (r.payment.paidDue ?? r.d.due ?? 0) >= (r.d.due ?? 0));
-    const visibleRows = rows.filter((r) => r.d.recon !== undefined || (r.d.kind !== 'group' && r.d.unpaid > 0 && !fullyPaid(r)));
-    const visibleGroupDues = dues.groups.filter((x) => x.unpaidHeld > 0 && x.total > 0 && x.total - x.paidAmount > 0);
     const colOf = (r: { payment?: Payment; d: DueRow }) => (r.payment?.paid && r.d.kind !== 'group' && r.d.recon === undefined ? Math.min(r.d.due ?? 0, r.payment.paidDue ?? (r.d.due ?? 0)) : 0);
     const cardCollected = (r: { d: DueRow }) => (r.d.kind === 'each' ? (r.d.cardPaid ?? 0) : 0);
     // المجموع مش الأكبر: الحصص المتعلّمة مدفوعة من الكارت مش داخلة في «المطلوب»، فدفعة الشهر المسجلة
     // جنبها بتخص حصص تانية — جمعهم صح. ونفس الحصة مرتين ماب تتعدّش مرتين لأن المطلوب بيبقى صفر وقتها.
     const collected = rows.reduce((t, r) => t + colOf(r) + cardCollected(r), 0) + dues.groups.reduce((t, x) => t + Math.min(x.paidAmount, x.total), 0);
     const remaining = rows.filter((r) => r.d.kind !== 'group' && r.d.recon === undefined).reduce((t, r) => t + Math.max(0, (r.d.due ?? 0) - colOf(r)), 0) + dues.groups.reduce((t, x) => t + Math.max(0, x.total - x.paidAmount), 0);
-    const unpriced = rows.filter((r) => r.d.kind === 'none').length;
+    const unpricedLessons = data.groups.map((g) => ({ g, dates: heldUnpaidDates(g, month).filter((date) => priceAt(g, date) === null) })).filter((x) => x.dates.length > 0);
+    const unpriced = unpricedLessons.reduce((n, x) => n + x.dates.length, 0);
+    const missingScopeGroups = new Set(data.groups.filter((g) => rows.some((r) => r.d.kind === 'none' && r.group?.id === g.id) && heldUnpaidDates(g, month).some((date) => priceAt(g, date) !== null)).map((g) => g.id));
+    const missingScope = missingScopeGroups.size > 0;
+    const fullyPaid = (r: { payment?: Payment; d: DueRow }) => Boolean(r.payment?.paid && (r.payment.paidDue ?? r.d.due ?? 0) >= (r.d.due ?? 0));
+    const visibleRows = rows.filter((r) => r.d.recon !== undefined || (r.d.kind !== 'group' && (r.d.kind !== 'none' || (r.group && missingScopeGroups.has(r.group.id))) && r.d.unpaid > 0 && !fullyPaid(r)));
+    const visibleGroupDues = dues.groups.filter((x) => x.unpaidHeld > 0 && x.total > 0 && x.total - x.paidAmount > 0);
     const unmatchedCards = [...new Set(Object.entries(HELD_STATE).filter(([k, v]) => v?.st === 'done' && !groupForCard(k.split('|')[1] ?? '', data.groups, data.students)).map(([k]) => k.split('|')[1]))].map((n) => ({ name: n, count: Object.entries(HELD_STATE).filter(([k, v]) => v?.st === 'done' && k.split('|')[1] === n && k.split('|')[0].startsWith(month)).length })).filter((x) => x.count > 0);
     const reconN = rows.filter((r) => r.d.recon !== undefined).length;
-    const unknown = unpriced + reconN;
+    const unknown = unpriced + reconN + (missingScope ? 1 : 0);
     const resolveRecon = (studentId: string) => {
         const r = rows.find((x) => x.student.id === studentId);
         if (!r || r.d.recon === undefined) return;
@@ -1647,17 +1652,16 @@ function Payments({ data, update, ready }: { data: Data; update: (fn: (d: Data) 
         if (!window.confirm(T('ترجع الصف لحالة «محتاج مراجعة»؟ مفيش مبلغ نهائي هيتحسب.'))) return;
         update((d) => ({ ...d, payments: d.payments.map((pp) => (pp.studentId === studentId && pp.month === month && pp.reconDone ? { ...pp, paid: pp.reconPrevPaid ?? false, paidDue: undefined, reconDone: false, reconPrevPaid: undefined } : pp)) }));
     };
-    const allUnpriced = rows.length > 0 && unpriced === rows.length;
+
     // تفاصيل الكارتين: اللي اتحصل واللي لسه مطلوب.
     const [det, setDet] = useState<'' | 'in' | 'out'>('');
+    useEffect(() => { if (!open) setDet(''); }, [open]);
     const [pDraft, setPDraft] = useState<Record<string, string>>({});
     const [pScope, setPScope] = useState<Record<string, 'each' | 'group'>>({});
     const collectedRows = rows.filter((r) => colOf(r) + cardCollected(r) > 0);
     const groupPaidRows = dues.groups.filter((x) => Math.min(x.paidAmount, x.total) > 0);
     const oweRows = rows.filter((r) => r.d.kind !== 'group' && r.d.recon === undefined && Math.max(0, (r.d.due ?? 0) - colOf(r)) > 0);
     const groupOwe = dues.groups.filter((x) => x.total - x.paidAmount > 0);
-    // الحصص اللي بدأت ومفيش لها سعر متسجل: دي اللي بتخلي الأرقام «غير محسوبة».
-    const unpricedLessons = data.groups.map((g) => ({ g, dates: heldDates(g, month).filter((dd) => priceAt(g, dd) === null) })).filter((x) => x.dates.length > 0);
     const reconRows = rows.filter((r) => r.d.recon !== undefined);
     const savePrice = (g: GroupT, from: string) => {
         const v = Number(String(pDraft[g.id] ?? '').replace(/[^\d.]/g, ''));
@@ -1685,18 +1689,19 @@ function Payments({ data, update, ready }: { data: Data; update: (fn: (d: Data) 
         return amt > 0 && targets.length > 0 ? <WaPicker targets={targets} text={payMsg(r.student.name, amt)} label={<><Ic n="chat" s={15} />{T('تذكير بالدفع')}</>} /> : null;
     };
     return <>
-        <Group label={T('مدفوعات الشهر')} icon="1f4b3" heading>
+        <Group label={T('مدفوعات الشهر')} icon="1f4b3" heading fold controlledOpen={open} onToggle={setOpen}>
             <Field label={T('الشهر')}><input className="em-input" dir="ltr" type="month" value={month} onChange={(e) => { if (e.target.value) pickMonth(e.target.value); }} /></Field>
             <div className="x-money"><div className="em-stats">
-                <Stat onTap={() => setDet('in')} num={allUnpriced ? '—' : <MoneyNum v={collected} />} label={allUnpriced ? T('اتحصلت (السعر غير محدد)') : T('اتحصلت')} />
-                <Stat onTap={() => setDet('out')} num={allUnpriced || (remaining === 0 && unknown > 0) ? T('غير محسوبة') : <MoneyNum v={remaining} />} label={allUnpriced ? T('لسه مطلوبة (السعر غير محدد)') : unknown ? Tf('لسه مطلوبة{v0}: {v1}{v2}{v3}', { v0: remaining > 0 ? T(' (ناقصة)') : '', v1: unpriced ? Tf('{v0} من غير سعر', { v0: unpriced }) : '', v2: unpriced && reconN ? ' · ' : '', v3: reconN ? Tf('{v0} محتاج مراجعة', { v0: reconN }) : '' }) : T('لسه مطلوبة')} />
+                <Stat onTap={() => setDet('in')} num={<MoneyNum v={collected} />} label={T('اتحصلت')} />
+                <Stat onTap={() => setDet('out')} num={remaining === 0 && unknown > 0 ? T('غير محسوبة') : <MoneyNum v={remaining} />} label={<>{T('لسه مطلوبة')}{unpriced ? <> · {Tf('{v0} حصة من غير سعر', { v0: digits(unpriced) })}</> : null}{reconN ? <> · {Tf('{v0} محتاج مراجعة', { v0: digits(reconN) })}</> : null}{missingScope ? <> · {T('نوع السعر مش محدد')}</> : null}</>} />
             </div></div>
             <CopyButton text={buildReport(data, month)} label={T('انسخ التقرير')} variant="primary" />
             {unmatchedCards.map((u) => <Callout key={u.name} title={T('كارت مش مربوط بمجموعة')}>كارت «{u.name}»: {u.count} حصة بدأت الشهر ده ومش متحسبة، لأن الاسم مش مطابق لمجموعة. قولي هو أنهي مجموعة وأربطه.</Callout>)}
             {visibleGroupDues.map((x) => <Item key={x.group.id} title={Tf('{v0} (سعر للمجموعة كلها)', { v0: x.group.name })} sub={<><bdi>{x.held + x.pre}</bdi> حصة بدأت · {x.parts.length ? <>{T('محسوبة')}<bdi>{x.held}</bdi> حصة، {unitWords(x.parts)} · الإجمالي <bdi>{pounds(x.total)}</bdi> <Eq parts={x.parts} total={x.total} /></> : T('لسه مفيش حصة محسوبة')} في {monthName(month)} · إجمالي المجموعة، من غير توزيع على الطلبة{x.pre > 0 ? <>{T('· مستبعدة')}<bdi>{x.pre}</bdi>{T('(قبل بدء الحساب بالحصة)')}</> : null}{x.allPaid && x.total > x.paidAmount ? <> · اتدفع {pounds(x.paidAmount)} وزادت بعده {pounds(x.total - x.paidAmount)}</> : null}{x.legacyPaid > 0 ? <> · في سجلات دفع قديمة للطلبة ({x.legacyPaid}) محفوظة لوحدها ومش محسوبة هنا</> : null}</>}>
                 <Seg options={[{ value: 'y', label: T('المجموعة دفعت') }, { value: 'n', label: T('لسه') }]} value={x.allPaid ? 'y' : 'n'} disabled={!ready || x.total === 0} onChange={(v) => setGroupPaid(x.group.id, v === 'y')} />
             </Item>)}
-            {data.students.length === 0 ? <Caption>{T('ضيف طلبة الأول.')}</Caption> : visibleRows.length === 0 && visibleGroupDues.length === 0 ? <Caption>{T('مفيش حصص متاخدة ولسه متسجلتش مدفوعة في الشهر ده ✅')}</Caption> : visibleRows.map((r) => (
+            {unpricedLessons.map((x) => <Item key={'unpriced-' + x.g.id} title={x.g.name} sub={<>{Tf('{v0} حصة من غير سعر', { v0: digits(x.dates.length) })} · {x.dates.map((dd) => reportDate(dd)).join(' · ')}</>} />)}
+            {data.students.length === 0 ? <Caption>{T('ضيف طلبة الأول.')}</Caption> : visibleRows.length === 0 && visibleGroupDues.length === 0 && unknown === 0 && unmatchedCards.length === 0 ? <Caption>{T('مفيش حصص متاخدة ولسه متسجلتش مدفوعة في الشهر ده ✅')}</Caption> : visibleRows.map((r) => (
                 <Item key={r.student.id} av={<Av st={r.student} data={data} />} title={r.student.name} sub={<><span className="em-sub-row">{r.group?.name ?? T('من غير مجموعة')}{r.student.payMode ? <> · {r.student.payMode === 'month' ? T('بيدفع آخر الشهر') : T('بيدفع كل حصة')}</> : null}</span>{r.d.kind === 'each' ? <>{T('بدأت')}<bdi>{r.d.n}</bdi>{T('حصة · محسوبة')}<bdi>{r.d.parts.reduce((t, x) => t + x.count, 0)}</bdi>{T(' حصة')}{r.d.parts.length ? <>{T('، ')}{unitWords(r.d.parts)} · {r.d.recon !== undefined ? T('قيمة الحصص قبل تسوية المبلغ القديم') : T('المطلوب')} <bdi>{pounds(r.d.due ?? 0)}</bdi> <Eq parts={r.d.parts} total={r.d.due ?? 0} /></> : T(' · لسه مفيش حصة محسوبة')}{r.payment && r.payment.amount > 0 && r.payment.paidDue === undefined ? <>{T('· مبلغ شهري قديم متسجل للشهر ده')}<bdi>{pounds(r.payment.amount)}</bdi>{r.payment.paid ? T(' (اتدفع)') : ''}{T(' · راجعه تحت، مفيش مبلغ نهائي')}</> : null}{r.d.pre > 0 ? <>{T('· مستبعدة')}<bdi>{r.d.pre}</bdi>{T('(قبل بدء الحساب بالحصة)')}</> : null}{r.payment?.paid && (r.payment.paidDue ?? r.d.due ?? 0) < (r.d.due ?? 0) ? <>{Tf(' · اتدفع {v0} وزادت بعده {v1}', { v0: pounds(r.payment.paidDue ?? 0), v1: pounds((r.d.due ?? 0) - (r.payment.paidDue ?? 0)) })}</> : null}</> : r.d.kind === 'group' ? <>{T('بدأت')}<bdi>{r.d.n}</bdi>{T('حصة · محسوبة ضمن إجمالي المجموعة')}</> : r.d.kind === 'legacy' ? <><bdi>{pounds(r.d.due ?? 0)}</bdi> {r.d.before ? T('· شهر قبل حساب الحصص: المبلغ الشهري القديم محفوظ زي ما هو، مش بالحصة') : T('(شهرية قديمة محفوظة)')}</> : r.d.before ? <>{T('قبل بدء الحساب بالحصة · مفيش مبلغ متسجل للشهر ده')}</> : (r.group && priceEntries(r.group).length > 0) ? <>{T('السعر محدد، اختار: لكل طالب ولا للمجموعة كلها')}</> : <bdi>{T('السعر غير محدد')}</bdi>}</>}>
                     {r.d.kind === 'group'
                         ? (r.payment?.paid ? <span className="em-chip">{T('سجل قديم: دفع')}</span> : null)
@@ -1708,7 +1713,7 @@ function Payments({ data, update, ready }: { data: Data; update: (fn: (d: Data) 
                 </Item>
             ))}
         </Group>
-        {det === 'in' ? <div className="em-sheet-overlay em-sheet-center" role="dialog" aria-modal="true" aria-label={T('اللي اتحصل')} onClick={() => setDet('')}>
+        {open && det === 'in' ? <div className="em-sheet-overlay em-sheet-center" role="dialog" aria-modal="true" aria-label={T('اللي اتحصل')} onClick={() => setDet('')}>
             <div className="em-sheet em-sheet-pay" onClick={(e) => e.stopPropagation()}>
                 <div className="em-sheet-grip" />
                 <div className="em-sheet-head">
@@ -1732,17 +1737,17 @@ function Payments({ data, update, ready }: { data: Data; update: (fn: (d: Data) 
                 <Caption>{T('المبلغ ده اللي متسجل إنه اتدفع فعلاً، مش المطلوب.')}</Caption>
             </div>
         </div> : null}
-        {det === 'out' ? <div className="em-sheet-overlay em-sheet-center" role="dialog" aria-modal="true" aria-label={T('لسه مطلوبة')} onClick={() => setDet('')}>
+        {open && det === 'out' ? <div className="em-sheet-overlay em-sheet-center" role="dialog" aria-modal="true" aria-label={T('لسه مطلوبة')} onClick={() => setDet('')}>
             <div className="em-sheet em-sheet-pay" onClick={(e) => e.stopPropagation()}>
                 <div className="em-sheet-grip" />
                 <div className="em-sheet-head">
                     <div>
                         <div className="em-sheet-title">{Tf('لسه مطلوبة في {v0}', { v0: monthName(month) })}</div>
-                        <div className="em-sheet-sub"><bdi>{pounds(remaining)}</bdi></div>
+                        <div className="em-sheet-sub">{remaining === 0 && unknown > 0 ? T('غير محسوبة') : <bdi>{pounds(remaining)}</bdi>}</div>
                     </div>
                     <button type="button" className="em-ghost em-sheet-x" aria-label={T('قفل')} onClick={() => setDet('')}>✕</button>
                 </div>
-                {unknown > 0 ? <div className="em-note">{T('حصص بدأت ومفيش لها سعر، فمش داخلة في الحساب — حدد السعر من تحت.')}</div> : null}
+                {unpriced > 0 ? <div className="em-note">{T('حصص بدأت ومفيش لها سعر، فمش داخلة في الحساب — حدد السعر من تحت.')}</div> : null}
                 {oweRows.length > 0 ? <div className="em-sheet-sub">{T('مين عليه فلوس')}</div> : null}
                 {oweRows.map((r) => (
                     <Item key={r.student.id} title={r.student.name} sub={<>{r.group?.name ?? T('من غير مجموعة')}{r.d.parts.length ? <> · {unitWords(r.d.parts)}</> : null}</>}>
@@ -3593,9 +3598,13 @@ export function App() {
     const [otaInfo, setOtaInfo] = useState<OtaInfo>({ line: '', stagedId: null });
     const [otaErr, setOtaErr] = useState('');
     const [updLog, setUpdLog] = useState<string[]>([]);
+    const [updDet, setUpdDet] = useState(false);
+    const [updAvail, setUpdAvail] = useState(false);
+    const refreshAvail = async () => { setUpdAvail(!!(await probeUpdate().catch(() => null))); };
     const refreshOtaInfo = async () => { setOtaInfo(await describeOta()); setOtaErr(otaError()); setUpdLog(updLines()); };
     useEffect(() => { void refreshOtaInfo(); }, []);
-    const resetOta = async () => { setOtaBusy(true); setOta(await resetToBuiltIn()); await refreshOtaInfo(); setOtaBusy(false); };
+    useEffect(() => { void refreshAvail(); }, []);
+    const resetOta = async () => { setOtaBusy(true); setOta(await resetToBuiltIn()); await refreshOtaInfo(); void refreshAvail(); setOtaBusy(false); };
     // زرار «تحديث» الواحد: بيشوف فيه جديد، ولو محتاج APK بينزّله ويثبّته بنفسه، ولو تحديث ويب بيعمل زي الأول.
     const runUpdate = async () => {
         setOtaBusy(true);
@@ -3618,6 +3627,7 @@ export function App() {
             void latestVersion().then(setLatest).catch(() => undefined);
             updEnd(r.ok);
             await refreshOtaInfo();
+            void refreshAvail();
             setOtaBusy(false);
             return;
         }
@@ -3648,10 +3658,11 @@ export function App() {
         }
         updEnd(okEnd);
         await refreshOtaInfo();
+        void refreshAvail();
         setOtaBusy(false);
     };
     const goUpdate = async (): Promise<string> => { const st = await checkForUpdate(); if (st.state === 'staged') { await refreshOtaInfo(); const info = await describeOta(); if (info.stagedId) { const r = await applyStaged(info.stagedId); return r.msg; } } return st.msg; };
-    const applyOta = async () => { if (!otaInfo.stagedId) return; setOtaBusy(true); setOta(await applyStaged(otaInfo.stagedId)); setOtaBusy(false); };
+    const applyOta = async () => { if (!otaInfo.stagedId) return; setOtaBusy(true); setOta(await applyStaged(otaInfo.stagedId)); void refreshAvail(); setOtaBusy(false); };
     useEffect(() => {
         void markReady();
         // فحص يدوي بس (زرار «افحص التحديث») لحد ما نتأكد من التجربة على الموبايل — مفيش تنزيل تلقائي.
@@ -4086,20 +4097,23 @@ export function App() {
                 <input className="em-input" value={profile.subject} onChange={(e) => { setBrandSubject(e.target.value); setProfile(brandProfile()); }} placeholder={T('المادة اللي بتدرّسها')} />
             </Group>
             <Group label={T('تحديث البرنامج')} heading>
-                <Caption>{Tf('النسخة الشغالة: {v0}', { v0: BUILD_ID })}</Caption>
-                {apkVer ? <Caption>{T('التطبيق المثبت:')} <bdi dir="ltr">{apkVer}</bdi></Caption> : null}
-                {latest ? <Caption>{Tf('أحدث نسخة: {v0}', { v0: latest })}</Caption> : null}
-                <FileButton variant="primary" disabled={otaBusy} onClick={() => void runUpdate()}>{otaBusy ? T('بيحدّث…') : T('تحديث')}</FileButton>
-                <FileButton variant="ghost" disabled={otaBusy} onClick={() => { if (window.confirm(T('ترجع للنسخة المدمجة في التطبيق؟ بتمسح التحديثات المنزّلة بس، ومحدش بيمسح بياناتك. خد نسخة احتياطية الأول لو مش واثق.'))) void resetOta(); }}>{T('ارجع للنسخة المدمجة')}</FileButton>
-                {otaInfo.stagedId ? <FileButton variant="primary" disabled={otaBusy} onClick={() => void applyOta()}>{T('شغّل التحديث المنزّل دلوقتي')}</FileButton> : null}
-                {otaInfo.line ? <Caption>{otaInfo.line}</Caption> : null}
-                {ota ? <Caption>{ota.msg}</Caption> : null}
-                {otaErr ? <Caption>{Tf('آخر سبب فشل للتحديث: {v0}', { v0: otaErr })}</Caption> : null}
-                {updLog.length ? <Caption>{T('آخر محاولات التحديث')}</Caption> : null}
-                {updLog.slice(0, 5).map((l, i) => <Caption key={i}><bdi dir="ltr">{l}</bdi></Caption>)}
-                {permNeed ? <FileButton variant="ghost" onClick={() => void openInstallSettings()}>{T('افتح إذن التثبيت')}</FileButton> : null}
-                {permNeed ? <Caption>{T('من الإعدادات: التطبيقات ← ER4 ← تثبيت تطبيقات غير معروفة ← اسمح. ولو الموبايل Honor وفيه «الوضع النقي» مقفول، اقفله من الإعدادات ← الأمان.')}</Caption> : null}
-                {apkLink ? <Caption><a href={apkLink} dir="ltr">{T('افتح اللينك')}</a></Caption> : null}
+                <Caption>{ota ? ota.msg : otaInfo.stagedId ? T('التحديث جاهز، اقفل البرنامج وافتحه') : updAvail ? T('في تحديث جديد') : T('البرنامج محدّث')}</Caption>
+                {updAvail && !otaInfo.stagedId ? <FileButton variant="primary" disabled={otaBusy} onClick={() => void runUpdate()}>{otaBusy ? T('بيحدّث…') : T('تحديث')}</FileButton> : null}
+                <FileButton variant="ghost" onClick={() => setUpdDet((v) => !v)}>{T('تفاصيل')}</FileButton>
+                {updDet ? <>
+                    <Caption>{Tf('النسخة الشغالة: {v0}', { v0: BUILD_ID })}</Caption>
+                    {apkVer ? <Caption>{T('التطبيق المثبت:')} <bdi dir="ltr">{apkVer}</bdi></Caption> : null}
+                    {latest ? <Caption>{Tf('أحدث نسخة: {v0}', { v0: latest })}</Caption> : null}
+                    {otaInfo.line ? <Caption>{otaInfo.line}</Caption> : null}
+                    {otaInfo.stagedId ? <FileButton variant="primary" disabled={otaBusy} onClick={() => void applyOta()}>{T('شغّل التحديث المنزّل دلوقتي')}</FileButton> : null}
+                    <FileButton variant="ghost" disabled={otaBusy} onClick={() => { if (window.confirm(T('ترجع للنسخة المدمجة في التطبيق؟ بتمسح التحديثات المنزّلة بس، ومحدش بيمسح بياناتك. خد نسخة احتياطية الأول لو مش واثق.'))) void resetOta(); }}>{T('ارجع للنسخة المدمجة')}</FileButton>
+                    {otaErr ? <Caption>{Tf('آخر سبب فشل للتحديث: {v0}', { v0: otaErr })}</Caption> : null}
+                    {updLog.length ? <Caption>{T('آخر محاولات التحديث')}</Caption> : null}
+                    {updLog.slice(0, 5).map((l, i) => <Caption key={i}><bdi dir="ltr">{l}</bdi></Caption>)}
+                    {permNeed ? <FileButton variant="ghost" onClick={() => void openInstallSettings()}>{T('افتح إذن التثبيت')}</FileButton> : null}
+                    {permNeed ? <Caption>{T('من الإعدادات: التطبيقات ← ER4 ← تثبيت تطبيقات غير معروفة ← اسمح. ولو الموبايل Honor وفيه «الوضع النقي» مقفول، اقفله من الإعدادات ← الأمان.')}</Caption> : null}
+                    {apkLink ? <Caption><a href={apkLink} dir="ltr">{T('افتح اللينك')}</a></Caption> : null}
+                </> : null}
             </Group>
             <Group label={T('جولة تعريفية')} heading>
                 <FileButton variant="ghost" onClick={() => window.dispatchEvent(new Event('er4-tour-start'))}>{T('ابدأ الجولة')}</FileButton>
@@ -4139,7 +4153,6 @@ export function App() {
         <AdhanSync />
         <Tour />
         <nav className="file-nav em-nav" aria-label={T('أقسام البرنامج')}>
-            {loc.pathname === '/settings' || loc.pathname === '/ibada' || loc.pathname === '/backup' ? null : <button type="button" className={'em-fab' + (fabOpen ? ' is-open' : '')} aria-label={T('إجراءات سريعة')} aria-expanded={fabOpen} onClick={() => setFabOpen((o) => !o)}><Ic n="plus" s={26} w={2.2} /></button>}
             <div className="em-nav-tabs">
             <NavLink to="/" end aria-label={T('الرئيسية')} className="t-home"><Ic n="home" /><span className="em-nav-l">{T('الرئيسية')}</span></NavLink>
             <NavLink to="/students" aria-label={T('الطلبة')} className="t-students"><Ic n="cap" /><span className="em-nav-l">{T('الطلبة')}</span></NavLink>
@@ -4150,11 +4163,14 @@ export function App() {
             <NavLink to="/settings" aria-label={T('الإعدادات')} className="t-settings"><Ic n="gear" /><span className="em-nav-l">{T('الإعدادات')}</span></NavLink>
             </div>
         </nav>
-        {fabOpen && loc.pathname !== '/ibada' ? <div className="em-fab-sheet" role="menu">
-            <Link to="/students?add=1" role="menuitem"><Ic n="cap" s={18} />{T('طالب جديد')}</Link>
-            <Link to="/session-report" role="menuitem"><Ic n="doc" s={18} />{T('تقرير حصة')}</Link>
-            {GUEST ? null : <Link to="/games" role="menuitem"><Ic n="game" s={18} />{T('لعبة جديدة')}</Link>}
+        {loc.pathname !== '/settings' && loc.pathname !== '/ibada' && loc.pathname !== '/backup' ? <div className="em-fab-anchor">
+            <button type="button" className={'em-fab' + (fabOpen ? ' is-open' : '')} aria-label={T('إجراءات سريعة')} aria-expanded={fabOpen} onClick={() => setFabOpen((o) => !o)}><Ic n="plus" s={26} w={2.2} /></button>
+        {fabOpen ? <div className="em-fab-sheet" role="menu">
+            <Link to="/students?add=1" role="menuitem" onClick={() => setFabOpen(false)}><Ic n="cap" s={18} />{T('طالب جديد')}</Link>
+            <Link to="/session-report" role="menuitem" onClick={() => setFabOpen(false)}><Ic n="doc" s={18} />{T('تقرير حصة')}</Link>
+            {GUEST ? null : <Link to="/games" role="menuitem" onClick={() => setFabOpen(false)}><Ic n="game" s={18} />{T('لعبة جديدة')}</Link>}
             <button type="button" role="menuitem" onClick={() => { setFabOpen(false); setTempPick(true); }}><Ic n="clock" s={18} />{T('ابدأ حصة مؤقتة')}</button>
+        </div> : null}
         </div> : null}
         {tempPick ? <div className="em-sheet-overlay" role="dialog" aria-modal="true" aria-label={T('ابدأ حصة مؤقتة')} onClick={() => setTempPick(false)}>
             <div className="em-sheet" onClick={(e) => e.stopPropagation()}>

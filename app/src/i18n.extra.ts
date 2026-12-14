@@ -1,6 +1,11 @@
 import { STR } from './i18n.dict';
 import { PUBLIC_SHARE } from './variant';
 Object.assign(STR, {
+    'البرنامج محدّث': { de: 'Die App ist aktuell', en: 'The app is up to date' },
+    'التحديث جاهز، اقفل البرنامج وافتحه': { de: 'Das Update ist bereit — App schließen und neu öffnen', en: 'The update is ready — close the app and open it again' },
+    'تفاصيل': { de: 'Details', en: 'Details' },
+    '{v0} حصة من غير سعر': { de: '{v0} Stunden ohne Preis', en: '{v0} lessons without a price' },
+    'نوع السعر مش محدد': { de: 'Abrechnungsart fehlt', en: 'Pricing type not set' },
     'ألعاب الأسئلة الجاهزة': { de: 'Fertige Fragensets', en: 'Ready question sets' },
     'مجموعات أسئلة جاهزة — تفتح في المتصفح على طول من غير ما تعمل لعبة جديدة.': { de: 'Fertige Fragensets — öffnen direkt im Browser, ohne ein neues Spiel zu bauen.', en: 'Ready question sets — open in the browser right away, without building a new game.' },
     'سؤال': { de: 'Frage', en: 'question' },

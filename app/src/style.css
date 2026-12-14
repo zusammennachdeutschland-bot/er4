@@ -1535,3 +1535,24 @@ a.em-setrow .em-setrow-side { color: var(--accent); font-size: 13px; font-weight
 .em-sheet-pay .em-sheet-title{font-size:17.5px;line-height:1.6;margin:0;padding-top:2px}
 .em-sheet-pay .em-sheet-sub{margin-top:6px}
 .em-sheet-pay .em-sheet-x{flex:0 0 auto;background:var(--tint);color:var(--accent)}
+
+/* Put both controls in the same fixed box so the menu tracks the FAB. */
+.em-fab-anchor {
+    position: fixed;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    inset-inline-start: max(16px, env(safe-area-inset-left, 0px));
+    z-index: 61;
+}
+[dir="rtl"] .em-fab-anchor { inset-inline-start: max(16px, env(safe-area-inset-right, 0px)); }
+.em-fab-anchor .em-fab { position: static; width: 52px; height: 52px; margin: 0; }
+.em-fab-anchor .em-fab-sheet {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    inset-inline-start: 0;
+    inset-inline-end: auto;
+    margin: 0;
+    width: max-content;
+    max-width: calc(100vw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+    max-height: calc(100dvh - 162px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+}

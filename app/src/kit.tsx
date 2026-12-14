@@ -56,14 +56,15 @@ export function Ic({ n, s = 20, w = 1.8 }: { n: string; s?: number; w?: number }
     return <svg className="em-svg" width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[n] ?? null}</svg>;
 }
 
-export function Group({ label, heading, icon, children, fold, open: startOpen }: { label: string; heading?: boolean | string; icon?: string; children: React.ReactNode; fold?: boolean; open?: boolean }) {
+export function Group({ label, heading, icon, children, fold, open: startOpen, controlledOpen, onToggle }: { controlledOpen?: boolean; onToggle?: (open: boolean) => void; label: string; heading?: boolean | string; icon?: string; children: React.ReactNode; fold?: boolean; open?: boolean }) {
     // كارت بيتفتح ويتقفل: الحالة في React نفسه، والعنوان زرار حقيقي بعرض السطر كله —
     // عشان الفتح والقفل يشتغلوا على أي موبايل من غير ما يعتمدوا على لمسة على نص صغير.
-    const [open, setOpen] = useState(!!startOpen);
+    const [localOpen, setLocalOpen] = useState(!!startOpen);
+    const open = controlledOpen ?? localOpen;
     if (fold) {
         return <section className={'file-group em-foldcard' + (open ? ' is-open' : '')} aria-label={label}>
             <h2>
-                <button type="button" className="em-foldbtn" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+                <button type="button" className="em-foldbtn" aria-expanded={open} onClick={() => controlledOpen === undefined ? setLocalOpen(!open) : onToggle?.(!open)}>
                     {icon ? <img className="em-ico" src={`icons/${icon}.png`} alt="" /> : null}
                     <span className="em-foldlabel">{label}</span>
                     <span className="em-foldchev" aria-hidden="true">▾</span>
