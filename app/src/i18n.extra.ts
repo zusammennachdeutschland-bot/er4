@@ -1,6 +1,7 @@
 import { STR } from './i18n.dict';
 import { PUBLIC_SHARE } from './variant';
 Object.assign(STR, {
+    'دفعة المجموعة محتاجة مراجعة': { de: 'Gruppenzahlung muss geprüft werden', en: 'Group payment needs review' },
     '{v0} ({v1})': { de: '{v0} ({v1})', en: '{v0} ({v1})' },
     'تم الدفع': { de: 'Bezahlt', en: 'Paid' },
     'إعفاء': { de: 'Erlassen', en: 'Waive' },

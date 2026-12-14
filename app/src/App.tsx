@@ -1,3 +1,4 @@
+import { groupCredit } from './group-credit';
 import { brandName, brandPhone, brandProfile, setBrandProfile, setBrandSubject } from './brand';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Callout, Caption, Closing, CopyButton, FileButton, FileCard, Group, Header, Ic, Link, NavLink, Route, Routes, useLocalState } from './kit';
@@ -41,7 +42,7 @@ type Session = { id: string; groupId: string; date: string; records: Record<stri
 type Homework = { id: string; groupId: string; title: string; due: string; done: Record<string, boolean> };
 type Grade = { id: string; studentId: string; exam: string; score: number; outOf: number };
 type Payment = { id: string; studentId: string; month: string; amount: number; paid: boolean; paidDue?: number; reconDone?: boolean; reconPrevPaid?: boolean };
-type GroupPayment = { id: string; groupId: string; month: string; paid: boolean; amount?: number };
+type GroupPayment = { id: string; groupId: string; month: string; paid: boolean; amount?: number; lessonKeys?: string[] };
 type Waiver = { id: string; studentId: string; month: string; amount: number; at: string };
 type Data = { course?: Record<string, import('./course').CourseRec>; students: Student[]; groups: GroupT[]; sessions: Session[]; homework: Homework[]; grades: Grade[]; payments: Payment[]; groupPayments?: GroupPayment[]; waivers?: Waiver[] };
 
@@ -1526,7 +1527,7 @@ function HomeworkGrades({ data, update, ready }: { data: Data; update: (fn: (d: 
 }
 
 type DueRow = { n: number; unpaid: number; due: number | null; kind: 'each' | 'legacy' | 'group' | 'none'; pre: number; unit: number | null; before: boolean; parts: { price: number; count: number }[]; recon?: number; cardPaid?: number };
-type GroupDue = { parts: { price: number; count: number }[]; group: GroupT; held: number; unpaidHeld: number; pre: number; total: number; allPaid: boolean; paidAmount: number; legacyPaid: number };
+type GroupDue = { parts: { price: number; count: number }[]; group: GroupT; held: number; unpaidHeld: number; pre: number; total: number; allPaid: boolean; paidAmount: number; cardPaid: number; paymentReview: boolean; unpaidLessonKeys: string[]; legacyPaid: number };
 // الحساب: كل حصة اتسجلت «بدأت» بتتحسب كاملة، بسعر يوم الحصة. لكل طالب = كل طالب في المجموعة عليه سعرها. للمجموعة كلها = سعرها مرة واحدة (إجمالي من غير توزيع). الملغية مش بتتحسب.
 // حصص قبل تاريخ بداية السعر (pre) مش بتتحسب. شهر قبل بداية الحساب بالحصة بيفضل زي ما كان (شهرية قديمة محفوظة).
 function computeDues(data: Data, month: string): { rows: Record<string, DueRow>; groups: GroupDue[] } {
@@ -1543,11 +1544,18 @@ function computeDues(data: Data, month: string): { rows: Record<string, DueRow>;
         if (started && scopeOk && scope === 'group' && studs.length >= 2) {
             const heldS = dates;
             const priced = dueDates.filter((d) => priceAt(g, d) !== null);
-            const total = priced.reduce((t, d) => t + (priceAt(g, d) as number), 0);
-            const gp = (data.groupPayments ?? []).find((x) => x.groupId === g.id && x.month === month && x.paid);
+            const entries = (paid: boolean) => Object.entries(HELD_STATE).flatMap(([key, state]) => {
+                if (state?.st !== 'done' || (state.paid === true) !== paid) return [];
+                const [day, name] = key.split('|');
+                if (!day.startsWith(month) || groupForCard(name ?? '', data.groups, data.students)?.id !== g.id) return [];
+                const amount = priceAt(g, day);
+                return amount === null ? [] : [{ key, amount }];
+            });
+            const unpaid = entries(false);
+            const credit = groupCredit(unpaid, entries(true), (data.groupPayments ?? []).filter((x) => x.groupId === g.id && x.month === month));
             const legacyPaid = studs.filter((st) => data.payments.find((pp) => pp.studentId === st.id && pp.month === month)?.paid).length;
             const gp2 = priced.map((d) => priceAt(g, d) as number);
-            groups.push({ parts: [...new Set(gp2)].map((price) => ({ price, count: gp2.filter((x) => x === price).length })), group: g, held: heldS.filter((d) => priceAt(g, d) !== null).length, unpaidHeld: dueDates.length, pre: heldS.length - heldS.filter((d) => priceAt(g, d) !== null).length, total, allPaid: !!gp, paidAmount: gp ? (gp.amount ?? total) : 0, legacyPaid });
+            groups.push({ parts: [...new Set(gp2)].map((price) => ({ price, count: gp2.filter((x) => x === price).length })), group: g, held: heldS.filter((d) => priceAt(g, d) !== null).length, unpaidHeld: dueDates.length, pre: heldS.length - heldS.filter((d) => priceAt(g, d) !== null).length, ...credit, allPaid: !credit.paymentReview && credit.total > 0 && credit.paidAmount >= credit.total, unpaidLessonKeys: unpaid.map((x) => x.key), legacyPaid });
             studs.forEach((st) => { rows[st.id] = { n: dates.length, unpaid: dueDates.length, due: null, kind: 'group', pre: 0, unit: null, before: false, parts: [] }; });
         } else {
             studs.forEach((st) => {
@@ -1645,18 +1653,19 @@ function Payments({ data, update, ready, open, setOpen }: { data: Data; update: 
     const cardCollected = (r: { d: DueRow }) => (r.d.kind === 'each' ? (r.d.cardPaid ?? 0) : 0);
     // المجموع مش الأكبر: الحصص المتعلّمة مدفوعة من الكارت مش داخلة في «المطلوب»، فدفعة الشهر المسجلة
     // جنبها بتخص حصص تانية — جمعهم صح. ونفس الحصة مرتين ماب تتعدّش مرتين لأن المطلوب بيبقى صفر وقتها.
-    const collected = rows.reduce((t, r) => t + colOf(r) + cardCollected(r), 0) + dues.groups.reduce((t, x) => t + Math.min(x.paidAmount, x.total), 0);
-    const remaining = rows.filter((r) => r.d.kind !== 'group' && r.d.recon === undefined).reduce((t, r) => t + Math.max(0, (r.d.due ?? 0) - colOf(r)), 0) + dues.groups.reduce((t, x) => t + Math.max(0, x.total - x.paidAmount), 0);
+    const collected = rows.reduce((t, r) => t + colOf(r) + cardCollected(r), 0) + dues.groups.reduce((t, x) => t + x.cardPaid + x.paidAmount, 0);
+    const remaining = rows.filter((r) => r.d.kind !== 'group' && r.d.recon === undefined).reduce((t, r) => t + Math.max(0, (r.d.due ?? 0) - colOf(r)), 0) + dues.groups.reduce((t, x) => t + (x.paymentReview ? 0 : Math.max(0, x.total - x.paidAmount)), 0);
     const unpricedLessons = data.groups.map((g) => ({ g, dates: heldUnpaidDates(g, month).filter((date) => priceAt(g, date) === null) })).filter((x) => x.dates.length > 0);
     const unpriced = unpricedLessons.reduce((n, x) => n + x.dates.length, 0);
     const missingScopeGroups = new Set(data.groups.filter((g) => rows.some((r) => r.d.kind === 'none' && r.group?.id === g.id) && heldUnpaidDates(g, month).some((date) => priceAt(g, date) !== null)).map((g) => g.id));
     const missingScope = missingScopeGroups.size > 0;
     const fullyPaid = (r: { payment?: Payment; d: DueRow }) => Boolean(r.payment?.paid && (r.payment.paidDue ?? r.d.due ?? 0) >= (r.d.due ?? 0));
     const visibleRows = rows.filter((r) => r.d.recon !== undefined || (r.d.kind !== 'group' && (r.d.kind !== 'none' || (r.group && missingScopeGroups.has(r.group.id))) && r.d.unpaid > 0 && !fullyPaid(r)));
-    const visibleGroupDues = dues.groups.filter((x) => x.unpaidHeld > 0 && x.total > 0 && x.total - x.paidAmount > 0);
+    const visibleGroupDues = dues.groups.filter((x) => !x.paymentReview && x.unpaidHeld > 0 && x.total > 0 && x.total - x.paidAmount > 0);
     const unmatchedCards = [...new Set(Object.entries(HELD_STATE).filter(([k, v]) => v?.st === 'done' && !groupForCard(k.split('|')[1] ?? '', data.groups, data.students)).map(([k]) => k.split('|')[1]))].map((n) => ({ name: n, count: Object.entries(HELD_STATE).filter(([k, v]) => v?.st === 'done' && k.split('|')[1] === n && k.split('|')[0].startsWith(month)).length })).filter((x) => x.count > 0);
     const reconN = rows.filter((r) => r.d.recon !== undefined).length;
-    const unknown = unpriced + reconN + (missingScope ? 1 : 0);
+    const groupReview = dues.groups.filter((x) => x.paymentReview);
+    const unknown = unpriced + reconN + groupReview.length + (missingScope ? 1 : 0);
     const resolveRecon = (studentId: string) => {
         const r = rows.find((x) => x.student.id === studentId);
         if (!r || r.d.recon === undefined) return;
@@ -1674,9 +1683,9 @@ function Payments({ data, update, ready, open, setOpen }: { data: Data; update: 
     const [pDraft, setPDraft] = useState<Record<string, string>>({});
     const [pScope, setPScope] = useState<Record<string, 'each' | 'group'>>({});
     const collectedRows = rows.filter((r) => colOf(r) + cardCollected(r) > 0);
-    const groupPaidRows = dues.groups.filter((x) => Math.min(x.paidAmount, x.total) > 0);
+    const groupPaidRows = dues.groups.filter((x) => x.cardPaid + x.paidAmount > 0);
     const oweRows = rows.filter((r) => r.d.kind !== 'group' && r.d.recon === undefined && Math.max(0, (r.d.due ?? 0) - colOf(r)) > 0);
-    const groupOwe = dues.groups.filter((x) => x.total - x.paidAmount > 0);
+    const groupOwe = dues.groups.filter((x) => !x.paymentReview && x.total - x.paidAmount > 0);
     const reconRows = rows.filter((r) => r.d.recon !== undefined);
     const savePrice = (g: GroupT, from: string) => {
         const v = Number(String(pDraft[g.id] ?? '').replace(/[^\d.]/g, ''));
@@ -1688,8 +1697,11 @@ function Payments({ data, update, ready, open, setOpen }: { data: Data; update: 
     const setGroupPaid = (groupId: string, paid: boolean) => update((d) => {
         const gps = d.groupPayments ?? [];
         const ex = gps.find((x) => x.groupId === groupId && x.month === month);
-        const amount = paid ? (dues.groups.find((x) => x.group.id === groupId)?.total ?? 0) : undefined;
-        return { ...d, groupPayments: ex ? gps.map((x) => (x.id === ex.id ? { ...x, paid, amount } : x)) : [...gps, { id: uid(), groupId, month, paid, amount }] };
+        const group = dues.groups.find((x) => x.group.id === groupId);
+        if (!group || group.paymentReview) return d;
+        const amount = paid ? group.total : undefined;
+        const lessonKeys = paid ? group.unpaidLessonKeys : undefined;
+        return { ...d, groupPayments: ex ? gps.map((x) => (x.id === ex.id ? { ...x, paid, amount, lessonKeys } : x)) : [...gps, { id: uid(), groupId, month, paid, amount, lessonKeys }] };
     });
     const setPaid = (studentId: string, paid: boolean) => update((d) => {
         const existingP = d.payments.find((pp) => pp.studentId === studentId && pp.month === month);
@@ -1708,11 +1720,12 @@ function Payments({ data, update, ready, open, setOpen }: { data: Data; update: 
             <Field label={T('الشهر')}><input className="em-input" dir="ltr" type="month" value={month} onChange={(e) => { if (e.target.value) pickMonth(e.target.value); }} /></Field>
             <div className="x-money"><div className="em-stats">
                 <Stat onTap={() => setDet('in')} num={<MoneyNum v={collected} />} label={T('اتحصلت')} />
-                <Stat onTap={() => setDet('out')} num={remaining === 0 && unknown > 0 ? T('غير محسوبة') : <MoneyNum v={remaining} />} label={<>{T('لسه مطلوبة')}{unpriced ? <> · {Tf('{v0} حصة من غير سعر', { v0: digits(unpriced) })}</> : null}{reconN ? <> · {Tf('{v0} محتاج مراجعة', { v0: digits(reconN) })}</> : null}{missingScope ? <> · {T('نوع السعر مش محدد')}</> : null}</>} />
+                <Stat onTap={() => setDet('out')} num={remaining === 0 && unknown > 0 ? T('غير محسوبة') : <MoneyNum v={remaining} />} label={<>{T('لسه مطلوبة')}{unpriced ? <> · {Tf('{v0} حصة من غير سعر', { v0: digits(unpriced) })}</> : null}{reconN + groupReview.length ? <> · {Tf('{v0} محتاج مراجعة', { v0: digits(reconN + groupReview.length) })}</> : null}{missingScope ? <> · {T('نوع السعر مش محدد')}</> : null}</>} />
             </div></div>
             <CopyButton text={buildReport(data, month)} label={T('انسخ التقرير')} variant="primary" />
             {unmatchedCards.map((u) => <Callout key={u.name} title={T('كارت مش مربوط بمجموعة')}>كارت «{u.name}»: {u.count} حصة بدأت الشهر ده ومش متحسبة، لأن الاسم مش مطابق لمجموعة. قولي هو أنهي مجموعة وأربطه.</Callout>)}
-            {visibleGroupDues.map((x) => <Item key={x.group.id} title={Tf('{v0} (سعر للمجموعة كلها)', { v0: x.group.name })} sub={<><bdi>{x.held + x.pre}</bdi> حصة بدأت · {x.parts.length ? <>{T('محسوبة')}<bdi>{x.held}</bdi> حصة، {unitWords(x.parts)} · الإجمالي <bdi>{pounds(x.total)}</bdi> <Eq parts={x.parts} total={x.total} /></> : T('لسه مفيش حصة محسوبة')} في {monthName(month)} · إجمالي المجموعة، من غير توزيع على الطلبة{x.pre > 0 ? <>{T('· مستبعدة')}<bdi>{x.pre}</bdi>{T('(قبل بدء الحساب بالحصة)')}</> : null}{x.allPaid && x.total > x.paidAmount ? <> · اتدفع {pounds(x.paidAmount)} وزادت بعده {pounds(x.total - x.paidAmount)}</> : null}{x.legacyPaid > 0 ? <> · في سجلات دفع قديمة للطلبة ({x.legacyPaid}) محفوظة لوحدها ومش محسوبة هنا</> : null}</>}>
+            {groupReview.map((x) => <Callout key={x.group.id} title={x.group.name}>{T('دفعة المجموعة محتاجة مراجعة')}</Callout>)}
+            {visibleGroupDues.map((x) => <Item key={x.group.id} title={Tf('{v0} (سعر للمجموعة كلها)', { v0: x.group.name })} sub={<><bdi>{x.held + x.pre}</bdi> حصة بدأت · {x.parts.length ? <>{T('محسوبة')}<bdi>{x.unpaidLessonKeys.length}</bdi> حصة، {unitWords(x.parts)} · الإجمالي <bdi>{pounds(x.total)}</bdi> <Eq parts={x.parts} total={x.total} /></> : T('لسه مفيش حصة محسوبة')} في {monthName(month)} · إجمالي المجموعة، من غير توزيع على الطلبة{x.pre > 0 ? <>{T('· مستبعدة')}<bdi>{x.pre}</bdi>{T('(قبل بدء الحساب بالحصة)')}</> : null}{x.allPaid && x.total > x.paidAmount ? <> · اتدفع {pounds(x.paidAmount)} وزادت بعده {pounds(x.total - x.paidAmount)}</> : null}{x.legacyPaid > 0 ? <> · في سجلات دفع قديمة للطلبة ({x.legacyPaid}) محفوظة لوحدها ومش محسوبة هنا</> : null}</>}>
                 <Seg options={[{ value: 'y', label: T('المجموعة دفعت') }, { value: 'n', label: T('لسه') }]} value={x.allPaid ? 'y' : 'n'} disabled={!ready || x.total === 0} onChange={(v) => setGroupPaid(x.group.id, v === 'y')} />
             </Item>)}
             {unpricedLessons.map((x) => <Item key={'unpriced-' + x.g.id} title={x.g.name} sub={<>{Tf('{v0} حصة من غير سعر', { v0: digits(x.dates.length) })} · {x.dates.map((dd) => reportDate(dd)).join(' · ')}</>} />)}
@@ -1746,7 +1759,7 @@ function Payments({ data, update, ready, open, setOpen }: { data: Data; update: 
                 ))}
                 {groupPaidRows.map((x) => (
                     <Item key={x.group.id} title={x.group.name} sub={<>{T('سعر للمجموعة كلها')} · <bdi>{digits(x.held)}</bdi> {T('حصة')}</>}>
-                        <bdi>{pounds(Math.min(x.paidAmount, x.total))}</bdi>
+                        <bdi>{pounds(x.cardPaid + x.paidAmount)}</bdi>
                     </Item>
                 ))}
                 <Caption>{T('المبلغ ده اللي متسجل إنه اتدفع فعلاً، مش المطلوب.')}</Caption>
@@ -1763,6 +1776,7 @@ function Payments({ data, update, ready, open, setOpen }: { data: Data; update: 
                     <button type="button" className="em-ghost em-sheet-x" aria-label={T('قفل')} onClick={() => setDet('')}>✕</button>
                 </div>
                 {unpriced > 0 ? <div className="em-note">{T('حصص بدأت ومفيش لها سعر، فمش داخلة في الحساب — حدد السعر من تحت.')}</div> : null}
+                {groupReview.map((x) => <Callout key={x.group.id} title={x.group.name}>{T('دفعة المجموعة محتاجة مراجعة')}</Callout>)}
                 {oweRows.length > 0 ? <div className="em-sheet-sub">{T('مين عليه فلوس')}</div> : null}
                 {oweRows.map((r) => (
                     <Item key={r.student.id} title={r.student.name} sub={<>{r.group?.name ?? T('من غير مجموعة')}{r.d.parts.length ? <> · {unitWords(r.d.parts)}</> : null}</>}>
