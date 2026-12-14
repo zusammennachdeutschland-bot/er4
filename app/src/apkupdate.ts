@@ -35,7 +35,7 @@ function why(reason: string | undefined): string {
     if (n === 1001 || n === 1003) return 'حصلت مشكلة في حفظ الملف.';
     if (n >= 400 && n < 600) return 'السيرفر رد بخطأ ' + n + '.';
     if (n === 1000 || n === 0) return 'النت وقف أثناء التنزيل.';
-    return 'التنزيل وقف (كود ' + (reason ?? '؟') + ').';
+    return 'التنزيل وقف. جرّب تاني.';
 }
 const failed = (url: string, reason?: string): ApkResult => {
     let n = 0;

@@ -1,6 +1,22 @@
 import { STR } from './i18n.dict';
 import { PUBLIC_SHARE } from './variant';
 Object.assign(STR, {
+    'تحسب كمان الحصص المسجلة من أول {v0} بنفس السعر؟\nموافق = احسبها · إلغاء = سيبها من غير حساب (الأمان).': { de: 'Auch die seit {v0} erfassten Stunden zum selben Preis berechnen?\nOK = berechnen · Abbrechen = unberechnet lassen (sicher).', en: 'Also count the lessons recorded since {v0} at the same price?\nOK = count them · Cancel = leave them uncounted (safe).' },
+    'في نسخة محفوظة على النت. موافق = حمّلها على الجهاز ده (بيانات الجهاز الحالية هتتبدّل). إلغاء = ارفع بيانات الجهاز ده مكانها.': { de: 'Es gibt eine gespeicherte Kopie online. OK = auf dieses Gerät laden (Daten dieses Geräts werden ersetzt). Abbrechen = Daten dieses Geräts hochladen.', en: 'There is a saved copy online. OK = load it on this device (current data will be replaced). Cancel = upload this device data over it.' },
+    'مفيش نت دلوقتي.': { de: 'Gerade keine Internetverbindung.', en: 'No internet right now.' },
+    'الكود ده بيخلي جهاز تاني يفتح نفس البيانات.': { de: 'Mit diesem Code öffnet ein anderes Gerät dieselben Daten.', en: 'This code lets another device open the same data.' },
+    'نص النسخة': { de: 'Sicherungstext', en: 'Backup text' },
+    'مفيش نسخة محفوظة على النت.': { de: 'Keine gespeicherte Kopie online.', en: 'No saved copy online.' },
+    'هيترجع: {v0} طالب و{v1} مجموعة من النسخة المحفوظة. البيانات الحالية هتتستبدل. تكمل؟': { de: 'Wird wiederhergestellt: {v0} Schüler und {v1} Gruppen aus der gespeicherten Kopie. Aktuelle Daten werden ersetzt. Weiter?', en: 'Will restore: {v0} students and {v1} groups from the saved copy. Current data will be replaced. Continue?' },
+    'اتسترجع من النسخة المحفوظة. البرنامج هيعيد التحميل.': { de: 'Aus der gespeicherten Kopie wiederhergestellt. Die App lädt neu.', en: 'Restored from the saved copy. The app will reload.' },
+    'تسجيل جوجل مرفوض.': { de: 'Google-Anmeldung wurde abgelehnt.', en: 'Google sign-in was refused.' },
+    'ترجّع بيانات البرنامج الأصلية؟ اللي على الجهاز دلوقتي هيتستبدل بيها. خد نسخة الأول لو مش واثق.': { de: 'Ursprüngliche App-Daten zurücksetzen? Die aktuellen Daten auf diesem Gerät werden dadurch ersetzt. Im Zweifel vorher sichern.', en: 'Restore the original app data? What is on this device now will be replaced by it. Take a backup first if unsure.' },
+    'رجّع بيانات البرنامج الأصلية': { de: 'Ursprüngliche App-Daten zurücksetzen', en: 'Restore the original app data' },
+    'ترجع البرنامج لنسخته الأصلية؟ بتمسح التحديثات اللي نزّلتها بس، ومحدش بيمسح بياناتك. خد نسخة احتياطية الأول لو مش واثق.': { de: 'App auf die ursprüngliche Version zurücksetzen? Nur heruntergeladene Updates werden entfernt, deine Daten bleiben. Im Zweifel vorher sichern.', en: 'Return the app to its original version? Only the downloaded updates are removed; your data stays. Take a backup first if unsure.' },
+    'رجّع البرنامج لنسخته الأصلية': { de: 'App auf die ursprüngliche Version zurücksetzen', en: 'Return the app to its original version' },
+    'آخر محاولة تحديث ماكملتش.': { de: 'Der letzte Update-Versuch wurde nicht abgeschlossen.', en: 'The last update attempt did not finish.' },
+    'حول البرنامج': { de: 'Über die App', en: 'About the app' },
+    'الأيقونات والأصوات والمصحف من مصادرها المذكورة تحت.': { de: 'Symbole, Audio und Koran stammen aus den unten genannten Quellen.', en: 'Icons, audio and the Quran come from the sources listed below.' },
     'البرنامج محدّث': { de: 'Die App ist aktuell', en: 'The app is up to date' },
     'التحديث جاهز، اقفل البرنامج وافتحه': { de: 'Das Update ist bereit — App schließen und neu öffnen', en: 'The update is ready — close the app and open it again' },
     'تفاصيل': { de: 'Details', en: 'Details' },

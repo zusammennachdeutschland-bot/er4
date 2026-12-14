@@ -27,12 +27,12 @@
 
 :root[data-theme="dark"] {
     color-scheme: dark;
-    --page: #0d131b;
-    --card: #17202c;
-    --ink: #e9eef4;
-    --ink-2: #9fb0c0;
-    --hairline: #28333f;
-    --brand-bg: #0d1b2a;
+    --page: #0e1a26;
+    --card: #182838;
+    --ink: #eaf1f7;
+    --ink-2: #9db0c2;
+    --hairline: #26394b;
+    --brand-bg: #0f2233;
     --accent-ink: #10161d;
     --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.25), 0 6px 20px rgba(0, 0, 0, 0.3);
     --shadow-2: 0 4px 10px rgba(0, 0, 0, 0.35), 0 16px 40px rgba(0, 0, 0, 0.45);
@@ -47,6 +47,10 @@
 :root[data-theme="dark"][data-accent="green"] { --accent: #5cc78f; }
 :root[data-accent="purple"] { --accent: #6d3bbf; }
 :root[data-theme="dark"][data-accent="purple"] { --accent: #b393e8; }
+:root[data-accent="teal"] { --accent: #1f7d84; }
+:root[data-theme="dark"][data-accent="teal"] { --accent: #37838d; }
+:root[data-accent="rose"] { --accent: #b83a70; }
+:root[data-theme="dark"][data-accent="rose"] { --accent: #e07ba6; }
 :root[data-accent="maroon"] { --accent: #b93a3a; }
 :root[data-theme="dark"][data-accent="maroon"] { --accent: #e08080; }
 
@@ -222,18 +226,21 @@ html, body {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding: 2px 6px 0;
+    padding: 18px 18px 20px;
+    border-radius: 24px;
+    background: linear-gradient(135deg, #1b3f4d 0%, #14303f 48%, #0e1a26 100%);
+    box-shadow: var(--shadow-2);
 }
 .em-hello-hi {
     font-size: 21px;
     font-weight: 800;
     letter-spacing: -0.2px;
-    color: var(--ink);
+    color: #ffffff;
 }
 .em-hello-sub {
     font-size: 12.5px;
-    color: var(--ink-2);
-    font-weight: 600;
+    color: var(--brand-gold);
+    font-weight: 700;
 }
 
 .em-nav a.active,
@@ -1357,7 +1364,7 @@ button.ib-tr-chk{padding:0;background:transparent;cursor:pointer;position:relati
 .em-foldbtn .em-ico { width: 30px; height: 30px; padding: 5px; border-radius: 10px; background: var(--tint); }
 .em-foldlabel { flex: 1 1 auto; min-width: 0; }
 .em-foldchev { flex: 0 0 auto; color: var(--ink-2); font-size: 12px; transition: transform .2s ease; }
-.em-foldcard.is-open .em-foldchev { transform: rotate(180deg); }
+.em-foldcard.is-open > h2 .em-foldchev { transform: rotate(180deg); }
 .em-foldbody { display: flex; flex-direction: column; gap: 10px; padding: 0 14px 14px; }
 .em-foldbody[hidden] { display: none; }
 /* العناوين اللي جوه الكارت لابلات صغيرة — مش شكل كارت تاني بيتفتح */
@@ -1555,4 +1562,14 @@ a.em-setrow .em-setrow-side { color: var(--accent); font-size: 13px; font-weight
     max-width: calc(100vw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
     max-height: calc(100dvh - 162px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
     overflow-y: auto;
+}
+
+/* حجاب خلف قائمة الإجراءات السريعة: القايمة ما تقعدش فوق المحتوى من غير خلفية. */
+.em-fab-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(4, 10, 17, 0.55);
+    backdrop-filter: blur(1.5px);
+    -webkit-backdrop-filter: blur(1.5px);
 }

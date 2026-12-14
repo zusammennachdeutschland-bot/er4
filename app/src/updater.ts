@@ -156,11 +156,10 @@ export async function describeOta(): Promise<OtaInfo> {
         const cur = await CapacitorUpdater.current();
         const nb = await CapacitorUpdater.getNextBundle().catch(() => null);
         const failed = await CapacitorUpdater.getFailedUpdate().catch(() => null);
-        const where = cur.bundle.id === 'builtin' ? 'النسخة المدمجة في التطبيق' : `تحديث منزّل (${cur.bundle.version})`;
         // على النسخة المدمجة (الوضع العادي بعد التثبيت) مفيش حاجة تتقال، فمبنكتبش سطر.
-        const parts: string[] = cur.bundle.id === 'builtin' ? [] : [`شغال دلوقتي من: ${where}.`];
-        if (nb && nb.id !== cur.bundle.id) parts.push(`فيه تحديث مستني (${nb.version}) لسه ما اشتغلش.`);
-        if (failed?.bundle?.version) parts.push(`آخر تحديث اترجع تلقائي: ${failed.bundle.version}.`);
+        const parts: string[] = cur.bundle.id === 'builtin' ? [] : ['البرنامج شغال من تحديث نزّلته قبل كده.'];
+        if (nb && nb.id !== cur.bundle.id) parts.push('فيه تحديث مستني لسه ما اشتغلش.');
+        if (failed?.bundle?.version) parts.push('آخر تحديث رجع لوحده للنسخة اللي قبلها.');
         return { line: parts.join(' '), stagedId: nb && nb.id !== cur.bundle.id ? nb.id : null };
     } catch { return { line: '', stagedId: null }; }
 }

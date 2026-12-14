@@ -61,6 +61,14 @@ const monthStr = () => todayStr().slice(0, 7);
 const PAY_MONTH_KEY = 'er4.pay.month';
 const monthName = (m: string) => { const [y, mm] = m.split('-'); return `${MONTHS()[Number(mm) - 1] ?? m} ${digits(y)}`; };
 const dayName = (d: string) => { const [y, m, dd] = d.split('-'); return `${digits(Number(dd))} ${MONTHS()[Number(m) - 1] ?? ''} ${digits(y)}`; };
+/** سطر محاولة تحديث بكلام مفهوم: الوقت + وصلت لفين، من غير رموز ولا أرقام نسخ. */
+function updLineText(raw: string): string {
+    const t = (raw.match(/\b\d{1,2}:\d{2}/) ?? [''])[0];
+    const failed = raw.includes('✗');
+    const base = failed ? 'محاولة تحديث ماكملتش' : 'محاولة تحديث خلصت';
+    return t ? `${base} · ${t}` : base;
+}
+
 const pounds = (n: number) => (getLang() === 'ar' ? Tf('{v0} جنيه', { v0: digits(n) }) : `${n} EGP`);
 // تاريخ السعر: كل سعر ليه تاريخ بداية. الحصة بتتحسب بالسعر اللي كان ساري يوم الحصة، وتغيير السعر مبيغيرش الحصص اللي قبله. الحصص قبل أول تاريخ مش بتتحسب بالحصة.
 type PriceEntry = { from: string; price: number; scope?: 'each' | 'group' };
@@ -78,7 +86,7 @@ let MIGR_LIVE: MigrCfg = { targets: [], rename: {}, removed: { name: '', group: 
 const feeLine = (g: GroupT, count: number): React.ReactNode => {
     const scope = g.feeScope === 'group' ? T('للمجموعة كلها') : g.feeScope === 'each' ? T('لكل طالب') : null;
     if ((g.lessonFee ?? 0) > 0) return <> · <bdi>{pounds(g.lessonFee as number)}</bdi>{T(' للحصة')}{count >= 2 ? (scope ? <> · {scope}</> : <>{T('· (حدد: لكل طالب ولا للمجموعة)')}</>) : null}</>;
-    if (g.fee > 0) return <>{T('· مبلغ قديم متسجل')}<bdi>{pounds(g.fee)}</bdi>{T('(محفوظ، مش بيتحسب — السعر دلوقتي بالحصة)')}</>;
+    if (g.fee > 0) return <>{T('· مبلغ قديم متسجل')}<bdi>{pounds(g.fee)}</bdi></>;
     return null;
 };
 const normAr = (v: string) => v.replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
@@ -1395,7 +1403,7 @@ function Groups({ data, update, ready, editRequest, onEditHandled }: { data: Dat
                 const apply = () => {
                     const msg = todo.map(({ pl, g }) => { const n = heldDates(g, monthStr()).filter((d) => d < todayStr()).length; return Tf('{v0}: {v1}{v2} · حصص بدأت قبل النهارده الشهر ده: {v3}', { v0: pl.name, v1: pl.price, v2: pl.scope ? ' (للمجموعة كلها)' : '', v3: n }); }).join('\n');
                     if (!window.confirm(Tf('السعر ده هيبدأ يتحسب من النهارده ({v0}). الحصص اللي اتسجلت قبل كده مش هتتعاد تسعيرها.\n{v1}\nتكمل؟', { v0: todayStr(), v1: msg }))) return;
-                    const back = window.confirm(Tf('تحسب كمان الحصص المسجلة من أول {v0} بنفس السعر؟\nOK = تحسبها · Cancel = سيبها من غير حساب (الأمان).', { v0: monthName(monthStr()) }));
+                    const back = window.confirm(Tf('تحسب كمان الحصص المسجلة من أول {v0} بنفس السعر؟\nموافق = احسبها · إلغاء = سيبها من غير حساب (الأمان).', { v0: monthName(monthStr()) }));
                     const from = back ? `${monthStr()}-01` : todayStr();
                     update((d) => ({ ...d, groups: d.groups.map((g) => { const t = todo.find((x) => x.g.id === g.id); return t && !(g.lessonFee ?? 0) ? withPrice(g, t.pl.price, t.pl.scope, from) : g; }) }));
                 };
@@ -1859,20 +1867,21 @@ function SyncCard() {
         const v = normCode(raw ?? code);
         if (v.length < 6) { setMsg(T('كود المزامنة لازم يكون ٦ حروف أو أكتر.')); return; }
         setBusy(true); setMsg(T('بيتصل…'));
-        const r = await syncConnect(v, () => (window.confirm(T('في نسخة محفوظة على السيرفر. موافق = حمّلها على الجهاز ده (بيانات الجهاز الحالية هتتبدّل). إلغاء = ارفع بيانات الجهاز ده مكانها.')) ? 'remote' : 'local'));
+        const r = await syncConnect(v, () => (window.confirm(T('في نسخة محفوظة على النت. موافق = حمّلها على الجهاز ده (بيانات الجهاز الحالية هتتبدّل). إلغاء = ارفع بيانات الجهاز ده مكانها.')) ? 'remote' : 'local'));
         setBusy(false);
         if (r === 'ok-pulled') { window.location.reload(); return; }
         if (r === 'ok-pushed') { setMade(v); setCode(''); setMsg(T('المزامنة اشتغلت. بياناتك اتشفّرت واترفعت.')); refresh(); return; }
-        setMsg(r === 'wrong' ? T('الكود غلط.') : r === 'locked' ? T('محاولات كتير غلط. استنى ١٥ دقيقة.') : T('مفيش اتصال بالسيرفر.'));
+        setMsg(r === 'wrong' ? T('الكود غلط.') : r === 'locked' ? T('محاولات كتير غلط. استنى ١٥ دقيقة.') : T('مفيش نت دلوقتي.'));
         setCode(''); refresh();
     };
     const make = () => { const c = newSyncCode(); setMade(''); setCode(c); void go(c); };
     return <Group label={T('زامن بين الأجهزة')} icon="1f310" heading>
         {cfg ? <>
-            <FileButton variant="ghost" onClick={() => { void syncOnce(() => 'local').then((r) => { setMsg(r === 'offline' ? T('مفيش اتصال بالسيرفر.') : T('تمّ.')); refresh(); }); }}>{T('زامن دلوقتي')}</FileButton>
+            <FileButton variant="ghost" onClick={() => { void syncOnce(() => 'local').then((r) => { setMsg(r === 'offline' ? T('مفيش نت دلوقتي.') : T('تمّ.')); refresh(); }); }}>{T('زامن دلوقتي')}</FileButton>
             <FileButton variant="ghost" onClick={() => { if (window.confirm(T('توقف المزامنة على الجهاز ده؟ البيانات هتفضل عليه.'))) { syncDisconnect(); setMade(''); refresh(); } }}>{T('أوقف المزامنة')}</FileButton>
         </> : <>
             <input className="em-input" type="text" dir="ltr" autoComplete="off" autoCapitalize="characters" spellCheck={false} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder={T('كود المزامنة')} />
+            <Caption>{T('الكود ده بيخلي جهاز تاني يفتح نفس البيانات.')}</Caption>
             <FileButton variant="primary" disabled={busy || !code.trim()} onClick={() => void go()}>{T('فعّل المزامنة')}</FileButton>
             <FileButton variant="ghost" disabled={busy} onClick={make}>{T('اعمل كود')}</FileButton>
         </>}
@@ -1957,6 +1966,7 @@ function BackupRestore({ data, update, ready }: { data: Data; update: (fn: (d: D
     const [restoreText, setRestoreText] = useState('');
     const [status, setStatus] = useState('');
     const [pending, setPending] = useState<Data | null>(null);
+    const [showJson, setShowJson] = useState(false);
     const [pendingReports, setPendingReports] = useState<Record<string, ReportDraft> | null>(null);
     const tryRestore = () => {
         setStatus('');
@@ -1995,11 +2005,12 @@ function BackupRestore({ data, update, ready }: { data: Data; update: (fn: (d: D
         setStatus(T('اترجعت النسخة الاحتياطية بنجاح.'));
     };
     return <>
-        <Group label={T('خد نسخة احتياطية')} icon="1f4be" heading>
-            <textarea className="em-report em-code" readOnly value={exportText} rows={6} dir="ltr" />
+        <Group label={T('خد نسخة احتياطية')} icon="1f4be" heading fold>
             <CopyButton text={exportText} label={T('انسخ النسخة الاحتياطية')} variant="primary" />
+            <FileButton variant="ghost" onClick={() => setShowJson((v) => !v)}>{T('نص النسخة')}</FileButton>
+            {showJson ? <textarea className="em-report em-code" readOnly value={exportText} rows={6} dir="ltr" /> : null}
         </Group>
-        <Group label={T('رجّع من نسخة')} icon="267b" heading>
+        <Group label={T('رجّع من نسخة')} icon="267b" heading fold>
             <Field label={T('الصق النسخة الاحتياطية هنا')}><textarea className="em-report em-code" dir="ltr" rows={5} value={restoreText} onChange={(e) => { setRestoreText(e.target.value); setPending(null); setStatus(''); }} placeholder='{"v":1,"students":...}' /></Field>
             {pending ? <>
                 <Callout title={T('تأكيد الاسترجاع')} tone="warning">هيستبدل كل البيانات الحالية: {pending.students.length} طالب، {pending.groups.length} مجموعات، {pending.payments.length} عملية دفع. دوس تأكيد عشان يتم الاسترجاع.</Callout>
@@ -3017,16 +3028,16 @@ function FreshStart({ data }: { data: Data }) {
             .then((r) => (r.ok ? r.json() : null))
             .then((pl) => {
                 const rst = (pl as { restore?: { at?: string; data?: Data } } | null)?.restore;
-                if (!rst || !rst.data || !Array.isArray(rst.data.students) || rst.data.students.length === 0) { setSrvMsg(T('مفيش نسخة على السيرفر.')); return; }
-                if (!window.confirm(Tf('هيترجع: {v0} طالب و{v1} مجموعة من السيرفر. البيانات الحالية هتتستبدل. تكمل؟', { v0: String(rst.data.students.length), v1: String(rst.data.groups.length) }))) { setSrvMsg(''); return; }
+                if (!rst || !rst.data || !Array.isArray(rst.data.students) || rst.data.students.length === 0) { setSrvMsg(T('مفيش نسخة محفوظة على النت.')); return; }
+                if (!window.confirm(Tf('هيترجع: {v0} طالب و{v1} مجموعة من النسخة المحفوظة. البيانات الحالية هتتستبدل. تكمل؟', { v0: String(rst.data.students.length), v1: String(rst.data.groups.length) }))) { setSrvMsg(''); return; }
                 try {
                     localStorage.setItem('er4-manager.v1', JSON.stringify(rst.data));
                     localStorage.setItem('er4.restore.v1', JSON.stringify({ at: rst.at ?? '', students: rst.data.students.length, groups: rst.data.groups.length, when: new Date().toISOString() }));
-                    localStorage.setItem('er4.reset.report', T('اتسترجع من السيرفر. البرنامج هيعيد التحميل.'));
+                    localStorage.setItem('er4.reset.report', T('اتسترجع من النسخة المحفوظة. البرنامج هيعيد التحميل.'));
                 } catch { /* ignore */ }
                 window.location.reload();
             })
-            .catch(() => setSrvMsg(T('مفيش اتصال بالسيرفر.')));
+            .catch(() => setSrvMsg(T('مفيش نت دلوقتي.')));
     };
     const googleAuth = async (): Promise<{ token: string; data: Data | null } | null> => {
         const r = await googleSignInToken();
@@ -3034,11 +3045,11 @@ function FreshStart({ data }: { data: Data }) {
         try {
             const res = await fetch(`${WORKER_URL}/auth/google`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id_token: r.idToken }) });
             const j = (await res.json().catch(() => null)) as { token?: string; data?: Data | null; link?: { at?: string; data?: Data } } | null;
-            if (!res.ok || !j || !j.token) { setSrvMsg(T('السيرفر رفض تسجيل جوجل.')); return null; }
+            if (!res.ok || !j || !j.token) { setSrvMsg(T('تسجيل جوجل مرفوض.')); return null; }
             try { localStorage.setItem('er4.token', j.token); } catch { /* ignore */ }
             const d = (j.data && Array.isArray(j.data.students)) ? j.data : ((j.link && j.link.data && Array.isArray(j.link.data.students)) ? j.link.data : null);
             return { token: j.token, data: d };
-        } catch { setSrvMsg(T('مفيش اتصال بالسيرفر.')); return null; }
+        } catch { setSrvMsg(T('مفيش نت دلوقتي.')); return null; }
     };
     const restoreGoogle = async () => {
         setSrvMsg('...');
@@ -3060,7 +3071,7 @@ function FreshStart({ data }: { data: Data }) {
             const res = await fetch(`${WORKER_URL}/me/data`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${a.token}` }, body: JSON.stringify({ data }) });
             const j = (await res.json().catch(() => null)) as { ok?: boolean; students?: number; groups?: number } | null;
             setSrvMsg(res.ok && j && j.ok ? Tf('اتحفظ على حساب جوجل: {v0} طالب و{v1} مجموعة.', { v0: String(j.students ?? 0), v1: String(j.groups ?? 0) }) : T('مش عرفت أحفظ على حساب جوجل.'));
-        } catch { setSrvMsg(T('مفيش اتصال بالسيرفر.')); }
+        } catch { setSrvMsg(T('مفيش نت دلوقتي.')); }
     };
     const restoreFileRef = useRef<HTMLInputElement | null>(null);
     const importRestore = (f: File) => {
@@ -3102,7 +3113,7 @@ function FreshStart({ data }: { data: Data }) {
             setRmsg(T('النص مش مفهوم.'));
         }
     };
-    return <Group label={T('ابدأ من جديد')} icon="267b" heading>
+    return <Group label={T('ابدأ من جديد')} icon="267b" heading fold>
         <Caption>{T('نسخة كاملة الأول، وبعدها امسح كل بيانات الطلبة. مفيش مسح قبل ما النسخة تتنسخ.')}</Caption>
         <FileButton variant="ghost" onClick={backup}>{T('نسخة كاملة من كل البيانات')}</FileButton>
         {json ? <textarea className="em-report em-code" readOnly value={json} rows={4} dir="ltr" /> : null}
@@ -3319,7 +3330,7 @@ const ACCENTS = [
     { id: 'green', name: T('أخضر'), color: '#0f7a4d' },
     { id: 'purple', name: T('بنفسجي'), color: '#6d3bbf' },
     { id: 'maroon', name: T('عنابي'), color: '#a83232' },
-    { id: 'teal', name: T('تيل'), color: '#0e7c86' },
+    { id: 'teal', name: T('تيل'), color: '#37838d' },
     { id: 'rose', name: T('وردي'), color: '#c2417a' },
 ];
 const TEXT_SIZES = [{ id: 's', z: 0.92, name: 'صغير' }, { id: 'm', z: 1, name: 'عادي' }, { id: 'l', z: 1.12, name: 'كبير' }, { id: 'xl', z: 1.25, name: 'كبير جدًا' }];
@@ -3416,7 +3427,7 @@ function BackupAuto({ data }: { data: Data }) {
     const [msg, setMsg] = useState('');
     useEffect(() => { void backupStatus().then(setSt); }, []);
     if (GUEST) return null;
-    return <Group label={T('نسخة تلقائية')} icon="1f4be" heading>
+    return <Group label={T('نسخة تلقائية')} icon="1f4be" heading fold>
         <FileButton variant="secondary" onClick={() => void (async () => { const r = await pickBackupFolder(); setSt(await backupStatus()); setMsg(r.ok ? '' : T('مفيش فولدر')); })()}>{st.ok ? st.name : T('اختار فولدر')}</FileButton>
         <div className="ib-row">
             <span className="ib-lbl">{T('النسخ التلقائي')}</span>
@@ -3730,10 +3741,10 @@ export function App() {
     const [latest, setLatest] = useState('');
     useEffect(() => { void apkVersion().then(setApkVer).catch(() => setApkVer('')); }, []);
     useEffect(() => { void latestVersion().then(setLatest).catch(() => undefined); }, []);
-    const [theme, setTheme] = useLocalState<string>('er4.theme', 'light');
+    const [theme, setTheme] = useLocalState<string>('er4.theme', 'dark');
     const [lang, setLangState] = useLocalState<Lang>('er4.lang', 'ar');
     setLang(lang);
-    const [accent, setAccent] = useLocalState<string>('er4.accent', 'navy');
+    const [accent, setAccent] = useLocalState<string>('er4.accent', 'teal');
     const [textSize, setTextSize] = useLocalState<string>('er4.textsize', 'm');
     const [textFont, setTextFont] = useLocalState<string>('er4.font', 'std');
     useBackClose(tempPick, () => setTempPick(false));
@@ -3920,7 +3931,7 @@ export function App() {
                         try {
                             localStorage.setItem('er4-manager.v1', JSON.stringify(rst.data));
                             localStorage.setItem('er4.restore.v1', JSON.stringify({ at: rst.at ?? '', students: rst.data.students.length, groups: rst.data.groups.length, when: new Date().toISOString() }));
-                            localStorage.setItem('er4.reset.report', T('اتسترجع من السيرفر. البرنامج هيعيد التحميل.'));
+                            localStorage.setItem('er4.reset.report', T('اتسترجع من النسخة المحفوظة. البرنامج هيعيد التحميل.'));
                         } catch { /* ignore */ }
                         window.location.reload();
                         return;
@@ -4070,13 +4081,13 @@ export function App() {
             <Route path="/backup" element={<div className="em-set2">
                 <Link to="/settings" className="em-ghost">{T('رجوع')}</Link>
                 <Header title={T('نسخ ومزامنة')} />
-                <Group key="bk-copy" label={T('النسخة')} icon="1f4be" fold open>
+                <Group key="bk-copy" label={T('النسخة')} icon="1f4be" fold>
                     <BackupAuto data={data} />
                     <BackupRestore {...routeProps} />
                     <GluckImportCard data={data} update={update} />
                     <SchoolClearCard />
                 </Group>
-                <Group key="bk-sync" label={T('المزامنة')} icon="1f310" fold open>
+                <Group key="bk-sync" label={T('المزامنة')} icon="1f310" fold>
                     {GUEST ? null : <SyncCard />}
                     {!GUEST && isNative && !token ? <>
                         <input className="em-input" dir="ltr" inputMode="numeric" value={code} onChange={(e) => setCode(e.target.value)} placeholder={T('كود الدخول (اختياري)')} />
@@ -4084,19 +4095,19 @@ export function App() {
                         {lockMsg ? <Caption>{lockMsg}</Caption> : null}
                     </> : null}
                 </Group>
-                <Group key="bk-data" label={T('البيانات')} fold open>
-                    <FileButton variant="ghost" disabled={!saved.ready} onClick={() => setData(REAL)}>{T('ارجع للبيانات الأساسية')}</FileButton>
+                <Group key="bk-data" label={T('البيانات')} fold>
+                    <FileButton variant="ghost" disabled={!saved.ready} onClick={() => { if (window.confirm(T('ترجّع بيانات البرنامج الأصلية؟ اللي على الجهاز دلوقتي هيتستبدل بيها. خد نسخة الأول لو مش واثق.'))) setData(REAL); }}>{T('رجّع بيانات البرنامج الأصلية')}</FileButton>
                     {saved.message && saved.message !== '' && !saved.ready ? <Caption>{saved.message}</Caption> : null}
                 </Group>
             </div>} />
             <Route path="/settings" element={<div className="em-set2">
-        <Group label={T('البرنامج')} icon="1f4dd" fold open>
-            <Group label={T('اسمك في البرنامج')} heading>
+        <Group label={T('البرنامج')} icon="1f4dd" fold>
+            <Group label={T('اسمك في البرنامج')} heading fold>
                 <input className="em-input" value={profile.name} onChange={(e) => { setBrandProfile(e.target.value, profile.phone); setProfile(brandProfile()); }} />
                 <input className="em-input" dir="ltr" inputMode="tel" value={profile.phone} onChange={(e) => { setBrandProfile(profile.name, e.target.value); setProfile(brandProfile()); }} placeholder={T('رقم واتساب (اختياري)')} />
                 <input className="em-input" value={profile.subject} onChange={(e) => { setBrandSubject(e.target.value); setProfile(brandProfile()); }} placeholder={T('المادة اللي بتدرّسها')} />
             </Group>
-            <Group label={T('تحديث البرنامج')} heading>
+            <Group label={T('تحديث البرنامج')} heading fold>
                 <Caption>{ota ? ota.msg : otaInfo.stagedId ? T('التحديث جاهز، اقفل البرنامج وافتحه') : updAvail ? T('في تحديث جديد') : T('البرنامج محدّث')}</Caption>
                 {updAvail && !otaInfo.stagedId ? <FileButton variant="primary" disabled={otaBusy} onClick={() => void runUpdate()}>{otaBusy ? T('بيحدّث…') : T('تحديث')}</FileButton> : null}
                 <FileButton variant="ghost" onClick={() => setUpdDet((v) => !v)}>{T('تفاصيل')}</FileButton>
@@ -4106,23 +4117,24 @@ export function App() {
                     {latest ? <Caption>{Tf('أحدث نسخة: {v0}', { v0: latest })}</Caption> : null}
                     {otaInfo.line ? <Caption>{otaInfo.line}</Caption> : null}
                     {otaInfo.stagedId ? <FileButton variant="primary" disabled={otaBusy} onClick={() => void applyOta()}>{T('شغّل التحديث المنزّل دلوقتي')}</FileButton> : null}
-                    <FileButton variant="ghost" disabled={otaBusy} onClick={() => { if (window.confirm(T('ترجع للنسخة المدمجة في التطبيق؟ بتمسح التحديثات المنزّلة بس، ومحدش بيمسح بياناتك. خد نسخة احتياطية الأول لو مش واثق.'))) void resetOta(); }}>{T('ارجع للنسخة المدمجة')}</FileButton>
-                    {otaErr ? <Caption>{Tf('آخر سبب فشل للتحديث: {v0}', { v0: otaErr })}</Caption> : null}
+                    <FileButton variant="ghost" disabled={otaBusy} onClick={() => { if (window.confirm(T('ترجع البرنامج لنسخته الأصلية؟ بتمسح التحديثات اللي نزّلتها بس، ومحدش بيمسح بياناتك. خد نسخة احتياطية الأول لو مش واثق.'))) void resetOta(); }}>{T('رجّع البرنامج لنسخته الأصلية')}</FileButton>
+                    {otaErr ? <Caption>{T('آخر محاولة تحديث ماكملتش.')}</Caption> : null}
                     {updLog.length ? <Caption>{T('آخر محاولات التحديث')}</Caption> : null}
-                    {updLog.slice(0, 5).map((l, i) => <Caption key={i}><bdi dir="ltr">{l}</bdi></Caption>)}
+                    {updLog.slice(0, 5).map((l, i) => <Caption key={i}>{updLineText(l)}</Caption>)}
                     {permNeed ? <FileButton variant="ghost" onClick={() => void openInstallSettings()}>{T('افتح إذن التثبيت')}</FileButton> : null}
                     {permNeed ? <Caption>{T('من الإعدادات: التطبيقات ← ER4 ← تثبيت تطبيقات غير معروفة ← اسمح. ولو الموبايل Honor وفيه «الوضع النقي» مقفول، اقفله من الإعدادات ← الأمان.')}</Caption> : null}
                     {apkLink ? <Caption><a href={apkLink} dir="ltr">{T('افتح اللينك')}</a></Caption> : null}
                 </> : null}
             </Group>
-            <Group label={T('جولة تعريفية')} heading>
+            <Group label={T('جولة تعريفية')} heading fold>
                 <FileButton variant="ghost" onClick={() => window.dispatchEvent(new Event('er4-tour-start'))}>{T('ابدأ الجولة')}</FileButton>
             </Group>
             <Link to="/backup" className="em-setrow em-setrow-link">
                 <span className="em-setrow-label">{T('نسخ ومزامنة')}</span>
                 <span className="em-setrow-side">{T('افتح')}<Ic n="link" s={16} /></span>
             </Link>
-            <Group label={T('المصادر')} heading>
+            <Group label={T('حول البرنامج')} heading fold>
+                <Caption>{T('الأيقونات والأصوات والمصحف من مصادرها المذكورة تحت.')}</Caption>
                 <Caption>Microsoft Fluent Emoji (MIT) · Adhan audio CC BY-SA 4.0 · tanzil.net</Caption>
             </Group>
         </Group>
@@ -4163,6 +4175,7 @@ export function App() {
             <NavLink to="/settings" aria-label={T('الإعدادات')} className="t-settings"><Ic n="gear" /><span className="em-nav-l">{T('الإعدادات')}</span></NavLink>
             </div>
         </nav>
+        {fabOpen ? <div className="em-fab-backdrop" onClick={() => setFabOpen(false)} aria-hidden="true" /> : null}
         {loc.pathname !== '/settings' && loc.pathname !== '/ibada' && loc.pathname !== '/backup' ? <div className="em-fab-anchor">
             <button type="button" className={'em-fab' + (fabOpen ? ' is-open' : '')} aria-label={T('إجراءات سريعة')} aria-expanded={fabOpen} onClick={() => setFabOpen((o) => !o)}><Ic n="plus" s={26} w={2.2} /></button>
         {fabOpen ? <div className="em-fab-sheet" role="menu">
