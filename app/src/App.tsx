@@ -3297,7 +3297,7 @@ function UpdateCard({ onGo }: { onGo: () => Promise<string> }) {
     useEffect(() => { void mergeAyahPages().catch(() => undefined); }, []);
     if (!av || hide) return null;
     return <div className="em-updcard" role="status">
-        <div className="em-updcard-t">{T('في تحديث جديد')} <bdi dir="ltr">{av.version}</bdi></div>
+        <div className="em-updcard-t">{T('في تحديث جديد')}</div>
         {av.installed ? <div className="em-updcard-v">{T('المثبت')} <bdi dir="ltr">{av.installed}</bdi></div> : null}
         <div className="em-updcard-b">
             {av.needsApk
