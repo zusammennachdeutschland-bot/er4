@@ -3147,7 +3147,16 @@ function FreshStart({ data }: { data: Data }) {
         rd.onload = () => {
             try {
                 const rawTxt = String(rd.result ?? '').trim().replace(/^\uFEFF/, '');
-                const o = JSON.parse(rawTxt) as { data?: Data } & Partial<Data>;
+                const o = JSON.parse(rawTxt) as { kind?: string; keys?: Record<string, string>; data?: Data } & Partial<Data>;
+                // النسخة الكاملة فيها كل الأقسام (تقارير، حالات الحصص، الحضور...) — بترجع كلها، مش الطلبة بس.
+                if (o?.kind === 'er4.full' && o.keys && typeof o.keys === 'object') {
+                    const secs = Object.keys(o.keys).length;
+                    if (!window.confirm(Tf('هيترجع النسخة الكاملة ({v0} قسم) من الملف. البيانات الحالية هتتستبدل. تكمل؟', { v0: String(secs) }))) { setSrvMsg(''); return; }
+                    Object.entries(o.keys).forEach(([k, v]) => { if (typeof v === 'string') { try { localStorage.setItem(k, v); } catch { /* ignore */ } } });
+                    localStorage.setItem('er4.reset.report', T('اتسترجع من الملف. البرنامج هيعيد التحميل.'));
+                    window.location.reload();
+                    return;
+                }
                 const d = (o && o.data ? o.data : (o as Data));
                 if (!d || !Array.isArray(d.students) || !Array.isArray(d.groups)) { setSrvMsg(T('الملف مش نسخة صالحة.')); return; }
                 if (!window.confirm(Tf('هيترجع: {v0} طالب و{v1} مجموعة من الملف. البيانات الحالية هتتستبدل. تكمل؟', { v0: String(d.students.length), v1: String(d.groups.length) }))) { setSrvMsg(''); return; }

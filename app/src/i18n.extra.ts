@@ -1,6 +1,7 @@
 import { STR } from './i18n.dict';
 import { PUBLIC_SHARE } from './variant';
 Object.assign(STR, {
+    'هيترجع النسخة الكاملة ({v0} قسم) من الملف. البيانات الحالية هتتستبدل. تكمل؟': { de: 'Die vollständige Sicherung ({v0} Bereiche) wird aus der Datei zurückgespielt. Die aktuellen Daten werden ersetzt. Fortfahren?', en: 'The full backup ({v0} sections) will be restored from the file. Current data will be replaced. Continue?' },
     'دفعة المجموعة محتاجة مراجعة': { de: 'Gruppenzahlung muss geprüft werden', en: 'Group payment needs review' },
     '{v0} ({v1})': { de: '{v0} ({v1})', en: '{v0} ({v1})' },
     'تم الدفع': { de: 'Bezahlt', en: 'Paid' },
