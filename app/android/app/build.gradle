@@ -10,8 +10,8 @@ android {
         applicationId guestBuild ? "dev.er4.guest" : "dev.emadrashad.er4"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode guestBuild ? 28 : 331
-        versionName guestBuild ? "1.0.28" : "1.14.372"
+        versionCode guestBuild ? 28 : 338
+        versionName guestBuild ? "1.0.28" : "1.14.379"
         resValue "string", "app_name", guestBuild ? "ER4" : "er4"
         resValue "string", "title_activity_main", guestBuild ? "ER4" : "er4"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

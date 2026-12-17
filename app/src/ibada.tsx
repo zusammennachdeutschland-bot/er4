@@ -211,8 +211,19 @@ export const adhanVoiceFajr = (): string => {
     }
     return id;
 }; // الافتراضي: أذان الفجر (العفاسي) — و«نفس الصوت» بتخليه فاضي
+// صوت مستقل لكل صلاة: 'er4.adhan.voices' فيه اختيار الصلوات اللي المستخدم حددلها صوت، والباقي بيمشي على الافتراضي.
+const PRAYER_VOICES_KEY = 'er4.adhan.voices';
+export const prayerVoices = (): Record<string, string> => {
+    try { const v = JSON.parse(localStorage.getItem(PRAYER_VOICES_KEY) ?? '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, string> : {}; } catch { return {}; }
+};
+/** الصوت اللي الصلاة دي هتشغله فعلًا: اختيارها الخاص، وإلا الافتراضي (والفجر ليه افتراضيه القديم). */
+export const adhanVoiceFor = (key: string): string => {
+    const own = prayerVoices()[key];
+    if (own && ADHAN_VOICES.some((v) => v.id === own)) return own;
+    return key === 'fajr' ? (adhanVoiceFajr() || adhanVoice()) : adhanVoice();
+};
 const channelFor = (key: string): string => {
-    const pickId = key === 'fajr' ? (adhanVoiceFajr() || adhanVoice()) : adhanVoice();
+    const pickId = adhanVoiceFor(key);
     // حماية أخيرة: صوت الفجر مايتشغلش في صلاة تانية ولا بالغلط.
     const id = key === 'fajr' ? pickId : (isFajrOnly(pickId) ? 'v2' : pickId);
     // صوت خاص من المستخدم مبيقدرش يبقى صوت قناة إشعار (لازم ملف مدمج في الـAPK) — القناة العادية بصوت النظام.
@@ -258,7 +269,7 @@ export async function testAdhan(): Promise<string> {
 type AdhanNative = { schedule(o: { items: { at: number; key: string; voice: string }[] }): Promise<unknown>; cancel(): Promise<unknown>; test(o: { voice: string }): Promise<unknown>; preview(o: { voice: string }): Promise<unknown>; stopPreview(): Promise<unknown>; status(): Promise<{ on: boolean; next: number; notif: boolean; fullScreen: boolean }> };
 const AdhanN = registerPlugin<AdhanNative>('Adhan');
 const hasAdhanNative = (): boolean => isNative && Capacitor.isPluginAvailable('Adhan');
-const nativeVoice = (key: string): string => { const id = key === 'fajr' ? (adhanVoiceFajr() || adhanVoice()) : adhanVoice(); return ADHAN_VOICES.some((v) => v.id === id) ? id : 'v2'; };
+const nativeVoice = (key: string): string => { const id = adhanVoiceFor(key); return ADHAN_VOICES.some((v) => v.id === id) ? id : 'v2'; };
 
 /** Schedules the next 4 days of adhan alerts as local notifications (works offline). The APK with the native adhan sound plays the recording; plain notification otherwise. */
 export async function syncAdhan(on: boolean): Promise<void> {
@@ -304,6 +315,13 @@ function AdhanVoicePicker() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
     const [custom, setCustom] = useLocalState<CustomVoice[]>(CUSTOM_KEY, []);
+    const [pv, setPv] = useLocalState<Record<string, string>>(PRAYER_VOICES_KEY, {});
+    const setPrayerVoice = (k: PrayerKey, id: string) => {
+        const next: Record<string, string> = { ...pv };
+        if (id) next[k] = id; else delete next[k];
+        setPv(next);
+        window.setTimeout(() => void syncAdhan(true), 300);
+    };
     const [playing, setPlaying] = useState<string | null>(null);
     const [addMsg, setAddMsg] = useState('');
     const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -404,25 +422,27 @@ function AdhanVoicePicker() {
             <Caption>{L('أذان: مشاري راشد العفاسي', 'Adhan: Mishary Rashid al-Afasy', 'Adhan: Mishary Rashid al-Afasy')}</Caption>
         </div>
         <div className="ib-row">
-            <span className="ib-lbl">{L('صوت الأذان', 'Adhan-Stimme', 'Adhan voice')}</span>
+            <span className="ib-lbl">{L('الصوت الافتراضي', 'Standard-Stimme', 'Default voice')}</span>
             <select className="em-input ib-select" value={voice} onChange={pick(setVoice)}>
                 {general.map((v) => <option key={v.id} value={v.id}>{optLabel(v)}</option>)}
             </select>
         </div>
-        <div className="ib-row">
-            <span className="ib-lbl">{L('أذان الفجر', 'Fajr-Adhan', 'Fajr adhan')}</span>
-            <select className="em-input ib-select" value={fajrVoice} onChange={pick(setFajrVoice)}>
-                <option value="">{L('نفس الصوت', 'Gleiche Stimme', 'Same voice')}</option>
-                {all.map((v) => <option key={v.id} value={v.id}>{optLabel(v)}</option>)}
-            </select>
-        </div>
-        <div className="ib-tryrow">
-            {(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as PrayerKey[]).map((k) => (
-                <button key={k} type="button" className={'em-ghost ib-try' + (trying === k ? ' is-on' : '')} onClick={() => tryPrayer(k)}>
-                    <Ic n={trying === k ? 'stop' : 'play'} s={14} w={2} />{prayerName(k)}
+        <Caption>{L('الافتراضي بيشتغل لأي صلاة مش محدّد لها صوت لوحدها.', 'Die Standard-Stimme gilt für jede Gebetszeit ohne eigene Auswahl.', 'The default plays for any prayer without its own choice.')}</Caption>
+        {(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as PrayerKey[]).map((k) => {
+            const own = pv[k] ?? '';
+            const effId = own && all.some((v) => v.id === own) ? own : (k === 'fajr' ? (fajrVoice || voice) : voice);
+            const effName = all.find((v) => v.id === effId)?.label ?? '';
+            return <div className="ib-row" key={k}>
+                <button type="button" className={'ib-play' + (trying === k ? ' is-on' : '')} aria-label={L('شغّل', 'Abspielen', 'Play')} onClick={() => tryPrayer(k)}>
+                    <Ic n={trying === k ? 'stop' : 'play'} s={16} w={2} />
                 </button>
-            ))}
-        </div>
+                <span className="ib-lbl">{prayerName(k)}{own ? ' ✓' : ''}</span>
+                <select className="em-input ib-select" value={own} onChange={(e) => setPrayerVoice(k, e.target.value)} aria-label={prayerName(k)}>
+                    <option value="">{`${L('افتراضي', 'Standard', 'Default')} (${effName})`}</option>
+                    {(k === 'fajr' ? all : general).map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
+                </select>
+            </div>;
+        })}
         <button type="button" className="em-ghost ib-addvoice" onClick={() => { setTestMsg('...'); void testAdhan().then(setTestMsg); }}>{L('جرّب الأذان دلوقتي', 'Adhan jetzt testen', 'Test adhan now')}</button>
         {testMsg ? <Caption>{testMsg}</Caption> : null}
     </>;
