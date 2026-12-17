@@ -501,6 +501,7 @@ function LessonSheet({ s, groups, students, state, setState, reminders, setRemin
     };
     useEffect(() => {
         if (!onl || zoom || st?.st === 'cancelled') return;
+        if ((g?.onlineLink ?? '').trim()) return;
         if (s.d < cairoNow().date) return;
         makeZoom();
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -4078,7 +4079,12 @@ export function App() {
         const end = new Date(`${today}T12:00:00`);
         end.setDate(end.getDate() + 7);
         const hd = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`;
-        const need = effectiveSchedule.sessions.filter((s) => s.online && s.d >= today && s.d <= hd && sessionState[sessionKey(s)]?.st !== 'cancelled' && !sessionState[sessionKey(s)]?.zoom && !ZOOM_BUSY.has(sessionKey(s))).slice(0, 6);
+        const need = effectiveSchedule.sessions.filter((s) => {
+            // لو المجموعة ليها لينك زوم ثابت كتبه عماد بنفسه، منعملش لينك جديد ونسبتهوش.
+            const gg = data.groups.find((x) => x.name === s.name);
+            if ((gg?.onlineLink ?? '').trim()) return false;
+            return s.online && s.d >= today && s.d <= hd && sessionState[sessionKey(s)]?.st !== 'cancelled' && !sessionState[sessionKey(s)]?.zoom && !ZOOM_BUSY.has(sessionKey(s));
+        }).slice(0, 6);
         if (need.length === 0) return;
         let stop = false;
         void (async () => {

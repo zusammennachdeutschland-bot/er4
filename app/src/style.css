@@ -1181,7 +1181,7 @@ button.ib-tr-chk{padding:0;background:transparent;cursor:pointer;position:relati
 .em-sheet-msgs .em-wa-list{position:static;margin-top:6px}
 .em-sheet-foot{display:flex;justify-content:center;margin-top:12px}
 .em-zoom-row{align-items:center;gap:8px;margin:10px 0 0}
-.em-zoom-link{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;unicode-bidi:plaintext;font-size:12.5px;min-height:34px;display:inline-flex;align-items:center}
+.em-zoom-link{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;unicode-bidi:plaintext;font-size:12.5px;line-height:34px;display:block}
 .em-zoom-new{min-height:34px;font-size:12.5px;padding:0 10px}
 .em-sheet-hint{color:var(--ink-dim,#8a94a6);font-size:12.5px;line-height:1.5}
 
