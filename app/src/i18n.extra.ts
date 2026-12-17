@@ -1,6 +1,10 @@
 import { STR } from './i18n.dict';
 import { PUBLIC_SHARE } from './variant';
 Object.assign(STR, {
+    'تذكير الكل': { de: 'Alle erinnern', en: "Remind everyone" },
+    '{v0} مستني · {v1} اتبعت': { de: '{v0} offen · {v1} gesendet', en: "{v0} pending · {v1} sent" },
+    'اقفل القايمة': { de: 'Liste schließen', en: "Close list" },
+    'كل الأسماء': { de: 'Alle Namen', en: "All names" },
     'بنفسجي': { de: 'Violett', en: "Purple" },
     'ذهبي': { de: 'Gold', en: "Gold" },
     'أطفال': { de: 'Kinder', en: "Kids" },

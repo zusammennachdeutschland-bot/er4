@@ -2440,6 +2440,31 @@ function HomeDuesCard({ data }: { data: Data }) {
         <span className="em-dues-card-arrow" aria-hidden="true">‹</span>
     </Link>;
 }
+// طابور تذكير واحد لكل اللي عليهم فلوس الشهر: «افتح التالي» بيفتح واتساب ولي الأمر والرسالة جاهزة،
+// وبيعلّم مين اتبعت ومين لسه — عماد هو اللي بيدوس إرسال، مفيش حاجة بتتبعت لوحدها.
+function DuesQueue({ rows, month }: { rows: { st: Student; owed: number }[]; month: string }) {
+    const [open, setOpen] = useState(false);
+    const [done, setDone] = useState<Record<string, 'opened' | 'sent'>>({});
+    const list = rows.filter((r) => splitNums(r.st.parentPhone).length > 0);
+    if (list.length === 0) return null;
+    const next = list.find((r) => done[r.st.id] !== 'sent');
+    const sentN = list.filter((r) => done[r.st.id] === 'sent').length;
+    const go = (r: { st: Student; owed: number }) => {
+        setDone((d) => ({ ...d, [r.st.id]: d[r.st.id] === 'sent' ? 'sent' : 'opened' }));
+        window.open(waLink(splitNums(r.st.parentPhone)[0], duesText(r.st, r.owed)), '_blank');
+    };
+    return <Group label={T('تذكير الكل')} heading>
+        <Caption>{Tf('{v0} مستني · {v1} اتبعت', { v0: String(list.length - sentN), v1: String(sentN) })}</Caption>
+        {next ? <FileButton variant="primary" onClick={() => go(next)}><Ic n="chat" s={15} />{T('افتح التالي')}: {dnS(next.st)}</FileButton> : <Caption>{T('خلصت كلها ✅')}</Caption>}
+        <FileButton onClick={() => setOpen(!open)}>{open ? T('اقفل القايمة') : T('كل الأسماء')}</FileButton>
+        {open ? list.map((r) => <div key={r.st.id} className="em-actions" role="group">
+            <button type="button" className="em-ghost" onClick={() => go(r)}>{done[r.st.id] === 'sent' ? '✅ ' : done[r.st.id] === 'opened' ? '↗ ' : ''}{dnS(r.st)} · <bdi>{pounds(r.owed)}</bdi></button>
+            {done[r.st.id] === 'opened' ? <button type="button" className="em-ghost" onClick={() => setDone((d) => ({ ...d, [r.st.id]: 'sent' }))}>{T('تم الإرسال')}</button> : null}
+        </div>) : null}
+        <Caption>{month}</Caption>
+    </Group>;
+}
+
 function DuesPage({ data, update }: { data: Data; update: (fn: (d: Data) => Data) => void }) {
     const m = monthStr();
     const rows = duesRows(data);
@@ -2489,6 +2514,7 @@ function DuesPage({ data, update }: { data: Data; update: (fn: (d: Data) => Data
             </div>
             {rows.length === 0 ? <Caption>{Tf('مفيش حد عليه فلوس لشهر {v0} ✅', { v0: monthName(m) })}</Caption> : null}
         </Group>
+        {rows.length ? <DuesQueue rows={rows} month={monthName(m)} /> : null}
         {rows.length ? <Group label={T('الطلبة')} heading>
             {rows.map(({ st, owed, group, registered }) => <div key={st.id} className="em-dues-row">
                 <div className="em-dues-main">
