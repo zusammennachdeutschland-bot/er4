@@ -16,6 +16,7 @@ import { GUEST, HAS_LOCAL_DATA, OWNER, PUBLIC_SHARE } from './variant';
 import { HomeHomeworkCard, PortalPage, intlNum, pushReport, studentPortalLink, rotatePortalLink, revokePortalStudent } from './portal';
 import { FeedPage, HomeFeedCard } from './feed';
 import { CertsPage, HomeCertsCard } from './certs';
+import { ParentReportPage } from './parentReport';
 import type { CertRec } from './certs';
 import { CoursePage } from './course';
 import { IbadaPage, AdhanSync, mergeAyahPages, HomePrayerCard, ibadaEnabled, prayerTimes, cairoYMD } from './ibada';
@@ -1248,6 +1249,7 @@ function StudentProfile({ data, id, onSelect, schedule, state }: { data: Data; i
     return <>
         <Group label={T('ملف الطالب')} heading={student.name}>
             <Caption>{g?.name ?? T('من غير مجموعة')}{student.phone ? <>{T('· الطالب:')}<bdi dir="ltr">{student.phone}</bdi></> : null}{student.parentPhone ? <>{T('· ولي الأمر:')}<bdi dir="ltr">{student.parentPhone}</bdi></> : null}</Caption>
+            <div className="em-actions"><FileButton onClick={() => navigate('/parent-report')}><Ic n="doc" s={15} />{T('تقرير ولي الأمر')}</FileButton></div>
             <div className="em-stats">
                 <Stat num={startedN > 0 ? <bdi>{startedN}</bdi> : '—'} label={<>{E("2705")}{T('حصص بدأت الشهر ده')}</>} />
                 <Stat num={outSum ? pct(scoreSum, outSum) : '—'} label={Tf('متوسط الدرجات ({v0} اختبار)', { v0: grades.length })} />
@@ -4155,6 +4157,7 @@ export function App() {
             {GUEST ? null : <Route path="/games" element={<><GamesPage sendToParent={(name, text) => <SendToParent students={data.students} name={name} text={text} />} /><GamesWipe onWiped={() => { /* القايمة بتتقرا من التخزين في أول رسم */ }} /></>} />}
             <Route path="/feed" element={<FeedPage />} />
             <Route path="/certs" element={<CertsPage data={data} update={update} />} />
+            <Route path="/parent-report" element={<ParentReportPage data={data} studentId={selectedStudent} />} />
             {<Route path="/course" element={<CoursePage students={data.students} course={data.course} onCourse={(sid, rec) => update((d) => ({ ...d, course: { ...(d.course ?? {}), [sid]: rec } }))} />} />}
             <Route path="/portal/:gid?" element={<PortalRoute students={data.students} groups={data.groups} />} />
             <Route path="/quiet" element={<QuietPage />} />

@@ -1,6 +1,15 @@
 import { STR } from './i18n.dict';
 import { PUBLIC_SHARE } from './variant';
 Object.assign(STR, {
+    'تقرير ولي الأمر': { de: 'Elternbericht', en: "Parent report" },
+    'الشهر': { de: 'Monat', en: "Month" },
+    'ملاحظة تظهر لولي الأمر (اختياري)': { de: 'Bemerkung für die Eltern (optional)', en: "Note shown to the parent (optional)" },
+    'مثال: مستوى يوسف اتحسن في المحادثة الشهر ده.': { de: 'z. B. Youssef hat sich diesen Monat im Sprechen verbessert.', en: "e.g. Youssef improved in speaking this month." },
+    'دي معاينة التقرير زي ما هيطلع بالظبط.': { de: 'So sieht der Bericht genau aus.', en: "This is exactly how the report will look." },
+    'ماحصلش تصدير التقرير. جرّب تاني.': { de: 'Der Bericht wurde nicht erstellt. Bitte erneut versuchen.', en: "The report could not be created. Please try again." },
+    'مفيش طالب مختار — افتح التقرير من ملف الطالب.': { de: 'Kein Schüler ausgewählt — den Bericht aus dem Schülerprofil öffnen.', en: "No student selected — open the report from the student profile." },
+    'التقرير بيتحسب من الحصص والواجبات والدرجات والمدفوعات المسجلة على الجهاز — مفيش أي حاجة بتتبعت لسيرفر.': { de: 'Der Bericht wird aus den auf dem Gerät gespeicherten Stunden, Hausaufgaben, Noten und Zahlungen berechnet — nichts wird an einen Server gesendet.', en: "The report is built from the lessons, homework, grades and payments stored on the device — nothing is sent to a server." },
+    'مشاركة الملف مش متاحة على الجهاز ده — الملف اتحفظ في التنزيلات.': { de: 'Teilen ist auf diesem Gerät nicht verfügbar — die Datei wurde in den Downloads gespeichert.', en: "Sharing is not available on this device — the file was saved to Downloads." },
     'الشهادات': { de: 'Zeugnisse', en: "Certificates" },
     'شهادة جديدة': { de: 'Neues Zeugnis', en: "New certificate" },
     'مثال: B1 أو Klasse 8': { de: 'z. B. B1 oder Klasse 8', en: "e.g. B1 or Klasse 8" },
