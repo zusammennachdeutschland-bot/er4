@@ -17,6 +17,8 @@ import { HomeHomeworkCard, PortalPage, intlNum, pushReport, studentPortalLink, r
 import { FeedPage, HomeFeedCard } from './feed';
 import { CertsPage, HomeCertsCard } from './certs';
 import { ParentReportPage } from './parentReport';
+import { HomeSchoolCard, SchoolPage } from './school';
+import type { SchoolData } from './school';
 import type { CertRec } from './certs';
 import { CoursePage } from './course';
 import { IbadaPage, AdhanSync, mergeAyahPages, HomePrayerCard, ibadaEnabled, prayerTimes, cairoYMD } from './ibada';
@@ -47,7 +49,7 @@ type Grade = { id: string; studentId: string; exam: string; score: number; outOf
 type Payment = { id: string; studentId: string; month: string; amount: number; paid: boolean; paidDue?: number; reconDone?: boolean; reconPrevPaid?: boolean };
 type GroupPayment = { id: string; groupId: string; month: string; paid: boolean; amount?: number; lessonKeys?: string[] };
 type Waiver = { id: string; studentId: string; month: string; amount: number; at: string };
-type Data = { course?: Record<string, import('./course').CourseRec>; students: Student[]; groups: GroupT[]; sessions: Session[]; homework: Homework[]; grades: Grade[]; payments: Payment[]; groupPayments?: GroupPayment[]; waivers?: Waiver[]; certs?: CertRec[] };
+type Data = { course?: Record<string, import('./course').CourseRec>; students: Student[]; groups: GroupT[]; sessions: Session[]; homework: Homework[]; grades: Grade[]; payments: Payment[]; groupPayments?: GroupPayment[]; waivers?: Waiver[]; certs?: CertRec[]; periods?: SchoolData['periods']; lessons?: SchoolData['lessons'] };
 
 // Fresh installations have no seed data. Existing local data is loaded by useLocalState.
 const REAL: Data = { groups: [], students: [], sessions: [], homework: [], grades: [], payments: [] };
@@ -945,6 +947,7 @@ function Home({ migr, setMigr, plan, setPlan, update, data, schedule, reminders,
         {GUEST ? null : <HomeHomeworkCard />}
         {GUEST ? null : <HomeFeedCard />}
         <HomeCertsCard />
+        <HomeSchoolCard />
         <WeekGrid schedule={schedule} groups={data.groups} students={data.students} onEditGroup={onEditGroup} state={sessionState} setState={setSessionState} reminders={reminders} setReminders={setReminders} onLessonVisibility={(open) => { setTimetableLessonOpen(open); if (open) setPaymentsOpen(false); }} />
         <MigrNotice m={migr} setM={setMigr} update={update} />
         <PricePlanNotice plan={plan} setPlan={setPlan} data={data} update={update} />
@@ -4184,6 +4187,7 @@ export function App() {
             <Route path="/feed" element={<FeedPage />} />
             <Route path="/certs" element={<CertsPage data={data} update={update} />} />
             <Route path="/parent-report" element={<ParentReportPage data={data} studentId={selectedStudent} />} />
+            <Route path="/school" element={<SchoolPage data={data} update={update} />} />
             {<Route path="/course" element={<CoursePage students={data.students} course={data.course} onCourse={(sid, rec) => update((d) => ({ ...d, course: { ...(d.course ?? {}), [sid]: rec } }))} />} />}
             <Route path="/portal/:gid?" element={<PortalRoute students={data.students} groups={data.groups} />} />
             <Route path="/quiet" element={<QuietPage />} />

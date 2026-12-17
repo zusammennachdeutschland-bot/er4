@@ -1,6 +1,20 @@
 import { STR } from './i18n.dict';
 import { PUBLIC_SHARE } from './variant';
 Object.assign(STR, {
+    'مفيش حصص في اليوم ده': { de: 'Keine Stunden an diesem Tag', en: "No lessons on this day" },
+    'حصة واحدة في اليوم ده': { de: 'Eine Stunde an diesem Tag', en: "One lesson on this day" },
+    'حصتين في اليوم ده': { de: 'Zwei Stunden an diesem Tag', en: "Two lessons on this day" },
+    '{v0} حصص في اليوم ده': { de: '{v0} Stunden an diesem Tag', en: "{v0} lessons on this day" },
+    '{v0} حصة في اليوم ده': { de: '{v0} Stunden an diesem Tag', en: "{v0} lessons on this day" },
+    'جدول المدرسة': { de: 'Schulplan', en: "School timetable" },
+    'حصص اليوم': { de: 'Stunden heute', en: "Today's lessons" },
+    'حصة {v0}': { de: 'Stunde {v0}', en: "Lesson {v0}" },
+    'احذف الحصة': { de: 'Stunde löschen', en: "Delete lesson" },
+    'المادة': { de: 'Fach', en: "Subject" },
+    'الفصل': { de: 'Klasse', en: "Class" },
+    'القاعة': { de: 'Raum', en: "Room" },
+    'زود حصة': { de: 'Stunde hinzufügen', en: "Add a lesson" },
+    'الجدول ده للمدرسة بس — مجموعات الدروس الخصوصية ومواعيدها في الرئيسية.': { de: 'Dieser Plan ist nur für die Schule — die Nachhilfegruppen stehen auf der Startseite.', en: "This timetable is for school only — the tutoring groups are on the home screen." },
     'تذكير الكل': { de: 'Alle erinnern', en: "Remind everyone" },
     '{v0} مستني · {v1} اتبعت': { de: '{v0} offen · {v1} gesendet', en: "{v0} pending · {v1} sent" },
     'اقفل القايمة': { de: 'Liste schließen', en: "Close list" },
