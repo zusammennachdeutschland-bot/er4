@@ -137,16 +137,19 @@ jobs:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
 
-      - name: Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Android SDK packages
         run: |
           set -euo pipefail
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          ls "$ANDROID_HOME/build-tools" || true
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SM=$(ls "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1 || true)
+          if [ -z "$SM" ]; then SM=$(command -v sdkmanager || true); fi
+          if [ -z "$SM" ]; then echo "::error::sdkmanager not found under $SDK"; exit 1; fi
+          echo "sdkmanager: $SM"
+          yes | "$SM" --licenses >/dev/null 2>&1 || true
+          "$SM" --install "platforms;android-36" "build-tools;36.0.0" >/dev/null 2>&1 || true
+          test -d "$SDK/platforms/android-36" || { echo "::error::platform android-36 missing"; exit 1; }
+          ls "$SDK/build-tools"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
 
       - name: Install dependencies
         run: npm ci
@@ -189,7 +192,8 @@ jobs:
           set -euo pipefail
           apk=android/app/build/outputs/apk/release/app-release.apk
           test -s "$apk"
-          apksigner="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)
+          test -n "$apksigner" || { echo "::error::apksigner not found"; exit 1; }
           "$apksigner" verify --print-certs "$apk" | tee /tmp/certs.txt
           if ! grep -qi "$EXPECTED_SIGNER_SHA256" /tmp/certs.txt; then
             echo "::error::APK is not signed with the ER4 release certificate"
