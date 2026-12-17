@@ -10,6 +10,7 @@ export const WORKER_URL = 'https://er4-push.er4-mgr.workers.dev';
 export const WS_URL = 'wss://er4-push.er4-mgr.workers.dev';
 export const CALL_BASE = 'https://er4-ota.pages.dev/call';
 export const MAX_IN_CALL = 5;
+// STUN بس: الاتصال مباشر بين الجهازين. مفيش TURN مجاني موثوق، وده اللي بيخلي الشبكات المقفولة تفشل.
 const STUN = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }];
 
 /** غرفة ثابتة لكل طالب: نفس اللينك كل حصة، مشتق من معرّف الطالب. */

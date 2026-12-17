@@ -85,6 +85,7 @@ const WORKER = 'https://er4-push.er4-mgr.workers.dev';
 // نفس الصفحة بتشتغل من مكانين: النطاق الأساسي والـWorker. السبورة والتطبيق جوّه الصفحة بيفضلوا على النطاق الأساسي.
 const SITE = 'https://er4-ota.pages.dev';
 const WS = 'wss://er4-push.er4-mgr.workers.dev';
+// STUN بس: الاتصال مباشر بين الجهازين. مفيش TURN مجاني موثوق، وده اللي بيخلي الشبكات المقفولة تفشل.
 const STUN = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }];
 const MAX = 5;
 const $ = (id) => document.getElementById(id);
@@ -200,9 +201,10 @@ function peerFor(pid, name, prole, opts) {
         const s = pc.addTrack(tr, stream);
         if (tr.kind === 'video') { p.sender = s; hasVideo = true; }
     }
-    if (!hasVideo && !answering) {
-        // الكاميرا مقفولة: بنجهز مسار فيديو فاضي عشان نقدر نشغّلها بعدين من غير إعادة تفاوض
-        try { p.sender = pc.addTransceiver('video', { direction: 'sendonly' }).sender; } catch (e) {}
+    if (!answering) {
+        // الصوت/الصورة ممكن مايكونوش جاهزين لسه: بنجهز المسارات فاضية ونحط الكاميرا لما تيجي
+        if (!stream || !stream.getAudioTracks().length) { try { p.asender = pc.addTransceiver('audio', { direction: 'sendrecv' }).sender; } catch (e) {} }
+        if (!hasVideo) { try { p.sender = pc.addTransceiver('video', { direction: 'sendrecv' }).sender; } catch (e) {} }
     }
     pc.onicecandidate = (ev) => { if (ev.candidate && wsSend) wsSend({ t: 'sig', to: pid, m: { t: 'cand', c: ev.candidate.toJSON() } }); };
     pc.ontrack = (ev) => { if (ev.streams[0]) { t.v.srcObject = ev.streams[0]; t.v.play().catch(() => {}); } };
@@ -211,6 +213,16 @@ function peerFor(pid, name, prole, opts) {
         else if (pc.connectionState === 'failed') { t.nm.textContent = (p.name || 'مشارك') + ' — الاتصال اتقطع'; }
     };
     return p;
+}
+
+async function attachStream() {
+    if (!stream) return;
+    const vt = stream.getVideoTracks()[0] || null;
+    const at = stream.getAudioTracks()[0] || null;
+    for (const [, p] of peers) {
+        try { if (p.sender && vt) await p.sender.replaceTrack(vt); } catch (e) {}
+        try { if (p.asender && at) await p.asender.replaceTrack(at); } catch (e) {}
+    }
 }
 
 function dropPeer(pid) {
@@ -223,8 +235,29 @@ function dropPeer(pid) {
     renderCount();
 }
 
+let watchTimer = null;
+function armConnectWatch() {
+    if (watchTimer) clearTimeout(watchTimer);
+    watchTimer = setTimeout(() => {
+        if (live) return;
+        setState('الاتصال مش بيكمل');
+        const n = document.createElement('div');
+        n.style.cssText = 'font-size:13.5px;opacity:.85;max-width:32ch;line-height:1.6';
+        n.textContent = 'الشبكة عندك أو عند صاحب الحصة قافلة الاتصال المباشر. جرّب واي فاي بدل بيانات الموبايل، أو اقفل الصفحة وافتحها تاني.';
+        $('overlay').appendChild(n);
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = 'حاول تاني';
+        b.style.cssText = 'min-height:44px;padding:0 20px;border-radius:22px;border:0;background:#12b981;color:#04231a;font-weight:800';
+        b.onclick = () => location.reload();
+        $('overlay').appendChild(b);
+        $('overlay').style.display = 'flex';
+    }, 12000);
+}
+
 function goLive() {
     live = true;
+    if (watchTimer) { clearTimeout(watchTimer); watchTimer = null; }
     $('overlay').style.display = 'none';
     $('bar').style.display = 'flex';
     renderCount();
@@ -337,13 +370,41 @@ async function start(name, opts) {
     const link = location.origin + location.pathname + '#' + id;
     $('link').textContent = isHost ? link : '';
 
-    try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: noCam ? false : { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true });
-    } catch (e) {
+    ['copyLink', 'altLink', 'memBtn', 'share', 'appBtn', 'boardBtn', 'ctlBtn'].forEach((b) => { $(b).style.display = isHost ? '' : 'none'; });
+
+    // الاتصال والطلب بيتبعتوا الأول، والكاميرا بتجيلها بعد كده — عشان الموافقة ماتستناش إذن الكاميرا
+    ws = new WebSocket(WS + '/ws/' + id + (isHost && hostKey ? '?h=' + encodeURIComponent(hostKey) : ''));
+    const send = (m) => { try { ws.send(JSON.stringify(m)); } catch (e) {} };
+    wsSend = send;
+    ws.onopen = () => {
+        if (!isHost && name) { send({ t: 'hello', name }); setState('مستني موافقة صاحب الحصة'); }
+        else if (isHost) setState('مستني حد يدخل');
+    };
+
+    const mediaPromise = navigator.mediaDevices.getUserMedia({ video: noCam ? false : { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true })
+        .then((s) => s).catch((e) => { void e; return null; });
+
+    let stream2 = null;
+    try { stream2 = await Promise.race([mediaPromise, new Promise((r) => setTimeout(() => r('timeout'), 20000))]); } catch (e) { stream2 = null; }
+    if (stream2 === 'timeout' || !stream2) {
+        // مفيش إذن كاميرا (أو واقف بيستنى) — بنكمل بالصوت بس لو ينفع، وإلا بنقول له يعمل ايه
         setState('محتاج إذن الكاميرا والميكروفون');
-        $('note').textContent = 'من إعدادات المتصفح، اسمح للموقع بالكاميرا والميكروفون وبعدين افتح اللينك تاني.';
+        $('note').textContent = 'لو مش ظاهرلك طلب السماح، دوس على علامة القفل جنب العنوان واسمح بالكاميرا والميكروفون. تقدر كمان تقفل الصفحة وتفتحها وتختار «ادخل من غير كاميرا».';
+        if (!wsSend) return;
+        mediaPromise.then((late) => {
+            if (!late) return;
+            stream = late;
+            cam = late.getVideoTracks()[0] || null;
+            camOff = !cam;
+            if (!meTile) { meTile = tile('me', isHost ? 'أنا (صاحب الحصة)' : (name || 'أنا')); meTile.v.muted = true; }
+            meTile.v.srcObject = late;
+            meTile.v.play().catch(() => {});
+            if (camOff) meTile.wrap.classList.add('nocam');
+            void attachStream();
+        });
         return;
     }
+    stream = stream2;
     cam = stream.getVideoTracks()[0] || null;
     camOff = !cam;
     meTile = tile('me', isHost ? 'أنا (صاحب الحصة)' : (name || 'أنا'));
@@ -353,16 +414,7 @@ async function start(name, opts) {
     if (camOff) meTile.wrap.classList.add('nocam');
     $('camBtn').classList.toggle('on', !camOff);
     $('camBtn').textContent = camOff ? 'شغّل الكاميرا' : 'الكاميرا';
-
-    ['copyLink', 'altLink', 'memBtn', 'share', 'appBtn', 'boardBtn', 'ctlBtn'].forEach((b) => { $(b).style.display = isHost ? '' : 'none'; });
-
-    ws = new WebSocket(WS + '/ws/' + id + (isHost && hostKey ? '?h=' + encodeURIComponent(hostKey) : ''));
-    const send = (m) => { try { ws.send(JSON.stringify(m)); } catch (e) {} };
-    wsSend = send;
-    ws.onopen = () => {
-        if (!isHost && name) { send({ t: 'hello', name }); setState('مستني موافقة صاحب الحصة'); }
-        else if (isHost) setState('مستني حد يدخل');
-    };
+    void attachStream();
     ws.onmessage = async (ev) => {
         let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
         if (m.t === 'you') {
@@ -382,6 +434,7 @@ async function start(name, opts) {
         }
         if (m.t === 'allowed') {
             setState('بيوصل…');
+            armConnectWatch();
             if (m.auto) $('note').textContent = 'انت مسموح لك هنا، بندخلك على طول.';
             return;
         }
@@ -401,6 +454,11 @@ async function start(name, opts) {
                         const tr = p.pc.getTransceivers().find((x) => x.receiver && x.receiver.track && x.receiver.track.kind === 'video');
                         if (tr) p.sender = tr.sender;
                     }
+                    if (!p.asender) {
+                        const tr = p.pc.getTransceivers().find((x) => x.receiver && x.receiver.track && x.receiver.track.kind === 'audio');
+                        if (tr) p.asender = tr.sender;
+                    }
+                    void attachStream();
                     const ans = await p.pc.createAnswer();
                     await p.pc.setLocalDescription(ans);
                     send({ t: 'sig', to: from, m: { t: 'answer', sdp: ans.sdp } });
