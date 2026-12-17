@@ -15,6 +15,8 @@ import { WortspielPage } from './games/WortspielPage';
 import { GUEST, HAS_LOCAL_DATA, OWNER, PUBLIC_SHARE } from './variant';
 import { HomeHomeworkCard, PortalPage, intlNum, pushReport, studentPortalLink, rotatePortalLink, revokePortalStudent } from './portal';
 import { FeedPage, HomeFeedCard } from './feed';
+import { CertsPage, HomeCertsCard } from './certs';
+import type { CertRec } from './certs';
 import { CoursePage } from './course';
 import { IbadaPage, AdhanSync, mergeAyahPages, HomePrayerCard, ibadaEnabled, prayerTimes, cairoYMD } from './ibada';
 import { installApkUpdate, openInstallSettings, installApkInApp, installApkBest, onInstallResult, installFailText, installedVersion } from './apkupdate';
@@ -44,7 +46,7 @@ type Grade = { id: string; studentId: string; exam: string; score: number; outOf
 type Payment = { id: string; studentId: string; month: string; amount: number; paid: boolean; paidDue?: number; reconDone?: boolean; reconPrevPaid?: boolean };
 type GroupPayment = { id: string; groupId: string; month: string; paid: boolean; amount?: number; lessonKeys?: string[] };
 type Waiver = { id: string; studentId: string; month: string; amount: number; at: string };
-type Data = { course?: Record<string, import('./course').CourseRec>; students: Student[]; groups: GroupT[]; sessions: Session[]; homework: Homework[]; grades: Grade[]; payments: Payment[]; groupPayments?: GroupPayment[]; waivers?: Waiver[] };
+type Data = { course?: Record<string, import('./course').CourseRec>; students: Student[]; groups: GroupT[]; sessions: Session[]; homework: Homework[]; grades: Grade[]; payments: Payment[]; groupPayments?: GroupPayment[]; waivers?: Waiver[]; certs?: CertRec[] };
 
 // Fresh installations have no seed data. Existing local data is loaded by useLocalState.
 const REAL: Data = { groups: [], students: [], sessions: [], homework: [], grades: [], payments: [] };
@@ -941,6 +943,7 @@ function Home({ migr, setMigr, plan, setPlan, update, data, schedule, reminders,
         {GUEST ? null : <HomeDuesCard data={data} />}
         {GUEST ? null : <HomeHomeworkCard />}
         {GUEST ? null : <HomeFeedCard />}
+        <HomeCertsCard />
         <WeekGrid schedule={schedule} groups={data.groups} students={data.students} onEditGroup={onEditGroup} state={sessionState} setState={setSessionState} reminders={reminders} setReminders={setReminders} onLessonVisibility={(open) => { setTimetableLessonOpen(open); if (open) setPaymentsOpen(false); }} />
         <MigrNotice m={migr} setM={setMigr} update={update} />
         <PricePlanNotice plan={plan} setPlan={setPlan} data={data} update={update} />
@@ -2010,6 +2013,7 @@ function BackupRestore({ data, update, ready }: { data: Data; update: (fn: (d: D
                 grades: candidate.grades as Grade[],
                 payments: candidate.payments as Payment[],
                 groupPayments: Array.isArray(candidate.groupPayments) ? candidate.groupPayments as GroupPayment[] : [],
+                certs: Array.isArray(candidate.certs) ? candidate.certs as CertRec[] : [],
             });
         } catch {
             setStatus(T('النص ده مش نسخة احتياطية سليمة من البرنامج.'));
@@ -4150,6 +4154,7 @@ export function App() {
             {GUEST ? null : <Route path="/games/satz" element={<WortspielPage mode="satz" data={data} selected={selectedStudent} onSelect={setSelectedStudent} />} />}
             {GUEST ? null : <Route path="/games" element={<><GamesPage sendToParent={(name, text) => <SendToParent students={data.students} name={name} text={text} />} /><GamesWipe onWiped={() => { /* القايمة بتتقرا من التخزين في أول رسم */ }} /></>} />}
             <Route path="/feed" element={<FeedPage />} />
+            <Route path="/certs" element={<CertsPage data={data} update={update} />} />
             {<Route path="/course" element={<CoursePage students={data.students} course={data.course} onCourse={(sid, rec) => update((d) => ({ ...d, course: { ...(d.course ?? {}), [sid]: rec } }))} />} />}
             <Route path="/portal/:gid?" element={<PortalRoute students={data.students} groups={data.groups} />} />
             <Route path="/quiet" element={<QuietPage />} />

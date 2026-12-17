@@ -582,3 +582,24 @@
 .em-win .em-time { width: 104px; padding: 7px 6px; text-align: center; font-variant-numeric: tabular-nums; }
 .em-win-sep { color: var(--ink-2); font-weight: 700; }
 .em-win .em-time::-webkit-calendar-picker-indicator { display: none; }
+
+/* الشهادات */
+.ct-page .ct-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: -2px 0 6px; }
+.ct-chip { min-height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid var(--hairline); background: var(--tint); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.ct-chip.is-on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ct-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.ct-seg { display: flex; gap: 6px; }
+.ct-date { max-width: 190px; }
+.ct-tpls { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: none; }
+.ct-tpls::-webkit-scrollbar { display: none; }
+.ct-tpl { flex: 0 0 auto; width: 92px; padding: 5px; border-radius: 12px; border: 1.5px solid var(--hairline); background: var(--card); color: var(--ink); font: inherit; font-size: 11.5px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+.ct-tpl.is-on { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+.ct-thumb { width: 80px; height: 113px; border-radius: 6px; background: #fff; display: block; }
+.ct-prevwrap { display: flex; justify-content: center; padding: 6px 0 2px; }
+.ct-prev { width: 100%; max-width: 420px; height: auto; border-radius: 8px; box-shadow: 0 6px 22px rgba(15, 23, 42, 0.18); background: #fff; }
+.ct-acts { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0; }
+.ct-item { display: flex; align-items: center; gap: 8px; padding: 9px 2px; border-top: 1px solid var(--hairline); }
+.ct-item:first-of-type { border-top: 0; }
+.ct-item-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ct-item-name { font-weight: 700; font-size: 14.5px; }
+.ct-item-sub { font-size: 12px; color: var(--ink-2); }
