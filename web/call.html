@@ -18,9 +18,10 @@
     #bar { position: absolute; inset-inline: 0; bottom: 0; display: none; justify-content: center; gap: 8px; padding: 12px; z-index: 5; flex-wrap: wrap; }
     #bar button { min-height: 44px; padding: 0 14px; border-radius: 22px; border: 0; font-size: 14px; font-weight: 700; }
     #end { background: #e5484d; color: #fff; }
-    #mute, #share, #boardBtn, #ctlBtn { background: rgba(255,255,255,.16); color: #fff; }
+    #mute, #share, #boardBtn, #ctlBtn, #appBtn { background: rgba(255,255,255,.16); color: #fff; }
     #ctlBtn.on { background: #12b981; color: #04231a; }
     #board { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #0e141b; display: none; z-index: 2; }
+    #appframe { position: absolute; inset: 0 0 64px 0; width: 100%; height: calc(100% - 64px); border: 0; background: #0b0f14; display: none; z-index: 2; }
     #clickLayer { position: absolute; inset: 0; z-index: 6; display: none; cursor: crosshair; }
 </style>
 </head>
@@ -28,6 +29,7 @@
 <div id="stage">
     <video id="remote" playsinline autoplay></video>
     <iframe id="board" src="board.html" title="سبورة الحصة"></iframe>
+    <iframe id="appframe" src="/#/games" title="تطبيق ER4"></iframe>
     <video id="local" playsinline autoplay muted></video>
     <div id="clickLayer"></div>
     <div id="overlay">
@@ -38,6 +40,7 @@
     </div>
     <div id="bar">
         <button id="share" type="button">شارك الشاشة</button>
+        <button id="appBtn" type="button">افتح التطبيق</button>
         <button id="boardBtn" type="button">افتح السبورة</button>
         <button id="ctlBtn" type="button">اسمح بالتحكم</button>
         <button id="mute" type="button">كتم</button>
@@ -63,7 +66,7 @@ const setState = (t) => { $('state').textContent = t; };
     }
     $('link').textContent = location.href;
     // الضيف مش محتاج زراير السبورة والتحكم
-    if (!host) { $('boardBtn').style.display = 'none'; $('ctlBtn').style.display = 'none'; $('share').style.display = 'none'; }
+    if (!host) { $('boardBtn').style.display = 'none'; $('appBtn').style.display = 'none'; $('ctlBtn').style.display = 'none'; $('share').style.display = 'none'; }
 
     let stream;
     try {
@@ -116,12 +119,16 @@ const setState = (t) => { $('state').textContent = t; };
         const y = Math.round(fy * window.innerHeight);
         const el = document.elementFromPoint(x, y);
         if (!el) return;
-        if (el.id === 'board') {
+        if (el.tagName === 'IFRAME') {
             const fr = el.getBoundingClientRect();
             const doc = el.contentDocument;
             if (!doc) return;
             const inner = doc.elementFromPoint(x - fr.left, y - fr.top);
-            if (inner) inner.click();
+            if (inner) {
+                const a = inner.closest('a,button,[role=button]');
+                const t = a || inner;
+                t.click();
+            }
             return;
         }
         el.click();
@@ -180,6 +187,15 @@ const setState = (t) => { $('state').textContent = t; };
             $('share').textContent = 'ارجع للكاميرا';
             t.addEventListener('ended', () => { shareStream = null; if (sender && cam) sender.replaceTrack(cam); $('local').srcObject = stream; $('share').textContent = 'شارك الشاشة'; });
         } catch (e) { shareStream = null; }
+    };
+
+    $('appBtn').onclick = () => {
+        const f = $('appframe');
+        const open = f.style.display === 'block';
+        f.style.display = open ? 'none' : 'block';
+        $('local').style.display = open ? '' : 'none';
+        $('appBtn').textContent = open ? 'افتح التطبيق' : 'اقفل التطبيق';
+        if (!open && !shareStream) $('share').click();
     };
 
     // السبورة: صفحة ER4 على نفس الأصل، فالدوسة تتنفذ فيها فعلًا
