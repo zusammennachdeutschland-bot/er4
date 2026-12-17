@@ -1020,7 +1020,11 @@ function MeetingPage({ students }: { students: Student[] }) {
             const r = await fetch(`${WORKER_URL}/call/new`, { method: 'POST' });
             const j = await r.json().catch(() => null);
             setBusy(false);
-            if (j && j.room) navigate(`/call/${j.room}`);
+            if (j && j.room) {
+                // مفتاح الغرفة بيتحفظ على الجهاز قبل ما ندخل، فالغرفة اللي بتتعمل من التطبيق بتفتح للمضيف على طول
+                if (j.hostKey) { try { localStorage.setItem(`er4.hostkey.${j.room}`, String(j.hostKey)); } catch { /* ignore */ } }
+                navigate(`/call/${j.room}`);
+            }
             else setErr(T('معرفتش أفتح المكالمة. جرّب تاني.'));
         })();
     };

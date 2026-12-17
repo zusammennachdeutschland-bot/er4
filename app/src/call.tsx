@@ -267,10 +267,10 @@ export function CallPage() {
     useEffect(() => {
         if (!param || param === 'new') { if (!startedRef.current) start(''); return; }
         if (!startedRef.current) {
+            // التطبيق ده بتاع صاحب الحصة: بنحاول نبقى مضيف على طول، ولو مفيش مفتاح بنطلب كود البرنامج مرة واحدة
             const k = storedKey(param);
-            if (k) { setIsHost(true); start(''); }
-            else if (appToken()) { start(''); }
-            else { setNeedName(true); setStatus('waiting'); setNote(T('اكتب اسمك عشان صاحب الحصة يعرفك')); }
+            if (k) setIsHost(true);
+            start('');
         }
     }, [param]);
 
@@ -358,9 +358,11 @@ export function CallPage() {
     if (needCode) {
         return <div className="em-call">
             <div className="em-call-gate">
-                <div className="em-call-gate-t">{T('اكتب كود المضيف مرة واحدة عشان تدخل صاحب الحصة')}</div>
-                <input className="em-input" dir="ltr" inputMode="numeric" value={hostCode} onChange={(e) => setHostCode(e.target.value)} placeholder={T('كود الدخول')} aria-label={T('كود الدخول')} onKeyDown={(e) => { if (e.key === 'Enter') unlockHost(); }} />
+                <div className="em-call-gate-t">{T('كود البرنامج (اللي بتفتح بيه التطبيق) — مش كود الغرفة')}</div>
+                <div className="em-call-note">{T('لو انت اللي بتفتح الغرفة: اعملها من تاب المكالمة ← ميتينج الآن، ومش هيتطلب منك كود.')}</div>
+                <input className="em-input" dir="ltr" inputMode="numeric" value={hostCode} onChange={(e) => setHostCode(e.target.value)} placeholder={T('كود البرنامج')} aria-label={T('كود البرنامج')} onKeyDown={(e) => { if (e.key === 'Enter') unlockHost(); }} />
                 <button type="button" className="em-btn em-sheet-primary" disabled={!hostCode.trim()} onClick={unlockHost}>{T('ادخل')}</button>
+                <button type="button" className="em-call-btn" onClick={() => { setNeedCode(false); setNeedName(true); }}>{T('ادخل كضيف بالاسم')}</button>
                 {note ? <div className="em-call-note">{note}</div> : null}
             </div>
         </div>;
