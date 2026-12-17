@@ -679,4 +679,5 @@ Object.assign(STR, {
     'الكاميرا': { de: 'Kamera', en: 'Camera' },
     'شغّل الكاميرا': { de: 'Kamera einschalten', en: 'Turn the camera on' },
     'ادخل من غير كاميرا': { de: 'Ohne Kamera beitreten', en: 'Join without a camera' },
+    'لينك بديل': { de: 'Alternativer Link', en: 'Alternative link' },
 });

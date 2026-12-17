@@ -68,6 +68,7 @@ export function CallPage() {
     const [needCode, setNeedCode] = useState(false);
     const [needName, setNeedName] = useState(false);
     const [copied, setCopied] = useState(false);
+    const [copiedAlt, setCopiedAlt] = useState(false);
 
     const wsRef = useRef<WebSocket | null>(null);
     const sendRef = useRef<((m: unknown) => void) | null>(null);
@@ -425,6 +426,7 @@ export function CallPage() {
                 {note ? <div className="em-call-note">{note}</div> : null}
                 {isHost && link ? <div className="em-call-bar">
                     <button type="button" className="em-call-btn" onClick={() => { void navigator.clipboard.writeText(link).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1800); }); }}>{copied ? T('اتنسخ') : T('انسخ لينك المكالمة')}</button>
+                    <button type="button" className="em-call-btn" onClick={() => { void navigator.clipboard.writeText(`${WORKER_URL}/call#${room}`).then(() => { setCopiedAlt(true); window.setTimeout(() => setCopiedAlt(false), 1800); }); }}>{copiedAlt ? T('اتنسخ') : T('لينك بديل')}</button>
                 </div> : null}
                 {isHost && link ? <div className="em-call-link" dir="ltr">{link}</div> : null}
             </div> : null}
