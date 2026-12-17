@@ -12,6 +12,15 @@ export const CALL_BASE = 'https://er4-ota.pages.dev/call';
 export const MAX_IN_CALL = 5;
 // STUN بس: الاتصال مباشر بين الجهازين. مفيش TURN مجاني موثوق، وده اللي بيخلي الشبكات المقفولة تفشل.
 const STUN = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }];
+// السيرفرات بتيجي من الـWorker: STUN دايمًا، وTURN لو المفتاح متظبط (الصوت والصورة مشفّرين على أي حال)
+let ICE: RTCIceServer[] = STUN;
+async function loadIce() {
+    try {
+        const r = await fetch(`${WORKER_URL}/turn`);
+        const j = (await r.json()) as { iceServers?: RTCIceServer[] };
+        if (j && Array.isArray(j.iceServers) && j.iceServers.length) ICE = j.iceServers;
+    } catch { /* بنكمل بـSTUN */ }
+}
 
 /** غرفة ثابتة لكل طالب: نفس اللينك كل حصة، مشتق من معرّف الطالب. */
 export async function studentRoom(sid: string): Promise<string> {
@@ -158,7 +167,7 @@ export function CallPage() {
             const peerFor = (pid: string, answering?: boolean) => {
                 const had = pcsRef.current.get(pid);
                 if (had) return had;
-                const pc = new RTCPeerConnection({ iceServers: STUN });
+                const pc = new RTCPeerConnection({ iceServers: ICE });
                 let sender: RTCRtpSender | null = null;
                 for (const tr of stream.getTracks()) {
                     const s = pc.addTrack(tr, stream);
@@ -173,6 +182,7 @@ export function CallPage() {
                 return entry;
             };
 
+            await loadIce();
             const ws = new WebSocket(`${WS_URL}/ws/${id}${host && key ? `?h=${encodeURIComponent(key)}` : ''}`);
             wsRef.current = ws;
             const send = (m: unknown) => { try { ws.send(JSON.stringify(m)); } catch { /* ignore */ } };

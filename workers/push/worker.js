@@ -145,6 +145,26 @@ var src_default = {
         return json({ ok: false, error: "no_key" }, 500);
       return json({ ok: true, room, hostKey: out.hostKey });
     }
+    if ((url.pathname === "/turn" || url.pathname === "/turn-credentials") && (req.method === "GET" || req.method === "POST")) {
+      const base = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
+      const id = env.TURN_KEY_ID || "";
+      const secret = env.TURN_KEY_API_TOKEN || "";
+      if (!id || !secret)
+        return json({ ok: true, turn: false, iceServers: base });
+      try {
+        const r = await fetch("https://rtc.live.cloudflare.com/v1/turn/keys/" + id + "/credentials/generate-ice-servers", {
+          method: "POST",
+          headers: { Authorization: "Bearer " + secret, "content-type": "application/json" },
+          body: JSON.stringify({ ttl: 7200 })
+        });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !Array.isArray(j.iceServers))
+          return json({ ok: true, turn: false, iceServers: base });
+        return json({ ok: true, turn: true, iceServers: base.concat(j.iceServers) });
+      } catch (e) {
+        return json({ ok: true, turn: false, iceServers: base });
+      }
+    }
     if ((url.pathname === "/call" || url.pathname === "/call/") && (req.method === "GET" || req.method === "HEAD")) {
       const page = await env.ER4_KV.get("web/call");
       if (!page)

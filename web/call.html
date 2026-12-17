@@ -87,6 +87,15 @@ const SITE = 'https://er4-ota.pages.dev';
 const WS = 'wss://er4-push.er4-mgr.workers.dev';
 // STUN بس: الاتصال مباشر بين الجهازين. مفيش TURN مجاني موثوق، وده اللي بيخلي الشبكات المقفولة تفشل.
 const STUN = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }];
+// قايمة السيرفرات بتيجي من الـWorker: STUN دايمًا، وTURN لو المفتاح متظبط عنده
+let ICE = STUN;
+async function loadIce() {
+    try {
+        const r = await fetch(WORKER + '/turn');
+        const j = await r.json();
+        if (j && Array.isArray(j.iceServers) && j.iceServers.length) ICE = j.iceServers;
+    } catch (e) { /* بنكمل بـSTUN */ }
+}
 const MAX = 5;
 const $ = (id) => document.getElementById(id);
 const setState = (t) => { $('state').textContent = t; };
@@ -193,7 +202,7 @@ function peerFor(pid, name, prole, opts) {
         return p;
     }
     const t = tile(pid, prole === 'host' ? 'صاحب الحصة' : (name || 'طالب'));
-    const pc = new RTCPeerConnection({ iceServers: STUN });
+    const pc = new RTCPeerConnection({ iceServers: ICE });
     p = { pc, name: name || '', role: prole || 'guest', t, sender: null, offered: false };
     peers.set(pid, p);
     let hasVideo = false;
@@ -371,6 +380,7 @@ async function start(name, opts) {
     $('link').textContent = isHost ? link : '';
 
     ['copyLink', 'altLink', 'memBtn', 'share', 'appBtn', 'boardBtn', 'ctlBtn'].forEach((b) => { $(b).style.display = isHost ? '' : 'none'; });
+    await loadIce();
 
     // الاتصال والطلب بيتبعتوا الأول، والكاميرا بتجيلها بعد كده — عشان الموافقة ماتستناش إذن الكاميرا
     ws = new WebSocket(WS + '/ws/' + id + (isHost && hostKey ? '?h=' + encodeURIComponent(hostKey) : ''));
