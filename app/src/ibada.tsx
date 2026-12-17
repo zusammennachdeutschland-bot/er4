@@ -180,9 +180,11 @@ export const ADHAN_VOICES: AdhanVoice[] = [
     { id: 'v3', file: 'adhan/v3.mp3', secs: 86, ar: 'آذان قصير', de: 'Kurzer Adhan', credit: 'Aaqib Azeez (CC BY-SA 4.0)' }, // commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3
     // أذان الفجر: مشاري راشد العفاسي، فيه «الصلاة خير من النوم» في مكانها (عماد سمعها وأكدها ٩ ديسمبر ٢٠٢٦).
     // المصدر: https://archive.org/details/adhan.notifications (Mishary_Rashid_al_Afasy_Fajr_Adhan.mp3) — الترخيص على صفحة المصدر: Public Domain Mark 1.0.
-    // 56k mono جوه الـAPK في res/raw/adhan_v4.mp3، وبيتختار تلقائيًا لأذان الفجر بس.
-    // fajrOnly: التسجيل ده فيه «الصلاة خير من النوم» وهي بتتقال في الفجر بس، فمينفعش يتشغل في أي صلاة تانية.
-    { id: 'v4', file: 'adhan/v4.mp3', secs: 188, ar: 'أذان — مشاري العفاسي', de: 'Adhan — Mishary al-Afasy', credit: 'Mishary Rashid al-Afasy (Public Domain Mark 1.0)' },
+    // 56k mono جوه الـAPK في res/raw/adhan_v4.mp3.
+    // عماد بلّغ ١٧ ديسمبر إن الظهر والعصر والمغرب والعشاء لسه بيقولوا «الصلاة خير من النوم»، والتسجيل ده هو
+    // اللي كان شغال عليهم، فهو أذان فجر كامل وفيه الجملة. عشان كده بقى fajrOnly زي v1، والافتراضي
+    // لباقي الصلوات بقى v2 (أذان عادي من غير الجملة).
+    { id: 'v4', file: 'adhan/v4.mp3', secs: 188, ar: 'أذان الفجر — مشاري العفاسي', de: 'Fajr-Adhan — Mishary al-Afasy', credit: 'Mishary Rashid al-Afasy (Public Domain Mark 1.0)', fajrOnly: true },
 ];
 const voiceById = (id: string): AdhanVoice => ADHAN_VOICES.find((v) => v.id === id) ?? ADHAN_VOICES[0];
 
@@ -198,7 +200,7 @@ const readLS = (k: string, d: string): string => { try { const v = JSON.parse(lo
 // صوت الصلوات العادية: لو المحفوظ على الجهاز صوت مخصص للفجر (فيه «الصلاة خير من النوم») بنرجّعه للصوت الأساسي،
 // عشان الفجر بس هو اللي يتقال فيه السطر ده. بيحصل على الجهاز اللي عنده الاختيار القديم من غير ما يفتح الإعدادات.
 const isFajrOnly = (id: string): boolean => ADHAN_VOICES.some((v) => v.id === id && v.fajrOnly);
-export const adhanVoice = (): string => { const id = readLS('er4.adhan.voice', 'v4'); return isFajrOnly(id) ? 'v4' : id; };
+export const adhanVoice = (): string => { const id = readLS('er4.adhan.voice', 'v2'); return isFajrOnly(id) ? 'v2' : id; };
 export const adhanVoiceFajr = (): string => {
     const id = readLS('er4.adhan.voice.fajr', 'v1');
     // تصحيح مرة واحدة بعد تبديل التسجيلين: النسخ القديمة كانت بتحفظ v4 كافتراضي للفجر، وv4 بقى التسجيل العادي.
@@ -212,7 +214,7 @@ export const adhanVoiceFajr = (): string => {
 const channelFor = (key: string): string => {
     const pickId = key === 'fajr' ? (adhanVoiceFajr() || adhanVoice()) : adhanVoice();
     // حماية أخيرة: صوت الفجر مايتشغلش في صلاة تانية ولا بالغلط.
-    const id = key === 'fajr' ? pickId : (isFajrOnly(pickId) ? 'v4' : pickId);
+    const id = key === 'fajr' ? pickId : (isFajrOnly(pickId) ? 'v2' : pickId);
     // صوت خاص من المستخدم مبيقدرش يبقى صوت قناة إشعار (لازم ملف مدمج في الـAPK) — القناة العادية بصوت النظام.
     if (!ADHAN_VOICES.some((v) => v.id === id)) return 'adhan';
     return `adhan3_${id}`;
@@ -256,7 +258,7 @@ export async function testAdhan(): Promise<string> {
 type AdhanNative = { schedule(o: { items: { at: number; key: string; voice: string }[] }): Promise<unknown>; cancel(): Promise<unknown>; test(o: { voice: string }): Promise<unknown>; preview(o: { voice: string }): Promise<unknown>; stopPreview(): Promise<unknown>; status(): Promise<{ on: boolean; next: number; notif: boolean; fullScreen: boolean }> };
 const AdhanN = registerPlugin<AdhanNative>('Adhan');
 const hasAdhanNative = (): boolean => isNative && Capacitor.isPluginAvailable('Adhan');
-const nativeVoice = (key: string): string => { const id = key === 'fajr' ? (adhanVoiceFajr() || adhanVoice()) : adhanVoice(); return ADHAN_VOICES.some((v) => v.id === id) ? id : 'v4'; };
+const nativeVoice = (key: string): string => { const id = key === 'fajr' ? (adhanVoiceFajr() || adhanVoice()) : adhanVoice(); return ADHAN_VOICES.some((v) => v.id === id) ? id : 'v2'; };
 
 /** Schedules the next 4 days of adhan alerts as local notifications (works offline). The APK with the native adhan sound plays the recording; plain notification otherwise. */
 export async function syncAdhan(on: boolean): Promise<void> {
@@ -269,7 +271,7 @@ export async function syncAdhan(on: boolean): Promise<void> {
     if (!perm || perm.display !== 'granted') return;
     if (hasAdhanNative()) {
         // native alarm path: plays on the alarm stream and shows the full-screen card
-        await AdhanN.schedule({ items: upcomingPrayers(Date.now(), 4).map((x) => { const v = nativeVoice(x.key); return { at: x.at, key: x.key, voice: x.key !== 'fajr' && v === 'v1' ? 'v4' : v }; }) }).catch(() => undefined);
+        await AdhanN.schedule({ items: upcomingPrayers(Date.now(), 4).map((x) => { const v = nativeVoice(x.key); return { at: x.at, key: x.key, voice: x.key !== 'fajr' && (v === 'v1' || v === 'v4') ? 'v2' : v }; }) }).catch(() => undefined);
         return;
     }
     const channelsOk = await ensureAdhanChannels();
@@ -285,9 +287,9 @@ export async function syncAdhan(on: boolean): Promise<void> {
 /** اختيار صوت المؤذن: قائمة بزرار تشغيل للتجربة، «أضف صوت» من الموبايل (نسخة عماد بس، بيتخزن على الجهاز)، واختيار منفصل لأذان الفجر. */
 type VoiceEntry = { id: string; label: string; secs: number; file?: string; custom?: boolean };
 function AdhanVoicePicker() {
-    const [voice, setVoice] = useLocalState<string>('er4.adhan.voice', 'v4');
+    const [voice, setVoice] = useLocalState<string>('er4.adhan.voice', 'v2');
     // اختيار قديم كان ممكن يكون صوت الفجر — بنصلحه أول ما الشاشة تفتح.
-    useEffect(() => { if (isFajrOnly(voice)) { setVoice('v4'); void syncAdhan(true); } /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [voice]);
+    useEffect(() => { if (isFajrOnly(voice)) { setVoice('v2'); void syncAdhan(true); } /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [voice]);
     // الافتراضي لأذان الفجر: تسجيل العفاسي اللي فيه «الصلاة خير من النوم» (v4)، وباقي الصلوات على الصوت الأساسي.
     const [fajrVoice, setFajrVoice] = useLocalState<string>('er4.adhan.voice.fajr', 'v1');
     // تبديل التسجيلين (١٢ ديسمبر): الافتراضي القديم للفجر كان v4، وv4 بقى التسجيل العادي لباقي الصلوات. تصحيح مرة واحدة.
@@ -330,7 +332,7 @@ function AdhanVoicePicker() {
         if (v.custom) {
             void idbGet(`custom:${v.id}`).then((b) => { if (b) playUrl(v.id, URL.createObjectURL(b), true); });
         } else {
-            playUrl(v.id, `${import.meta.env.BASE_URL}${v.file ?? 'adhan/v1.mp3'}`, false);
+            playUrl(v.id, `${import.meta.env.BASE_URL}${v.file ?? 'adhan/v2.mp3'}`, false);
         }
     };
     const addFile = (f: File) => {
@@ -355,7 +357,7 @@ function AdhanVoicePicker() {
         stop();
         void idbDel(`custom:${v.id}`);
         setCustom(custom.filter((x) => x.id !== v.id));
-        if (voice === v.id) setVoice('v1');
+        if (voice === v.id) setVoice('v2');
         if (fajrVoice === v.id) setFajrVoice('');
     };
     const [testMsg, setTestMsg] = useState('');

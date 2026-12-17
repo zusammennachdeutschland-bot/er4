@@ -37,7 +37,8 @@ public class AdhanService extends Service {
         String key = intent != null && intent.getStringExtra("key") != null ? intent.getStringExtra("key") : "asr";
         String voice = intent != null && intent.getStringExtra("voice") != null ? intent.getStringExtra("voice") : "v1";
         // صوت الفجر فيه «الصلاة خير من النوم» — مايتشغلش في صلاة تانية بأي حال.
-        if (!"fajr".equals(key) && ("v1".equals(voice) || "adhan_v1".equals(voice))) voice = "v4";
+        // v1 و v4 تسجيلات فجر فيها «الصلاة خير من النوم» — مايشتغلوش في صلاة تانية بأي حال.
+        if (!"fajr".equals(key) && ("v1".equals(voice) || "adhan_v1".equals(voice) || "v4".equals(voice) || "adhan_v4".equals(voice))) voice = "v2";
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CH) == null) {
             NotificationChannel ch = new NotificationChannel(CH, "الأذان", NotificationManager.IMPORTANCE_HIGH);
@@ -75,7 +76,7 @@ public class AdhanService extends Service {
         if (vs != null) { vs.close(); vs = null; }
         release();
         int res = getResources().getIdentifier("adhan_" + voice, "raw", getPackageName());
-        if (res == 0) res = getResources().getIdentifier("adhan_v1", "raw", getPackageName());
+        if (res == 0) res = getResources().getIdentifier("adhan_v2", "raw", getPackageName());
         if (res == 0) { finish(); return; }
         am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         try {

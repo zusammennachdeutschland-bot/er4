@@ -27,7 +27,7 @@ public class AdhanPlugin extends Plugin {
         stopPreview();
         Context c = getContext();
         int res = c.getResources().getIdentifier("adhan_" + voice, "raw", c.getPackageName());
-        if (res == 0) res = c.getResources().getIdentifier("adhan_v1", "raw", c.getPackageName());
+        if (res == 0) res = c.getResources().getIdentifier("adhan_v2", "raw", c.getPackageName());
         if (res == 0) { call.reject("no adhan sound"); return; }
         AudioAttributes attrs = new AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ALARM)
