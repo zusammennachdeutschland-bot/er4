@@ -63,8 +63,12 @@ jobs:
           VITE_BUILD_ID: ${{ steps.version.outputs.name }}
         run: npm run build
 
+      - name: Set the desktop version
+        shell: bash
+        run: npm version --no-git-tag-version --allow-same-version ${{ steps.version.outputs.name }}
+
       - name: Package the Windows installer
-        run: npx electron-builder --win nsis --publish never -c.extraMetadata.version=${{ steps.version.outputs.name }}
+        run: npx electron-builder --win nsis --publish never
 
       - name: Checksum and size
         id: artifact
