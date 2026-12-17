@@ -1,6 +1,19 @@
-# ER4 Android source | 1.14.339 (version code 298)
+# ER4 Android source | 1.14.349 (version code 308)
 
 The native project is in `android/`. It includes the Gradle wrapper, manifest, Java sources, Android resources and audio, Capacitor configuration, and the packaged web assets in `android/app/src/main/assets/public/`. The editable web sources are in `src/` and `public/`, with a lockfile, Vite configuration and build scripts. No signing keys, passwords, API keys, private account data, dependency caches or build outputs are shipped.
+
+## Release checklist (do this with every release)
+
+Two numbers in `android/app/build.gradle` and the first line of this file must match the version being
+released, or the repository reads as an older release than the code it holds:
+
+- `versionName` = the released version, e.g. `1.14.349`.
+- `versionCode` = the patch number minus 41, e.g. `1.14.349` -> `308`, `1.14.350` -> `309`. It has to
+  increase with every release the phone can install.
+- The first line of this file: `# ER4 Android source | <versionName> (version code <versionCode>)`.
+
+The web bundle's own version comes from `VITE_BUILD_ID` at build time, so a build can be newer than
+these markers; that is exactly what this checklist prevents from being committed.
 
 ## Build locally
 
