@@ -1631,3 +1631,5 @@ a.em-setrow .em-setrow-side { color: var(--accent); font-size: 13px; font-weight
 .em-call-note{font-size:13.5px;line-height:1.6;max-width:34ch;opacity:.85}
 .em-call-link{font-size:12px;opacity:.6;word-break:break-all;max-width:34ch}
 .em-call-allow{min-height:46px;padding:0 22px;border-radius:23px;font-weight:800}
+.em-call-bar{position:absolute;inset-inline:0;bottom:16px;display:flex;justify-content:center;gap:10px;z-index:2}
+.em-call-btn{min-height:46px;padding:0 20px;border-radius:23px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:14.5px;font-weight:700;backdrop-filter:blur(6px)}

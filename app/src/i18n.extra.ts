@@ -1,6 +1,8 @@
 import { STR } from './i18n.dict';
 import { PUBLIC_SHARE } from './variant';
 Object.assign(STR, {
+    'شارك الشاشة': { de: 'Bildschirm teilen', en: 'Share screen' },
+    'ارجع للكاميرا': { de: 'Zurück zur Kamera', en: 'Back to camera' },
     'في حد طالب يدخل الحصة': { de: 'Jemand möchte dem Unterricht beitreten', en: 'Someone is asking to join' },
     'اسمح بالدخول': { de: 'Zutritt erlauben', en: 'Allow to join' },
     'مكالمة فيديو': { de: 'Videoanruf', en: 'Video call' },

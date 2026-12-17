@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>مكالمة ER4</title>
+<style>
+    html, body { margin: 0; height: 100%; background: #0b0f14; color: #eef1f6; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    #stage { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+    #remote { width: 100%; height: 100%; object-fit: cover; background: #0b0f14; }
+    #local { position: absolute; inset-inline-end: 12px; bottom: 12px; width: 26%; max-width: 150px; aspect-ratio: 3/4; object-fit: cover; border-radius: 14px; border: 2px solid rgba(255,255,255,.35); box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+    #overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: linear-gradient(180deg, rgba(11,15,20,.55), rgba(11,15,20,.9)); }
+    #state { font-size: 17px; font-weight: 700; }
+    #note { font-size: 13.5px; line-height: 1.6; max-width: 34ch; opacity: .85; }
+    #link { font-size: 12px; opacity: .6; word-break: break-all; max-width: 34ch; direction: ltr; }
+    #allow { display: none; min-height: 48px; padding: 0 22px; border-radius: 24px; border: 0; background: #12b981; color: #04231a; font-size: 15px; font-weight: 800; }
+    #bar { position: absolute; inset-inline: 0; bottom: 0; display: none; justify-content: center; gap: 10px; padding: 14px; }
+    #bar button { min-height: 46px; padding: 0 18px; border-radius: 23px; border: 0; font-size: 15px; font-weight: 700; }
+    #end { background: #e5484d; color: #fff; }
+    #share { background: rgba(255,255,255,.14); color: #fff; }
+    #mute { background: rgba(255,255,255,.14); color: #fff; }
+</style>
+</head>
+<body>
+<div id="stage">
+    <video id="remote" playsinline autoplay></video>
+    <video id="local" playsinline autoplay muted></video>
+    <div id="overlay">
+        <div id="state">بنجهّز المكالمة…</div>
+        <div id="note"></div>
+        <button id="allow" type="button">اسمح بالدخول</button>
+        <div id="link"></div>
+    </div>
+    <div id="bar"><button id="share" type="button">شارك الشاشة</button><button id="mute" type="button">كتم</button><button id="end" type="button">إنهاء</button></div>
+</div>
+<script>
+const WORKER = 'https://er4-push.er4-mgr.workers.dev';
+const WS = 'wss://er4-push.er4-mgr.workers.dev';
+const STUN = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }];
+const $ = (id) => document.getElementById(id);
+const setState = (t) => { $('state').textContent = t; };
+
+(async () => {
+    let id = (location.hash || '').replace('#', '').trim();
+    const host = !id;
+    if (host) {
+        const r = await fetch(WORKER + '/call/new', { method: 'POST' });
+        const j = await r.json().catch(() => null);
+        if (!j || !j.room) { setState('معرفتش أفتح مكالمة'); $('note').textContent = 'جرّب تحديث الصفحة.'; return; }
+        id = j.room;
+        history.replaceState(null, '', '#' + id);
+    }
+    $('link').textContent = location.href;
+
+    let stream;
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true });
+    } catch (e) {
+        setState('محتاج إذن الكاميرا والميكروفون');
+        $('note').textContent = 'من إعدادات المتصفح، اسمح للموقع بالكاميرا والميكروفون وبعدين افتح اللينك تاني.';
+        return;
+    }
+    $('local').srcObject = stream;
+    $('local').play().catch(() => {});
+
+    const pc = new RTCPeerConnection({ iceServers: STUN });
+    for (const tr of stream.getTracks()) pc.addTrack(tr, stream);
+    pc.ontrack = (ev) => { if (ev.streams[0]) { $('remote').srcObject = ev.streams[0]; $('remote').play().catch(() => {}); } };
+    pc.onconnectionstatechange = () => {
+        const s = pc.connectionState;
+        if (s === 'connected') { $('overlay').style.display = 'none'; $('bar').style.display = 'flex'; }
+        else if (s === 'failed') { setState('الاتصال اتقطع'); $('note').textContent = 'افتح اللينك تاني.'; }
+    };
+
+    const ws = new WebSocket(WS + '/ws/' + id);
+    const send = (m) => { try { ws.send(JSON.stringify(m)); } catch (e) {} };
+    pc.onicecandidate = (ev) => { if (ev.candidate) send({ t: 'cand', c: ev.candidate.toJSON() }); };
+
+    // المضيف مش بيفتح الكاميرا للطالب غير لما يدوس "اسمح بالدخول".
+    const approve = async () => {
+        $('allow').style.display = 'none';
+        setState('بيوصل…');
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        send({ t: 'offer', sdp: offer.sdp });
+    };
+    $('allow').onclick = () => { void approve(); };
+
+    ws.onopen = () => {
+        if (!host) { setState('مستني موافقة صاحب الحصة'); send({ t: 'hello' }); return; }
+        setState('مستني الطالب يفتح اللينك');
+    };
+    ws.onmessage = async (ev) => {
+        let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+        if (m.t === 'hello') {
+            if (host) { setState('في حد طالب يدخل الحصة'); $('note').textContent = 'لو ده طالبك، اسمح له بالدخول.'; $('allow').style.display = 'inline-block'; }
+        } else if (m.t === 'offer' && !host) {
+            await pc.setRemoteDescription({ type: 'offer', sdp: String(m.sdp || '') });
+            const ans = await pc.createAnswer();
+            await pc.setLocalDescription(ans);
+            send({ t: 'answer', sdp: ans.sdp });
+            setState('بيوصل…');
+        } else if (m.t === 'answer' && host) await pc.setRemoteDescription({ type: 'answer', sdp: String(m.sdp || '') });
+        else if (m.t === 'cand' && m.c) { try { await pc.addIceCandidate(m.c); } catch (e) {} }
+    };
+
+    // مشاركة الشاشة: بنبدّل مسار الفيديو في نفس الاتصال فالمكالمة ما تتقطعش
+    let sender = null;
+    pc.getSenders().forEach((x) => { if (x.track && x.track.kind === 'video') sender = x; });
+    const cam = stream.getVideoTracks()[0];
+    let shareStream = null;
+    $('share').onclick = async () => {
+        if (shareStream) {
+            shareStream.getTracks().forEach((t) => t.stop());
+            shareStream = null;
+            if (sender && cam) await sender.replaceTrack(cam);
+            $('local').srcObject = stream;
+            $('share').textContent = 'شارك الشاشة';
+            return;
+        }
+        try {
+            shareStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 15 } });
+            const t = shareStream.getVideoTracks()[0];
+            if (sender && t) await sender.replaceTrack(t);
+            $('local').srcObject = shareStream;
+            $('share').textContent = 'ارجع للكاميرا';
+            t.addEventListener('ended', () => { shareStream = null; if (sender && cam) sender.replaceTrack(cam); $('local').srcObject = stream; $('share').textContent = 'شارك الشاشة'; });
+        } catch (e) { shareStream = null; }
+    };
+
+    let muted = false;
+    $('mute').onclick = () => { muted = !muted; stream.getAudioTracks().forEach((t) => { t.enabled = !muted; }); $('mute').textContent = muted ? 'إلغاء الكتم' : 'كتم'; };
+    $('end').onclick = () => { try { ws.close(); } catch (e) {} try { pc.close(); } catch (e) {} stream.getTracks().forEach((t) => t.stop()); setState('انتهت المكالمة'); $('overlay').style.display = 'flex'; $('bar').style.display = 'none'; };
+})();
+</script>
+</body>
+</html>

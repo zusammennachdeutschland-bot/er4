@@ -15,6 +15,11 @@ export function CallPage() {
     const [note, setNote] = useState('');
     const [room, setRoom] = useState(param && param !== 'new' ? param : '');
     const [ask, setAsk] = useState(false);
+    const [sharing, setSharing] = useState(false);
+    const streamRef = useRef<MediaStream | null>(null);
+    const camTrackRef = useRef<MediaStreamTrack | null>(null);
+    const senderRef = useRef<RTCRtpSender | null>(null);
+    const shareRef = useRef<MediaStream | null>(null);
     const localRef = useRef<HTMLVideoElement | null>(null);
     const remoteRef = useRef<HTMLVideoElement | null>(null);
     const pcRef = useRef<RTCPeerConnection | null>(null);
@@ -49,6 +54,9 @@ export function CallPage() {
             pc = new RTCPeerConnection({ iceServers: STUN });
             pcRef.current = pc;
             for (const tr of stream.getTracks()) pc.addTrack(tr, stream);
+            streamRef.current = stream;
+            camTrackRef.current = stream.getVideoTracks()[0] ?? null;
+            senderRef.current = pc.getSenders().find((x) => x.track && x.track.kind === 'video') ?? null;
             pc.ontrack = (ev) => {
                 if (remoteRef.current && ev.streams[0]) {
                     remoteRef.current.srcObject = ev.streams[0];
@@ -102,6 +110,33 @@ export function CallPage() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+    // مشاركة الشاشة: بنبدّل مسار الفيديو في نفس الاتصال (replaceTrack) فالمكالمة ما تتقطعش،
+    // ولما نقفل المشاركة بنرجّع الكاميرا تاني.
+    const startShare = () => {
+        void (async () => {
+            try {
+                const ds = await (navigator.mediaDevices as MediaDevices & { getDisplayMedia: (c?: unknown) => Promise<MediaStream> }).getDisplayMedia({ video: { frameRate: 15 } });
+                const t = ds.getVideoTracks()[0];
+                if (!t || !senderRef.current) return;
+                shareRef.current = ds;
+                t.addEventListener('ended', () => { stopShare(); });
+                await senderRef.current.replaceTrack(t);
+                if (localRef.current) { localRef.current.srcObject = ds; void localRef.current.play().catch(() => undefined); }
+                setSharing(true);
+            } catch { /* المستخدم قفل نافذة الاختيار */ }
+        })();
+    };
+    const stopShare = () => {
+        shareRef.current?.getTracks().forEach((t) => t.stop());
+        shareRef.current = null;
+        const cam = camTrackRef.current;
+        if (cam && senderRef.current) void senderRef.current.replaceTrack(cam);
+        if (localRef.current && streamRef.current) {
+            localRef.current.srcObject = streamRef.current;
+            void localRef.current.play().catch(() => undefined);
+        }
+        setSharing(false);
+    };
     const approve = () => {
         setAsk(false);
         setState('connecting');
@@ -120,6 +155,9 @@ export function CallPage() {
         <div className="em-call-stage">
             <video ref={remoteRef} className="em-call-remote" playsInline autoPlay />
             <video ref={localRef} className="em-call-local" playsInline autoPlay muted />
+            {state === 'live' ? <div className="em-call-bar">
+                <button type="button" className="em-call-btn" onClick={() => { if (sharing) stopShare(); else startShare(); }}>{sharing ? T('ارجع للكاميرا') : T('شارك الشاشة')}</button>
+            </div> : null}
             {state !== 'live' ? <div className="em-call-overlay">
                 <div className="em-call-state">{ask ? T('في حد طالب يدخل الحصة') : label}</div>
                 {ask ? <button type="button" className="em-btn em-sheet-primary em-call-allow" onClick={approve}>{T('اسمح بالدخول')}</button> : null}
