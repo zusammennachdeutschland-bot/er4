@@ -161,8 +161,8 @@ jobs:
           VITE_OTA_BASE: https://er4-ota.pages.dev
         run: npm run build
 
-      - name: Copy the bundle into the Android project
-        run: npx cap copy android
+      - name: Sync the bundle and the plugins into the Android project
+        run: npx cap sync android
 
       - name: Write the signing material
         env:
