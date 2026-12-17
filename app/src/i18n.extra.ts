@@ -1,6 +1,10 @@
 import { STR } from './i18n.dict';
 import { PUBLIC_SHARE } from './variant';
 Object.assign(STR, {
+    'افتح السبورة': { de: 'Tafel öffnen', en: 'Open the board' },
+    'اقفل السبورة': { de: 'Tafel schließen', en: 'Close the board' },
+    'اسمح بالتحكم': { de: 'Steuerung erlauben', en: 'Allow control' },
+    'اقفل التحكم': { de: 'Steuerung sperren', en: 'Stop control' },
     'شارك الشاشة': { de: 'Bildschirm teilen', en: 'Share screen' },
     'ارجع للكاميرا': { de: 'Zurück zur Kamera', en: 'Back to camera' },
     'في حد طالب يدخل الحصة': { de: 'Jemand möchte dem Unterricht beitreten', en: 'Someone is asking to join' },
