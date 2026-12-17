@@ -6,6 +6,14 @@ compatibility_date = "2026-11-25"
 binding = "ER4_KV"
 id = "d46e56234c0740438bf6d064cb1a542e"
 
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
+
 [vars]
 GOOGLE_CLIENT_ID = "480572523879-u5bcoss2ih7maqjloq4igmomkh5ct5qe.apps.googleusercontent.com"
 OWNER_EMAIL = "remad301@gmail.com"

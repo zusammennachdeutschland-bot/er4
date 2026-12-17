@@ -15,6 +15,7 @@ import { WortspielPage } from './games/WortspielPage';
 import { GUEST, HAS_LOCAL_DATA, OWNER, PUBLIC_SHARE } from './variant';
 import { HomeHomeworkCard, PortalPage, intlNum, pushReport, studentPortalLink, rotatePortalLink, revokePortalStudent } from './portal';
 import { FeedPage, HomeFeedCard } from './feed';
+import { CallPage } from './call';
 import { CertsPage, HomeCertsCard } from './certs';
 import { ParentReportPage } from './parentReport';
 import { HomeSchoolCard, SchoolPage } from './school';
@@ -51,7 +52,9 @@ type Grade = { id: string; studentId: string; exam: string; score: number; outOf
 type Payment = { id: string; studentId: string; month: string; amount: number; paid: boolean; paidDue?: number; reconDone?: boolean; reconPrevPaid?: boolean };
 type GroupPayment = { id: string; groupId: string; month: string; paid: boolean; amount?: number; lessonKeys?: string[] };
 type Waiver = { id: string; studentId: string; month: string; amount: number; at: string };
-type Data = { course?: Record<string, import('./course').CourseRec>; students: Student[]; groups: GroupT[]; sessions: Session[]; homework: Homework[]; grades: Grade[]; payments: Payment[]; groupPayments?: GroupPayment[]; waivers?: Waiver[]; certs?: CertRec[]; periods?: SchoolData['periods']; lessons?: SchoolData['lessons']; staff?: StaffData['staff']; staffDays?: StaffData['staffDays']; complaints?: StaffData['complaints'] };
+// ملاحظة حرة على الطالب: نص ووقت، بتفضل في ملفه وبتنمسح لوحده. تدبير أستاذ شخصي، مش داخل تقرير ولي الأمر.
+type NoteRec = { id: string; sid: string; at: string; text: string };
+type Data = { course?: Record<string, import('./course').CourseRec>; students: Student[]; groups: GroupT[]; sessions: Session[]; homework: Homework[]; grades: Grade[]; payments: Payment[]; groupPayments?: GroupPayment[]; waivers?: Waiver[]; notes?: NoteRec[]; certs?: CertRec[]; periods?: SchoolData['periods']; lessons?: SchoolData['lessons']; staff?: StaffData['staff']; staffDays?: StaffData['staffDays']; complaints?: StaffData['complaints'] };
 
 // Fresh installations have no seed data. Existing local data is loaded by useLocalState.
 const REAL: Data = { groups: [], students: [], sessions: [], homework: [], grades: [], payments: [] };
@@ -572,6 +575,16 @@ function LessonSheet({ s, groups, students, state, setState, reminders, setRemin
                         </button>;
                     })}
                 </div>
+            </div> : null}
+            {onl ? <div className="em-sheet-row em-zoom-row">
+                <span className="em-sheet-row-label">{T('مكالمة فيديو')}</span>
+                {st?.call
+                    ? <>
+                        <a className="em-chip em-zoom-link" dir="ltr" href={`#/call/${st.call}`} target="_blank" rel="noopener noreferrer">{`#/call/${st.call}`}</a>
+                        <CopyButton text={`${location.origin}${location.pathname}#/call/${st.call}`} label={<Ic n="copy" s={15} />} aria={T('انسخ لينك المكالمة')} />
+                        <button type="button" className="em-ghost em-zoom-new" onClick={() => { setState((p) => ({ ...p, [key]: { ...p[key], call: undefined } })); }}>{T('مكالمة جديدة')}</button>
+                    </>
+                    : <button type="button" className="em-ghost em-zoom-new" onClick={() => { void (async () => { const r = await fetch(`${WORKER_URL}/call/new`, { method: 'POST' }); const j = await r.json().catch(() => null); if (j && j.room) setState((p) => ({ ...p, [key]: { ...p[key], call: String(j.room) } })); })(); }}>{T('اعمل لينك مكالمة')}</button>}
             </div> : null}
             {onl ? <div className="em-sheet-row em-zoom-row">
                 <span className="em-sheet-row-label">{T('لينك زوم')}</span>
@@ -1275,7 +1288,30 @@ function Students({ data, update, ready, onSelect }: { data: Data; update: (fn: 
     </>;
 }
 
-function StudentProfile({ data, id, onSelect, schedule, state }: { data: Data; id: string; onSelect: (id: string) => void; schedule: Schedule | null; state: SessionStateMap }) {
+// ملاحظات الطالب: سطور حرة بتتحفظ مع بياناته وبتظهر في ملفه بس، من الأحدث للأقدم.
+function StudentNotes({ sid, notes, update }: { sid: string; notes: NoteRec[]; update: (fn: (d: Data) => Data) => void }) {
+    const [text, setText] = useState('');
+    const mine = notes.filter((n) => n.sid === sid).sort((a, b) => (a.at === b.at ? 0 : a.at < b.at ? 1 : -1));
+    const add = () => {
+        const t = text.trim();
+        if (!t) return;
+        update((d) => ({ ...d, notes: [...(d.notes ?? []), { id: uid(), sid, at: new Date().toISOString(), text: t }] }));
+        setText('');
+    };
+    const del = (nid: string) => update((d) => ({ ...d, notes: (d.notes ?? []).filter((n) => n.id !== nid) }));
+    return <div className="em-notes">
+        <div className="em-sheet-row-label">{T('ملاحظات')}</div>
+        <div className="em-notes-new">
+            <input className="em-input" value={text} onChange={(e) => setText(e.target.value)} placeholder={T('اكتب ملاحظة عن الطالب')} aria-label={T('ملاحظة جديدة')} onKeyDown={(e) => { if (e.key === 'Enter') add(); }} />
+            <FileButton variant="primary" disabled={!text.trim()} onClick={add}>{T('حفظ')}</FileButton>
+        </div>
+        {mine.length === 0 ? <Caption>{T('مفيش ملاحظات لسه.')}</Caption> : mine.map((n) => <div key={n.id} className="em-note">
+            <div className="em-note-head"><bdi>{reportDate(n.at.slice(0, 10))}</bdi><button type="button" className="em-ghost em-note-x" aria-label={T('امسح الملاحظة')} onClick={() => del(n.id)}>{E('274c')}</button></div>
+            <div className="em-note-body">{n.text}</div>
+        </div>)}
+    </div>;
+}
+function StudentProfile({ data, id, onSelect, schedule, state, update }: { data: Data; id: string; onSelect: (id: string) => void; schedule: Schedule | null; state: SessionStateMap; update: (fn: (d: Data) => Data) => void }) {
     const navigate = useNavigate();
     const student = studentOf(data, id);
     if (!student) {
@@ -1318,6 +1354,7 @@ function StudentProfile({ data, id, onSelect, schedule, state }: { data: Data; i
                 <Stat num={money.paid > 0 ? <bdi>{pounds(money.paid)}</bdi> : '—'} label={T('اتحصل منه (الإجمالي)')} />
                 <Stat num={money.owed > 0 ? <bdi>{pounds(money.owed)}</bdi> : money.groupScope ? '—' : <bdi>{pounds(0)}</bdi>} label={T('فاضل عليه (الإجمالي)')} />
             </div>
+            <StudentNotes sid={student.id} notes={data.notes ?? []} update={update} />
             {money.groupScope ? <Caption>{T('المجموعة دي بتتحصل كلها مرة واحدة، فالفاضل عليها بيتحسب على المجموعة في صفحة المدفوعات.')}</Caption> : null}
 
         </Group>
@@ -4259,7 +4296,7 @@ export function App() {
         <Routes>
             <Route path="/" element={<Home ready={saved.ready} onEditGroup={setEditGroupId} migr={migr} setMigr={setMigr} plan={pricePlan} setPlan={setPricePlan} update={update} data={data} schedule={effectiveSchedule} reminders={reminders} setReminders={setReminders} sessionState={sessionState} setSessionState={setSessionState} checksOn={checksOn} setChecksOn={setChecksOn} />} />
             <Route path="/students" element={<><Students {...routeProps} onSelect={setSelectedStudent} /><Groups {...routeProps} editRequest={editGroupId} onEditHandled={() => setEditGroupId('')} /></>} />
-            <Route path="/student" element={<StudentProfile data={data} id={selectedStudent} onSelect={setSelectedStudent} schedule={effectiveSchedule} state={sessionState} />} />
+            <Route path="/student" element={<StudentProfile data={data} id={selectedStudent} onSelect={setSelectedStudent} schedule={effectiveSchedule} state={sessionState} update={update} />} />
             <Route path="/groups" element={<Navigate to="/students" replace />} />
             <Route path="/search" element={<SearchPage data={data} onPickStudent={(id) => { setSelectedStudent(id); navigate('/student'); }} onPickGroup={(id) => { setEditGroupId(id); navigate('/students'); }} />} />
             <Route path="/payments" element={<Navigate to="/" replace />} />
@@ -4280,6 +4317,7 @@ export function App() {
             {<Route path="/course" element={<CoursePage students={data.students} course={data.course} onCourse={(sid, rec) => update((d) => ({ ...d, course: { ...(d.course ?? {}), [sid]: rec } }))} />} />}
             <Route path="/portal/:gid?" element={<PortalRoute students={data.students} groups={data.groups} />} />
             <Route path="/quiet" element={<QuietPage />} />
+            <Route path="/call/:room" element={<CallPage />} />
             <Route path="/ibada" element={<IbadaPage duaSlot={<><DuaSettings /><AdhkarSettings /><AyahSettings /></>} duaMore={<><AdhkarReminder />{GUEST ? null : <AyahToolsCard />}</>} />} />
             <Route path="/backup" element={<div className="em-set2">
                 <Link to="/settings" className="em-ghost">{T('رجوع')}</Link>

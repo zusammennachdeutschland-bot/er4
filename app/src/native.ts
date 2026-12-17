@@ -20,7 +20,7 @@ export type ReminderMap = Record<string, number>;
 export const sessionKey = (s: Pick<RealSession, 'd' | 'name' | 'start'>): string => `${s.d}|${s.name}|${s.start}`;
 
 /** Per-session close-out state: did it happen, was it paid. Keyed by sessionKey. */
-export type SessionStateMap = Record<string, { st?: 'done' | 'cancelled' | 'running'; paid?: boolean; zoom?: string }>;
+export type SessionStateMap = Record<string, { st?: 'done' | 'cancelled' | 'running'; paid?: boolean; zoom?: string; call?: string }>;
 
 const toAr = (n: number | string) => String(n); // أرقام لاتينية زي باقي التطبيق
 

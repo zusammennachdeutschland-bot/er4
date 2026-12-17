@@ -1180,6 +1180,13 @@ button.ib-tr-chk{padding:0;background:transparent;cursor:pointer;position:relati
 .em-sheet-msgs .em-wa-wrap{display:flex;flex-direction:column}
 .em-sheet-msgs .em-wa-list{position:static;margin-top:6px}
 .em-sheet-foot{display:flex;justify-content:center;margin-top:12px}
+.em-notes{margin:12px 0 0}
+.em-notes-new{display:flex;gap:8px;align-items:center;margin:6px 0 10px}
+.em-notes-new .em-input{flex:1;min-width:0;min-height:40px}
+.em-note{background:var(--card2,rgba(255,255,255,.05));border:1px solid var(--line,rgba(255,255,255,.08));border-radius:12px;padding:8px 10px;margin:8px 0}
+.em-note-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--ink-dim,#8a94a6)}
+.em-note-x{min-height:28px;padding:0 6px;line-height:1}
+.em-note-body{margin-top:4px;font-size:13.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
 .em-zoom-row{align-items:center;gap:8px;margin:10px 0 0}
 .em-zoom-link{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;unicode-bidi:plaintext;font-size:12.5px;line-height:34px;display:block}
 .em-zoom-new{min-height:34px;font-size:12.5px;padding:0 10px}
@@ -1613,3 +1620,14 @@ a.em-setrow .em-setrow-side { color: var(--accent); font-size: 13px; font-weight
 .em-sheet-lesson .em-bell .em-ico { width: 18px; height: 18px; }
 .em-sheet-lesson .em-sheet-foot { margin-top: 8px; }
 .em-sheet-lesson .em-sheet-foot .em-ghost { min-height: 34px; font-size: 12px; padding: 6px 12px; }
+
+/* مكالمة الفيديو: الشاشة كلها، الطرف التاني كبير وأنا في مربع صغير */
+.em-call{position:fixed;inset:0;background:#0b0f14;display:flex;align-items:center;justify-content:center;z-index:60}
+.em-call-stage{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.em-call-remote{width:100%;height:100%;object-fit:cover;background:#0b0f14}
+.em-call-local{position:absolute;inset-inline-end:12px;bottom:12px;width:28%;max-width:160px;aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:2px solid rgba(255,255,255,.35);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.em-call-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;color:#eef1f6;background:linear-gradient(180deg,rgba(11,15,20,.55),rgba(11,15,20,.85))}
+.em-call-state{font-size:17px;font-weight:700}
+.em-call-note{font-size:13.5px;line-height:1.6;max-width:34ch;opacity:.85}
+.em-call-link{font-size:12px;opacity:.6;word-break:break-all;max-width:34ch}
+.em-call-allow{min-height:46px;padding:0 22px;border-radius:23px;font-weight:800}

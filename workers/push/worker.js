@@ -120,6 +120,51 @@ var src_default = {
       await env.ER4_KV.delete("zoom/access");
       return new Response("Zoom connected. Close this tab and go back to ER4.", { status: 200, headers: { "content-type": "text/plain; charset=utf-8", ...cors } });
     }
+    const wsm = url.pathname.match(/^\/ws\/([a-z0-9]{8,32})$/);
+    if (wsm) {
+      const roomId = env.ROOMS.idFromName(wsm[1]);
+      return env.ROOMS.get(roomId).fetch(req);
+    }
+    if (url.pathname.startsWith("/call/")) {
+      const act = url.pathname.slice(6);
+      if (act === "new" && req.method === "POST") {
+        const id = [...crypto.getRandomValues(new Uint8Array(10))].map((b) => b.toString(16).padStart(2, "0")).join("");
+        await env.ER4_KV.put("call/" + id + "/meta", "1", { expirationTtl: 21600 });
+        return json({ ok: true, room: id });
+      }
+      const b = req.method === "POST" ? await req.json().catch(() => ({})) : {};
+      const room = String(b.room || url.searchParams.get("room") || "");
+      if (!/^[a-z0-9]{8,32}$/.test(room))
+        return json({ ok: false, error: "bad_room" }, 400);
+      const base = "call/" + room + "/";
+      if (act === "offer" && req.method === "POST") {
+        await env.ER4_KV.put(base + "offer", String(b.sdp || "").slice(0, 20000), { expirationTtl: 21600 });
+        return json({ ok: true });
+      }
+      if (act === "answer" && req.method === "POST") {
+        await env.ER4_KV.put(base + "answer", String(b.sdp || "").slice(0, 20000), { expirationTtl: 21600 });
+        return json({ ok: true });
+      }
+      if (act === "cand" && req.method === "POST") {
+        const who = b.from === "host" ? "h" : "g";
+        const tag = String(Date.now()) + "-" + Math.random().toString(36).slice(2, 7);
+        await env.ER4_KV.put(base + "c/" + who + "/" + tag, JSON.stringify(b.cand || {}), { expirationTtl: 21600 });
+        return json({ ok: true });
+      }
+      if (act === "poll") {
+        const offer = (await env.ER4_KV.get(base + "offer")) || "";
+        const answer = (await env.ER4_KV.get(base + "answer")) || "";
+        const list = await env.ER4_KV.list({ prefix: base + "c/", limit: 200 });
+        const cands = [];
+        for (const k of list.keys) {
+          const v = await env.ER4_KV.get(k.name, "json");
+          if (!v) continue;
+          cands.push({ from: k.name.includes("/c/h/") ? "host" : "guest", c: v });
+        }
+        return json({ ok: true, offer, answer, cands, seq: cands.length });
+      }
+      return json({ ok: false, error: "bad_action" }, 404);
+    }
     if (url.pathname === "/zoom/status")
       return json({ connected: !!(await env.ER4_KV.get("zoom/token")) });
     if (url.pathname === "/zoom/meeting" && req.method === "POST") {
@@ -365,7 +410,31 @@ async function sendWebPush(env, sub, payload) {
     throw new Error(`push failed: ${resp.status}`);
 }
 __name(sendWebPush, "sendWebPush");
+var Room = class {
+  constructor(state, env) {
+    this.sessions = /* @__PURE__ */ new Set();
+  }
+  async fetch(request) {
+    const pair = new WebSocketPair();
+    const client = pair[0];
+    const server = pair[1];
+    server.accept();
+    this.sessions.add(server);
+    const drop = () => this.sessions.delete(server);
+    server.addEventListener("message", (ev) => {
+      for (const s of this.sessions) {
+        if (s === server) continue;
+        try { s.send(ev.data); } catch (e) { this.sessions.delete(s); }
+      }
+    });
+    server.addEventListener("close", drop);
+    server.addEventListener("error", drop);
+    return new Response(null, { status: 101, webSocket: client });
+  }
+};
+__name(Room, "Room");
 export {
+  Room,
   src_default as default
 };
 //# sourceMappingURL=index.js.map
