@@ -1,0 +1,182 @@
+name: Publish OTA (web bundle)
+
+# Builds the web bundle, packages it, and publishes it with the update manifest.
+# Publish order is the safe one used in the Glück repo: the bundle is
+# content-addressed (its name carries its own hash), so a manifest can never point
+# at a file that was overwritten, and the manifest itself is written into the same
+# deployment as the bundle. Cloudflare Pages switches a deployment atomically, so
+# no client ever reads a manifest whose bundle is missing or different.
+#
+# The APK is not part of this deploy any more: it is built and published by
+# build-apk.yml as a release asset on the public releases repo. The manifest's apk
+# block is carried over unchanged so installed copies keep checking the same place.
+#
+# Manual only on purpose. This is a live teaching app with real student data on
+# the phones, so nothing reaches the update feed by a push to main.
+#
+# Needs: CLOUDFLARE_API_TOKEN (Pages: Edit), CLOUDFLARE_ACCOUNT_ID.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to publish (defaults to versionName in build.gradle)
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-ota
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "22"
+  OTA_BASE: https://er4-ota.pages.dev
+  CF_PROJECT: er4-ota
+
+jobs:
+  publish:
+    name: Build and publish the web bundle
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Resolve the version
+        id: version
+        run: |
+          set -euo pipefail
+          v="${{ inputs.version }}"
+          if [ -z "$v" ]; then
+            v=$(grep -oP 'versionName guestBuild \? "[^"]+" : "\K[^"]+' android/app/build.gradle | head -1)
+          fi
+          case "$v" in
+            [0-9]*.[0-9]*.[0-9]*) ;;
+            *) echo "::error::'$v' is not a version like 1.14.350"; exit 1 ;;
+          esac
+          echo "value=$v" >> "$GITHUB_OUTPUT"
+          echo "Publishing $v"
+
+      - name: Read the live feed and refuse to go backwards
+        id: live
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/live
+          if curl -fsS "$OTA_BASE/version.json" -o /tmp/live/version.json; then
+            live=$(jq -r '.version' /tmp/live/version.json)
+            new="${{ steps.version.outputs.value }}"
+            echo "live=$live"
+            echo "publish=$new"
+            if [ "$live" != "$new" ]; then
+              newest=$(printf '%s\n%s\n' "$live" "$new" | sort -V | tail -1)
+              if [ "$newest" = "$live" ]; then
+                echo "::error::Live feed is already at $live, newer than $new. Nothing published."
+                exit 1
+              fi
+            fi
+            echo "have_live=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No live version.json reachable; publishing a fresh feed."
+            echo '{}' > /tmp/live/version.json
+            echo "have_live=no" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the web bundle
+        env:
+          VITE_OTA: "1"
+          VITE_BUILD_ID: ${{ steps.version.outputs.value }}
+          VITE_OTA_BASE: https://er4-ota.pages.dev
+        run: npm run build
+
+      - name: Package the bundle with its own hash in the name
+        id: bundle
+        run: |
+          set -euo pipefail
+          test -f dist/index.html
+          raw="/tmp/er4-${{ steps.version.outputs.value }}.zip"
+          rm -f "$raw"
+          zip -qr "$raw" dist
+          sha=$(sha256sum "$raw" | cut -d' ' -f1)
+          short=$(printf '%s' "$sha" | cut -c1-8)
+          name="er4-${{ steps.version.outputs.value }}-${short}.zip"
+          cp "$raw" "/tmp/$name"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "$name  sha256 $sha"
+
+      - name: Assemble the deployment
+        run: |
+          set -euo pipefail
+          out=/tmp/site
+          rm -rf "$out"; mkdir -p "$out"
+          cp "/tmp/${{ steps.bundle.outputs.name }}" "$out/"
+          # keep the bundle the live manifest still points at, so a phone in the
+          # middle of an update keeps working
+          if [ "${{ steps.live.outputs.have_live }}" = "yes" ]; then
+            live_url=$(jq -r '.url // empty' /tmp/live/version.json)
+            if [ -n "$live_url" ]; then
+              curl -fsS "$live_url" -o "$out/$(basename "$live_url")" || echo "::warning::Could not keep the previous bundle"
+            fi
+            # the APK the manifest still advertises must stay downloadable, but only
+            # if it is hosted here; a release asset on the public releases repo needs
+            # no copy
+            apk_url=$(jq -r '.apk.url // empty' /tmp/live/version.json)
+            case "$apk_url" in
+              "$OTA_BASE"/*)
+                rel="${apk_url#"$OTA_BASE"/}"
+                mkdir -p "$out/$(dirname "$rel")"
+                curl -fsS "$apk_url" -o "$out/$rel" || echo "::warning::Could not keep the published APK"
+                ;;
+              "") ;;
+              *) echo "APK is hosted outside this site ($apk_url), not copying it." ;;
+            esac
+          fi
+          # the manifest goes in last, and into the same atomic deployment
+          jq --arg v "${{ steps.version.outputs.value }}" \
+             --arg u "$OTA_BASE/${{ steps.bundle.outputs.name }}" \
+             --arg c "${{ steps.bundle.outputs.sha }}" \
+             '.version = $v | .url = $u | .checksum = $c' \
+             /tmp/live/version.json > "$out/version.json"
+          cat "$out/version.json"
+          ls -la "$out"
+
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+            echo "::error::Missing CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID"
+            exit 1
+          fi
+          npx --yes wrangler@4 pages deploy /tmp/site \
+            --project-name "$CF_PROJECT" --branch main --commit-dirty=true
+
+      - name: Verify what is live
+        run: |
+          set -euo pipefail
+          sleep 5
+          curl -fsS "$OTA_BASE/version.json" -o /tmp/live-after.json
+          cat /tmp/live-after.json
+          live_version=$(jq -r '.version' /tmp/live-after.json)
+          if [ "$live_version" != "${{ steps.version.outputs.value }}" ]; then
+            echo "::error::Live feed reads $live_version, expected ${{ steps.version.outputs.value }}"
+            exit 1
+          fi
+          bundle_url=$(jq -r '.url' /tmp/live-after.json)
+          curl -fsS -o /dev/null -w '%{http_code}\n' "$bundle_url" | grep -q 200
+          echo "Live feed is at $live_version with a reachable bundle."

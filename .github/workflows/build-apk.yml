@@ -1,0 +1,240 @@
+name: Build Android APK
+
+# Builds the signed release APK on GitHub's runners and publishes it as a release
+# asset, so the APK never has to sit on a static host. Same order as the Glück
+# pipeline: validate config and keystore, lint and typecheck, build, sign, verify,
+# then publish.
+#
+# Signing material comes from repository secrets, never from a file in the repo:
+#   ANDROID_KEYSTORE_BASE64  base64 of the .jks release keystore
+#   ANDROID_STORE_PASSWORD   store password
+#   ANDROID_KEY_ALIAS        key alias (er4)
+#   ANDROID_KEY_PASSWORD     key password
+#
+# Run it from Actions > Build Android APK > Run workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      note:
+        description: Optional note for the release
+        required: false
+        default: ""
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  NODE_VERSION: "22"
+  JAVA_VERSION: "21"
+  EXPECTED_SIGNER_SHA256: "1e1fd47910590fe9943568e7a5686e3f3bd2cd4e334457d8f1d63554aa6d5f5c"
+  # The APK is published to a small public repo so phones can download it without a
+  # GitHub login and without a static host's file-size limit. The source stays private.
+  RELEASES_REPO: zusammennachdeutschland-bot/er4-releases
+
+jobs:
+  verify-config:
+    name: Config and keystore
+    runs-on: ubuntu-latest
+    outputs:
+      version_name: ${{ steps.version.outputs.name }}
+      version_code: ${{ steps.version.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version markers agree
+        id: version
+        run: |
+          set -euo pipefail
+          gradle_file=app/android/app/build.gradle
+          name=$(grep -oP 'versionName guestBuild \? "[^"]+" : "\K[^"]+' "$gradle_file" | head -1)
+          code=$(grep -oP 'versionCode guestBuild \? [0-9]+ : \K[0-9]+' "$gradle_file" | head -1)
+          expected="# ER4 Android source | ${name} (version code ${code})"
+          actual=$(head -1 app/BUILD.md)
+          if [ "$actual" != "$expected" ]; then
+            echo "::error::app/BUILD.md first line is '$actual', expected '$expected'"
+            exit 1
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Building $name (version code $code)"
+
+      - name: Keystore secrets present
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          missing=0
+          for v in ANDROID_KEYSTORE_BASE64 ANDROID_STORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!v:-}" ]; then
+              echo "::error::Missing repository secret $v"
+              missing=1
+            fi
+          done
+          [ "$missing" -eq 0 ]
+
+      - name: Keystore opens with the stored passwords
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d ' \n\r\t' | base64 -d > /tmp/release.jks
+          test -s /tmp/release.jks || { echo "::error::keystore is empty after decoding"; exit 1; }
+          keytool -list -keystore /tmp/release.jks -storepass "$ANDROID_STORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
+          keytool -certreq -keystore /tmp/release.jks -storepass "$ANDROID_STORE_PASSWORD" \
+            -alias "$ANDROID_KEY_ALIAS" -keypass "$ANDROID_KEY_PASSWORD" >/dev/null
+          rm -f /tmp/release.jks
+          echo "Keystore, alias, store password and key password all check out."
+
+  typecheck-and-lint:
+    name: Lint and typecheck
+    needs: verify-config
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npx tsc -p tsconfig.check.json
+
+  build-apk:
+    name: Build and publish
+    needs: [verify-config, typecheck-and-lint]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Android SDK packages
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" >/dev/null
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Web bundle for the APK
+        env:
+          VITE_OTA: "1"
+          VITE_BUILD_ID: ${{ needs.verify-config.outputs.version_name }}
+          VITE_OTA_BASE: https://er4-ota.pages.dev
+        run: npm run build
+
+      - name: Copy the bundle into the Android project
+        run: npx cap copy android
+
+      - name: Write the signing material
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d ' \n\r\t' | base64 -d > android/er4-release.jks
+          cat > android/keystore.properties <<EOF
+          storeFile=er4-release.jks
+          storePassword=$ANDROID_STORE_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          keyPassword=$ANDROID_KEY_PASSWORD
+          EOF
+
+      - name: Build the signed release APK
+        working-directory: app/android
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Verify the signature
+        run: |
+          set -euo pipefail
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          test -s "$apk"
+          apksigner="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          "$apksigner" verify --print-certs "$apk" | tee /tmp/certs.txt
+          if ! grep -qi "$EXPECTED_SIGNER_SHA256" /tmp/certs.txt; then
+            echo "::error::APK is not signed with the ER4 release certificate"
+            exit 1
+          fi
+
+      - name: Name the APK and checksum it
+        id: artifact
+        run: |
+          set -euo pipefail
+          version="${{ needs.verify-config.outputs.version_name }}"
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          out="er4-${version}.apk"
+          cp "$apk" "/tmp/$out"
+          sha=$(sha256sum "/tmp/$out" | cut -d' ' -f1)
+          size=$(stat -c%s "/tmp/$out")
+          echo "name=$out" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "size=$size" >> "$GITHUB_OUTPUT"
+          echo "$out  $size bytes  sha256 $sha"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
+          NOTE: ${{ inputs.note }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "::error::Missing secret RELEASES_REPO_TOKEN (needs Contents read and write on $RELEASES_REPO)"
+            exit 1
+          fi
+          tag="apk-${{ github.run_number }}"
+          version="${{ needs.verify-config.outputs.version_name }}"
+          code="${{ needs.verify-config.outputs.version_code }}"
+          {
+            echo "ER4 ${version} (version code ${code})"
+            echo
+            echo "- Built from ${GITHUB_SHA} on $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "- sha256 \`${{ steps.artifact.outputs.sha }}\`"
+            echo "- size ${{ steps.artifact.outputs.size }} bytes"
+            echo "- Source: private repository er4, commit ${GITHUB_SHA}"
+            if [ -n "${NOTE:-}" ]; then echo; echo "$NOTE"; fi
+          } > /tmp/notes.md
+          gh release create "$tag" "/tmp/${{ steps.artifact.outputs.name }}#${{ steps.artifact.outputs.name }}" \
+            --repo "$RELEASES_REPO" \
+            --title "ER4 ${version} (build ${{ github.run_number }})" \
+            --notes-file /tmp/notes.md
+          echo "Published $tag to $RELEASES_REPO"
+          echo "https://github.com/$RELEASES_REPO/releases/download/$tag/${{ steps.artifact.outputs.name }}"
+
+      - name: Remove the signing material
+        if: always()
+        run: rm -f android/er4-release.jks android/keystore.properties
