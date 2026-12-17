@@ -15,6 +15,7 @@ function App() {
         <div style={{ position: 'absolute', inset: 0 }}>
             <Excalidraw
                 theme="dark"
+                langCode="ar-SA"
                 initialData={initial || undefined}
                 onChange={(elements, state) => {
                     try { localStorage.setItem(storeKey, JSON.stringify({ elements, appState: { viewBackgroundColor: state.viewBackgroundColor } })); } catch (e) { /* ممتلئ أو مقفول */ }
