@@ -17,6 +17,6 @@ void markReady();
 
 createRoot(document.getElementById('root')!).render(<HashRouter><App /></HashRouter>);
 
-if ('serviceWorker' in navigator) {
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     window.addEventListener('load', () => { void navigator.serviceWorker.register('sw.js'); });
 }

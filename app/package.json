@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -p tsconfig.check.json && vite build",
     "lint": "oxlint src scripts",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "desktop": "electron .",
+    "desktop:dist": "electron-builder --publish never"
   },
   "dependencies": {
     "@capacitor-community/text-to-speech": "^8.0.2",
@@ -31,5 +33,53 @@
     "puppeteer-core": "^25.18.1",
     "typescript": "~7.0.2",
     "vite": "^8.3.6"
+  },
+  "description": "ER4 — teacher app (web, Android, desktop)",
+  "author": {
+    "name": "Emad Rashad",
+    "email": "emad@er4.local"
+  },
+  "main": "electron/main.cjs",
+  "build": {
+    "appId": "dev.emadrashad.er4.desktop",
+    "productName": "ER4",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "ER4-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Education",
+      "artifactName": "ER4-${version}.${ext}"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.education"
+    }
   }
 }
