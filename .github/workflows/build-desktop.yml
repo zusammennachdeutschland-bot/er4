@@ -1,0 +1,113 @@
+name: Build desktop app (Windows)
+
+# يبني نسخة الديسكتوب (Electron) على ويندوز وينشر المثبّت كمرفق على ريبو الإصدارات العام،
+# زي الـAPK بالظبط: الكود في ريبو خاص، والملف الجاهز في مكان يقدر أي حد ينزّله منه.
+# بيشتغل لوحده مع أي تعديل في غلاف الديسكتوب، أو يدوي من Actions.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'app/electron/**'
+      - 'app/package.json'
+      - 'app/vite.config.ts'
+      - '.github/workflows/build-desktop.yml'
+
+concurrency:
+  group: build-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22"
+  RELEASES_REPO: zusammennachdeutschland-bot/er4-releases
+  ELECTRON_VERSION: "33.4.11"
+  BUILDER_VERSION: "25.1.8"
+
+jobs:
+  windows:
+    name: Windows installer
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Read the version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          name=$(grep -oP 'versionName guestBuild \? "[^"]+" : "\K[^"]+' android/app/build.gradle | head -1)
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "Building desktop $name"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install the desktop toolchain
+        run: npm i --no-save electron@${{ env.ELECTRON_VERSION }} electron-builder@${{ env.BUILDER_VERSION }}
+
+      - name: Build the web bundle for the desktop shell
+        env:
+          VITE_DESKTOP: "1"
+          VITE_BUILD_ID: ${{ steps.version.outputs.name }}
+        run: npm run build
+
+      - name: Package the Windows installer
+        run: npx electron-builder --win nsis --publish never -c.extraMetadata.version=${{ steps.version.outputs.name }}
+
+      - name: Checksum and size
+        id: artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          f=$(ls release/ER4-Setup-*.exe | head -1)
+          echo "name=$(basename "$f")" >> "$GITHUB_OUTPUT"
+          echo "sha=$(sha256sum "$f" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "size=$(stat -c%s "$f")" >> "$GITHUB_OUTPUT"
+          echo "$(basename "$f") sha256 ${{ '' }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: er4-desktop-windows
+          path: app/release/ER4-Setup-*.exe
+          retention-days: 30
+
+      - name: Publish to the releases repo
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
+          VERSION: ${{ steps.version.outputs.name }}
+          FILE: ${{ steps.artifact.outputs.name }}
+          SHA: ${{ steps.artifact.outputs.sha }}
+          SIZE: ${{ steps.artifact.outputs.size }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "::error::Missing secret RELEASES_REPO_TOKEN"
+            exit 1
+          fi
+          tag="desktop-${{ github.run_number }}"
+          {
+            echo "ER4 desktop ${VERSION} (Windows installer)"
+            echo
+            echo "- Built from ${GITHUB_SHA} on $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "- sha256 \`${SHA}\`"
+            echo "- size ${SIZE} bytes"
+            echo "- Source: private repository er4, commit ${GITHUB_SHA}"
+          } > /tmp/notes.md
+          gh release create "$tag" "release/${FILE}#${FILE}" \
+            --repo "$RELEASES_REPO" \
+            --title "ER4 desktop ${VERSION} (build ${{ github.run_number }})" \
+            --notes-file /tmp/notes.md
+          echo "https://github.com/$RELEASES_REPO/releases/download/$tag/${FILE}"
