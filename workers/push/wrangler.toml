@@ -1,0 +1,12 @@
+name = "er4-push"
+main = "worker.js"
+compatibility_date = "2026-11-25"
+
+[[kv_namespaces]]
+binding = "ER4_KV"
+id = "d46e56234c0740438bf6d064cb1a542e"
+
+[vars]
+GOOGLE_CLIENT_ID = "480572523879-u5bcoss2ih7maqjloq4igmomkh5ct5qe.apps.googleusercontent.com"
+OWNER_EMAIL = "remad301@gmail.com"
+ZOOM_CLIENT_ID = "6otIOn_xTB6iaZeGvd4xOQ"

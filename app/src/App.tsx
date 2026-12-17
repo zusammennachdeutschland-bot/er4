@@ -443,6 +443,28 @@ const LEGACY_GAMES: { title: string; url: string }[] = [
 ];
 
 
+// لينك زوم: الـWorker بيعمل اجتماع بالميعاد والمدة ومنطقة القاهرة، واللينك بيترجع هنا ويتحفظ على الحصة نفسها.
+// set بيمنع التكرار: لو الحصة بتتطلب أكتر من مرة في نفس اللحظة، الطلب التاني بيستنى الأول.
+const ZOOM_BUSY = new Set<string>();
+async function zoomMake(topic: string, d: string, startMins: number, durMins: number): Promise<string | null> {
+    let tk = '';
+    try { tk = localStorage.getItem('er4.token') ?? ''; } catch { tk = ''; }
+    if (!tk) return null;
+    const hh = String(Math.floor(startMins / 60)).padStart(2, '0');
+    const mm = String(startMins % 60).padStart(2, '0');
+    try {
+        const r = await fetch(`${WORKER_URL}/zoom/meeting`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tk}` },
+            body: JSON.stringify({ topic, start: `${d}T${hh}:${mm}:00`, duration: Math.max(15, Math.round(durMins)), timezone: 'Africa/Cairo' }),
+        });
+        const j = (await r.json().catch(() => null)) as { ok?: boolean; join_url?: string } | null;
+        return j && j.ok && j.join_url ? String(j.join_url) : null;
+    } catch { return null; }
+}
+// موضوع الاجتماع: اسم المجموعة والتاريخ، عشان يبان في تطبيق زوم مين الحصة إمتى.
+function zoomTopic(s: RealSession): string { return `${dnS(s)} — ${s.d}`; }
+
 // شيت الحصة: بيفتح لما تدوس على أي حصة في جدول الأسبوع — تفاصيلها، مؤقّت، بدء/إنهاء/إلغاء، تنبيه، تقرير، وتعديل المجموعة. كل إجراء على الحصة دي بس.
 function LessonSheet({ s, groups, students, state, setState, reminders, setReminders, onEditGroup, onClose }: { s: RealSession; groups: GroupT[]; students: Student[]; state: SessionStateMap; setState: (v: SessionStateMap | ((p: SessionStateMap) => SessionStateMap)) => void; reminders: ReminderMap; setReminders: (v: ReminderMap | ((p: ReminderMap) => ReminderMap)) => void; onEditGroup: (id: string) => void; onClose: () => void }) {
     useBackClose(true, onClose);
@@ -462,6 +484,27 @@ function LessonSheet({ s, groups, students, state, setState, reminders, setRemin
         return () => clearInterval(t);
     }, [running]);
     const setSt = (patch: { st?: 'done' | 'cancelled' | 'running'; paid?: boolean }) => setState((p) => ({ ...p, [key]: { ...p[key], ...patch } }));
+    // الحصة الأونلاين بتاخد لينك زوم لوحدها أول ما تتفتح، واللينك بيتحفظ عليها ويدخل التذكير ورسالة ولي الأمر.
+    const zoom = st?.zoom ?? '';
+    const [zoomBusy, setZoomBusy] = useState(false);
+    const [zoomErr, setZoomErr] = useState(false);
+    const makeZoom = () => {
+        if (ZOOM_BUSY.has(key)) return;
+        ZOOM_BUSY.add(key);
+        setZoomBusy(true); setZoomErr(false);
+        void zoomMake(zoomTopic(s), s.d, s.start, s.end - s.start).then((u) => {
+            ZOOM_BUSY.delete(key);
+            setZoomBusy(false);
+            if (u) setState((p) => ({ ...p, [key]: { ...p[key], zoom: u } }));
+            else setZoomErr(true);
+        });
+    };
+    useEffect(() => {
+        if (!onl || zoom || st?.st === 'cancelled') return;
+        if (s.d < cairoNow().date) return;
+        makeZoom();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [onl, zoom, s.d, s.start]);
     const [att, setAtt] = useState<Record<string, 'in' | 'out'>>(() => attFor(g?.id ?? '', s.d));
     useEffect(() => { setAtt(attFor(g?.id ?? '', s.d)); }, [g?.id, s.d]);
     // دوسة واحدة: حاضر → غايب → من غير علامة.
@@ -529,6 +572,16 @@ function LessonSheet({ s, groups, students, state, setState, reminders, setRemin
                     })}
                 </div>
             </div> : null}
+            {onl ? <div className="em-sheet-row em-zoom-row">
+                <span className="em-sheet-row-label">{T('لينك زوم')}</span>
+                {zoom
+                    ? <>
+                        <a className="em-chip em-zoom-link" dir="ltr" href={zoom} target="_blank" rel="noopener noreferrer">{zoom.replace(/^https?:\/\//, '')}</a>
+                        <CopyButton text={zoom} label={<Ic n="copy" s={15} />} aria={T('انسخ لينك زوم')} />
+                        <button type="button" className="em-ghost em-zoom-new" onClick={makeZoom} disabled={zoomBusy}>{T('لينك زوم جديد')}</button>
+                    </>
+                    : <span className="em-sheet-hint">{zoomBusy ? T('بجهّز لينك زوم…') : zoomErr ? T('معرفتش أعمل لينك زوم دلوقتي. جرّب تاني بعد شوية.') : T('هيتولد لينك زوم لوحده مع الميعاد.')}</span>}
+            </div> : null}
             <div className="em-sheet-msgs">
                 {(() => {
                     const seen = new Set<string>();
@@ -536,7 +589,8 @@ function LessonSheet({ s, groups, students, state, setState, reminders, setRemin
                     const dd = Math.round((new Date(`${s.d}T12:00:00`).getTime() - new Date(`${nowC.date}T12:00:00`).getTime()) / 86400000);
                     const when = dd === 0 ? 'انهاردة' : dd === 1 ? 'بكرة' : `يوم ${wd}`;
                     const who = studs.length ? studs.map((x) => `*${x.name}*`).join(' و') : `*${s.name}*`;
-                    const text = `السلام عليكم ورحمة الله وبركاته يا فندم 👋\n📚 موعد حصة ${who} ${when} الساعة ${arMsgTime(s.start)} إن شاء الله\nفي انتظارنا 🌟\n\nمع تحيات: *${brandName()}* 🇩🇪`;
+                    const zl = onl ? (zoom || (g?.onlineLink ?? '').trim()) : '';
+                    const text = `السلام عليكم ورحمة الله وبركاته يا فندم 👋\n📚 موعد حصة ${who} ${when} الساعة ${arMsgTime(s.start)} إن شاء الله${zl ? `\n🔗 لينك الزوم: ${zl}` : ''}\nفي انتظارنا 🌟\n\nمع تحيات: *${brandName()}* 🇩🇪`;
                     if (tg.length === 0) return <Caption>{T('مفيش رقم متسجل للمجموعة دي، فمفيش واتساب.')}</Caption>;
                     return <>
                         <WaPicker targets={tg} text={text} label={<><Ic n="chat" s={15} />{T('ابعت تذكير الحصة')}</>} />
@@ -886,10 +940,10 @@ function PricePlanNotice({ plan, setPlan, data, update }: { plan: PricePlanState
 }
 
 /** نص رسالة تذكير الحصة — مصدر واحد يستخدمه كارت التذكيرات وكارت الدرس القادم. */
-function lessonMsg(s: RealSession, studs: Student[], g?: GroupT | null): string {
+function lessonMsg(s: RealSession, studs: Student[], g?: GroupT | null, zoom?: string): string {
     const names = studs.map((x) => dnS(x)).join(' و') || s.name;
-    // لينك الحصة الأونلاين أو المكان — بيتكتبوا مرة واحدة في المجموعة وبيدخلوا التذكير لوحدهم.
-    const link = (g?.onlineLink ?? '').trim();
+    // لينك زوم المتولّد للحصة دي، ولو لسه مفيش نستخدم لينك المجموعة، وبعده المكان — كله بيدخل التذكير لوحده.
+    const link = (zoom || g?.onlineLink || '').trim();
     const place = (g?.place ?? '').trim();
     const where = s.online
         ? (link ? `\n\nلينك الحصة: ${link}` : '')
@@ -898,7 +952,7 @@ function lessonMsg(s: RealSession, studs: Student[], g?: GroupT | null): string 
 }
 
 /** كارت «الدرس القادم»: من بيانات الجدول الموجودة بس، والتذكير بيستخدم نفس رسالة التذكيرات. */
-function NextLessonHero({ schedule, data }: { schedule: Schedule | null; data: Data }) {
+function NextLessonHero({ schedule, data, state }: { schedule: Schedule | null; data: Data; state: SessionStateMap }) {
     const [copied, setCopied] = useState(false);
     const now = cairoNow();
     if (!schedule || now.date > schedule.lastDate) return null;
@@ -909,7 +963,7 @@ function NextLessonHero({ schedule, data }: { schedule: Schedule | null; data: D
     const studs = g ? data.students.filter((x) => x.groupId === g.id) : [];
     const nums: string[] = [];
     for (const x of studs) for (const n of splitNums(x.parentPhone)) if (!nums.includes(n)) nums.push(n);
-    const msg = lessonMsg(next, studs, g);
+    const msg = lessonMsg(next, studs, g, state[sessionKey(next)]?.zoom);
     return <div className="x-hero">
         <div className="x-hero-l">{T('الدرس القادم')}</div>
         <div className="x-hero-time"><bdi>{plainTime(next.start)}</bdi></div>
@@ -942,7 +996,7 @@ function Home({ migr, setMigr, plan, setPlan, update, data, schedule, reminders,
             <div className="em-hello-hi"><>{E(hour < 12 ? '2600' : '1f319')}{Tf('{v0} يا {v1}', { v0: greet, v1: brandName() })}</></div>
             <div className="em-hello-sub">{Tf('{v0} · {v1} · {v2} طالب', { v0: dayName(nowC.date), v1: todayCount > 0 ? Tf('عندك {n} {w} النهاردة', { n: digits(todayCount), w: todayCount === 1 ? T('حصة') : todayCount === 2 ? T('حصتين') : T('حصص') }) : T('مفيش حصص النهاردة'), v2: toArDigits(data.students.length) })}</div>
         </div>
-        <NextLessonHero schedule={schedule} data={data} />
+        <NextLessonHero schedule={schedule} data={data} state={sessionState} />
         {!schedule || nowC.date > schedule.lastDate ? null : <SendAllReminders todays={schedule.sessions.filter((x) => x.d === nowC.date).sort((x, y) => x.start - y.start)} groups={data.groups} students={data.students} state={sessionState} />}
         <HomePrayerCard />
         {GUEST ? null : <HomeDuesCard data={data} />}
@@ -2165,7 +2219,7 @@ function SendAllReminders({ todays, groups, students, state }: { todays: RealSes
         const g = groupForCard(s.name, groups, students);
         const studs = g ? students.filter((x) => x.groupId === g.id) : [];
         const names = studs.map((x) => dnS(x)).join(' و') || s.name;
-        const text = lessonMsg(s, studs, g);
+        const text = lessonMsg(s, studs, g, state[sessionKey(s)]?.zoom);
         const nums: string[] = [];
         for (const x of studs) for (const n of splitNums(x.parentPhone)) if (!nums.includes(n)) nums.push(n);
         if (nums.length === 0) rows.push({ key: sessionKey(s) + '-none', label: names, num: '', text });
@@ -4016,6 +4070,30 @@ export function App() {
             await syncPaymentChases(effectiveSchedule, sessionState);
         })();
     }, [effectiveSchedule, sessionState, checksOn]);
+    // لينك زوم أوتوماتيك: أي حصة أونلاين في الأسبوع الجاي بتاخد اجتماع زوم بالميعاد والمدة، واللينك بيتحفظ على الحصة.
+    // بيمشي واحدة واحدة وبعدد محدود في المرة، وبيقف لو الطلب رجع فاشل (مفيش نت أو مش مسجل دخول).
+    useEffect(() => {
+        if (!effectiveSchedule || GUEST) return;
+        const today = cairoNow().date;
+        const end = new Date(`${today}T12:00:00`);
+        end.setDate(end.getDate() + 7);
+        const hd = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`;
+        const need = effectiveSchedule.sessions.filter((s) => s.online && s.d >= today && s.d <= hd && sessionState[sessionKey(s)]?.st !== 'cancelled' && !sessionState[sessionKey(s)]?.zoom && !ZOOM_BUSY.has(sessionKey(s))).slice(0, 6);
+        if (need.length === 0) return;
+        let stop = false;
+        void (async () => {
+            for (const s of need) {
+                if (stop) return;
+                const k = sessionKey(s);
+                ZOOM_BUSY.add(k);
+                const u = await zoomMake(zoomTopic(s), s.d, s.start, s.end - s.start);
+                ZOOM_BUSY.delete(k);
+                if (!u) return;
+                setSessionState((p) => ({ ...p, [k]: { ...p[k], zoom: u } }));
+            }
+        })();
+        return () => { stop = true; };
+    }, [effectiveSchedule, sessionState, setSessionState]);
     // منبّه سورة الكهف كل جمعة ٩ الصبح — بيتسجل مرة واحدة على الموبايل.
     useEffect(() => { if (!isNative || GUEST) return; void syncKahf(); }, []);
     const update = (fn: (d: Data) => Data) => { if (saved.ready) setData(fn); };

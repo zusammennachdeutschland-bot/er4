@@ -1,6 +1,12 @@
 import { STR } from './i18n.dict';
 import { PUBLIC_SHARE } from './variant';
 Object.assign(STR, {
+    'لينك زوم': { de: 'Zoom-Link', en: 'Zoom link' },
+    'انسخ لينك زوم': { de: 'Zoom-Link kopieren', en: 'Copy Zoom link' },
+    'لينك زوم جديد': { de: 'Neuer Zoom-Link', en: 'New Zoom link' },
+    'بجهّز لينك زوم…': { de: 'Zoom-Link wird erstellt…', en: 'Creating the Zoom link…' },
+    'معرفتش أعمل لينك زوم دلوقتي. جرّب تاني بعد شوية.': { de: 'Zoom-Link konnte gerade nicht erstellt werden. Später erneut versuchen.', en: "Couldn't create the Zoom link just now. Try again shortly." },
+    'هيتولد لينك زوم لوحده مع الميعاد.': { de: 'Der Zoom-Link wird automatisch mit der Zeit erstellt.', en: 'The Zoom link is created automatically with the time.' },
     'حضور الموظفين': { de: 'Anwesenheit des Personals', en: "Staff attendance" },
     'الموظفين': { de: 'Personal', en: "Staff" },
     'حضور وشكاوى': { de: 'Anwesenheit & Beschwerden', en: "Attendance & complaints" },

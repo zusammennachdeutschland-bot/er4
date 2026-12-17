@@ -61,6 +61,29 @@ function cairoNow() {
   return { date: `${get("year")}-${get("month")}-${get("day")}`, mins: Number(get("hour")) % 24 * 60 + Number(get("minute")) };
 }
 __name(cairoNow, "cairoNow");
+var ZOOM_REDIRECT = "https://er4-push.er4-mgr.workers.dev/zoom/callback";
+async function zoomAccess(env) {
+  const cached = await env.ER4_KV.get("zoom/access", "json");
+  if (cached && cached.exp > Date.now() + 6e4)
+    return cached.token;
+  const st = await env.ER4_KV.get("zoom/token", "json");
+  if (!st || !st.refresh)
+    return "";
+  const basic = btoa(`${env.ZOOM_CLIENT_ID}:${env.ZOOM_CLIENT_SECRET}`);
+  const r = await fetch("https://zoom.us/oauth/token", {
+    method: "POST",
+    headers: { Authorization: "Basic " + basic, "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: st.refresh }).toString()
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!j.access_token)
+    return "";
+  await env.ER4_KV.put("zoom/access", JSON.stringify({ token: j.access_token, exp: Date.now() + (Number(j.expires_in) || 3600) * 1e3 }), { expirationTtl: 3000 });
+  if (j.refresh_token)
+    await env.ER4_KV.put("zoom/token", JSON.stringify({ refresh: j.refresh_token, at: Date.now() }));
+  return j.access_token;
+}
+__name(zoomAccess, "zoomAccess");
 var src_default = {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -68,6 +91,64 @@ var src_default = {
       return new Response(null, { status: 204, headers: cors });
     if (url.pathname === "/health")
       return json({ ok: true });
+    if (url.pathname === "/zoom/start") {
+      const state = crypto.randomUUID();
+      await env.ER4_KV.put("zoom/state/" + state, "1", { expirationTtl: 900 });
+      const u = new URL("https://zoom.us/oauth/authorize");
+      u.searchParams.set("response_type", "code");
+      u.searchParams.set("client_id", env.ZOOM_CLIENT_ID ?? "");
+      u.searchParams.set("redirect_uri", ZOOM_REDIRECT);
+      u.searchParams.set("state", state);
+      return Response.redirect(u.toString(), 302);
+    }
+    if (url.pathname === "/zoom/callback") {
+      const code = url.searchParams.get("code") ?? "";
+      const state = url.searchParams.get("state") ?? "";
+      if (!code || !state || !(await env.ER4_KV.get("zoom/state/" + state)))
+        return new Response("bad state", { status: 400, headers: cors });
+      await env.ER4_KV.delete("zoom/state/" + state);
+      const basic = btoa(`${env.ZOOM_CLIENT_ID}:${env.ZOOM_CLIENT_SECRET}`);
+      const res = await fetch("https://zoom.us/oauth/token", {
+        method: "POST",
+        headers: { Authorization: "Basic " + basic, "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: ZOOM_REDIRECT }).toString()
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!j.refresh_token)
+        return json({ ok: false, error: j.reason || j.error || "no_refresh_token" }, 400);
+      await env.ER4_KV.put("zoom/token", JSON.stringify({ refresh: j.refresh_token, at: Date.now() }));
+      await env.ER4_KV.delete("zoom/access");
+      return new Response("Zoom connected. Close this tab and go back to ER4.", { status: 200, headers: { "content-type": "text/plain; charset=utf-8", ...cors } });
+    }
+    if (url.pathname === "/zoom/status")
+      return json({ connected: !!(await env.ER4_KV.get("zoom/token")) });
+    if (url.pathname === "/zoom/meeting" && req.method === "POST") {
+      if (!(await validToken(env, req)))
+        return json({ ok: false, error: "unauthorized" }, 401);
+      const st = await env.ER4_KV.get("zoom/token", "json");
+      if (!st || !st.refresh)
+        return json({ ok: false, error: "zoom_not_connected" }, 409);
+      const access = await zoomAccess(env);
+      if (!access)
+        return json({ ok: false, error: "zoom_token_failed" }, 502);
+      const b = await req.json().catch(() => ({}));
+      const res = await fetch("https://api.zoom.us/v2/users/me/meetings", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + access, "content-type": "application/json" },
+        body: JSON.stringify({
+          topic: b.topic || "ER4 lesson",
+          type: 2,
+          start_time: b.start,
+          duration: Number(b.duration) || 45,
+          timezone: b.timezone || "Africa/Cairo",
+          settings: { join_before_host: true, waiting_room: false, mute_upon_entry: true, approval_type: 2 }
+        })
+      });
+      const m = await res.json().catch(() => ({}));
+      if (!res.ok)
+        return json({ ok: false, error: m.message || "zoom_error" }, 400);
+      return json({ ok: true, id: String(m.id ?? ""), join_url: m.join_url ?? "", start: m.start_time ?? "", duration: m.duration ?? 0 });
+    }
     if (url.pathname === "/vapid-key" && req.method === "GET") {
       return json({ key: env.VAPID_PUBLIC_KEY });
     }
@@ -288,4 +369,4 @@ export {
   src_default as default
 };
 //# sourceMappingURL=index.js.map
-
+
