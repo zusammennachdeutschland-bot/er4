@@ -1,6 +1,18 @@
 import { STR } from './i18n.dict';
 import { PUBLIC_SHARE } from './variant';
 Object.assign(STR, {
+    'بنفسجي': { de: 'Violett', en: "Purple" },
+    'ذهبي': { de: 'Gold', en: "Gold" },
+    'أطفال': { de: 'Kinder', en: "Kids" },
+    'شهادات مجموعة كاملة': { de: 'Zeugnisse für eine ganze Gruppe', en: "Certificates for a whole group" },
+    'نفس المستوى والقالب واللغة اللي فوق، وشهادة لكل طالب في المجموعة، في ملف PDF واحد.': { de: 'Gleiche Stufe, Vorlage und Sprache wie oben, ein Zeugnis pro Schüler, in einer PDF-Datei.', en: "Same level, template and language as above, one certificate per student, in a single PDF." },
+    'المجموعة': { de: 'Gruppe', en: "Group" },
+    'اختار مجموعة': { de: 'Gruppe wählen', en: "Choose a group" },
+    'عدد الطلبة في المجموعة: {v0}': { de: 'Schüler in der Gruppe: {v0}', en: "Students in the group: {v0}" },
+    'نزّل شهادات المجموعة (PDF)': { de: 'Zeugnisse der Gruppe herunterladen (PDF)', en: "Download the group's certificates (PDF)" },
+    'بيتجهز الملف…': { de: 'Die Datei wird erstellt…', en: "Preparing the file…" },
+    'اتعمل {v0} شهادة في ملف واحد.': { de: '{v0} Zeugnisse in einer Datei erstellt.', en: "{v0} certificates created in one file." },
+    'ماحصلش تصدير شهادات المجموعة. جرّب تاني.': { de: 'Die Gruppenzeugnisse wurden nicht erstellt. Bitte erneut versuchen.', en: "The group certificates could not be created. Please try again." },
     'تقرير ولي الأمر': { de: 'Elternbericht', en: "Parent report" },
     'الشهر': { de: 'Monat', en: "Month" },
     'ملاحظة تظهر لولي الأمر (اختياري)': { de: 'Bemerkung für die Eltern (optional)', en: "Note shown to the parent (optional)" },

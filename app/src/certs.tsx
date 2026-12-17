@@ -2,11 +2,11 @@
 // كل حاجة بتتحسب على الجهاز — مفيش رفع ولا سيرفر.
 import { useEffect, useRef, useState } from 'react';
 import { Caption, FileButton, Group, Header, Ic, useLocalState } from './kit';
-import { T, digits } from './i18n';
+import { T, Tf, digits } from './i18n';
 import { brandName, brandSubject } from './brand';
 import { arToEn } from './translit';
 import { shareFile } from './backup';
-import { certPdf, drawCert, TEMPLATE_IDS } from './certDraw';
+import { certPdf, certsPdf, drawCert, encodeCanvas, TEMPLATE_IDS } from './certDraw';
 import type { CertContent, CertLang, CertTemplateId } from './certDraw';
 
 export type CertRec = {
@@ -24,7 +24,7 @@ export type CertRec = {
 };
 
 type St = { id: string; name: string; en?: string };
-export type CertsData = { students: St[]; certs?: CertRec[] };
+export type CertsData = { students: St[]; groups?: { id: string; name: string }[]; certs?: CertRec[] };
 
 const TPLS: { id: CertTemplateId; label: string }[] = [
     { id: 'classic', label: 'كلاسيك' },
@@ -32,6 +32,9 @@ const TPLS: { id: CertTemplateId; label: string }[] = [
     { id: 'modern', label: 'حديث' },
     { id: 'emerald', label: 'أخضر' },
     { id: 'minimal', label: 'بسيط' },
+    { id: 'royal', label: 'بنفسجي' },
+    { id: 'gold', label: 'ذهبي' },
+    { id: 'kids', label: 'أطفال' },
 ];
 const LEVELS = ['Klasse 5', 'Klasse 6', 'Klasse 7', 'Klasse 8', 'Klasse 9', 'A1', 'A2', 'B1', 'B2'];
 
@@ -45,7 +48,10 @@ const fmtDate = (iso: string, lang: CertLang): string => {
 };
 const defaultCourse = (lang: CertLang): string => (lang === 'de' ? 'Deutsch als Fremdsprache' : 'اللغة الألمانية');
 const latin = (st: St): string => (st.en && st.en.trim()) || arToEn(st.name);
-const slug = (s: string): string => s.trim().replace(/[^\w\u0600-\u06FF]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'cert';
+const slug = (s: string): string => {
+    const ascii = s.trim().normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+    return ascii || 'er4';
+};
 const uid = (): string => `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 function download(bytes: Uint8Array, name: string, mime: string): void {
@@ -70,6 +76,7 @@ export function CertsPage<T extends CertsData>({ data, update }: { data: T; upda
     });
     const [msg, setMsg] = useState('');
     const [busy, setBusy] = useState(false);
+    const [bulkGroup, setBulkGroup] = useState('');
     const preview = useRef<HTMLCanvasElement | null>(null);
     const thumbs = useRef<Record<string, HTMLCanvasElement | null>>({});
     const certs = data.certs ?? [];
@@ -168,6 +175,46 @@ export function CertsPage<T extends CertsData>({ data, update }: { data: T; upda
         setMsg(T('اتحفظت في السجل.'));
     };
 
+    const bulkStudents = data.students.filter((x) => bulkGroup && x.id && (x as St & { groupId?: string }).groupId === bulkGroup);
+    const bulkCount = bulkStudents.length;
+
+    const bulkPdf = async () => {
+        if (busy || !bulkGroup || bulkCount === 0) return;
+        setBusy(true);
+        setMsg(T('بيتجهز الملف…'));
+        try {
+            const y = (draft.date || today()).slice(0, 4);
+            const base = certs.filter((c) => c.serial.startsWith(`ER4-${y}-`)).length;
+            const imgs = [];
+            const work = document.createElement('canvas');
+            for (let i = 0; i < bulkStudents.length; i++) {
+                const s2 = bulkStudents[i];
+                await drawCert(work, draft.tpl, {
+                    ...content,
+                    name: draft.lang === 'de' ? latin(s2) : s2.name,
+                    serial: `ER4-${y}-${String(base + i + 1).padStart(3, '0')}`,
+                }, 2480);
+                imgs.push(encodeCanvas(work));
+            }
+            const { base64, bytes } = certsPdf(imgs);
+            const gname = (data.groups ?? []).find((g) => g.id === bulkGroup)?.name ?? 'group';
+            const name = `er4-shehadat-${slug(gname)}-${draft.date || today()}.pdf`;
+            if (!(await shareFile(name, 'application/pdf', base64))) {
+                const blob = new Blob([bytes as BlobPart], { type: 'application/pdf' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+                window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+                setMsg(T('مشاركة الملف مش متاحة على الجهاز ده — الـPDF اتحفظ في التنزيلات.'));
+            } else {
+                setMsg(Tf('اتعمل {v0} شهادة في ملف واحد.', { v0: String(imgs.length) }));
+            }
+        } catch {
+            setMsg(T('ماحصلش تصدير شهادات المجموعة. جرّب تاني.'));
+        }
+        setBusy(false);
+    };
+
     const recPdf = async (rec: CertRec) => {
         setBusy(true);
         try {
@@ -243,6 +290,19 @@ export function CertsPage<T extends CertsData>({ data, update }: { data: T; upda
                 <FileButton disabled={busy || !st} onClick={() => void sharePng()}>{T('شارك صورة')}</FileButton>
                 <FileButton disabled={!st} onClick={saveRec}>{T('احفظ في السجل')}</FileButton>
             </div>
+            {msg ? <Caption>{msg}</Caption> : null}
+        </Group>
+
+        <Group label={T('شهادات مجموعة كاملة')} heading>
+            <Caption>{T('نفس المستوى والقالب واللغة اللي فوق، وشهادة لكل طالب في المجموعة، في ملف PDF واحد.')}</Caption>
+            <label className="em-field"><span className="em-field-label">{T('المجموعة')}</span>
+                <select className="em-input" value={bulkGroup} onChange={(e) => { setBulkGroup(e.target.value); setMsg(''); }}>
+                    <option value="">{T('اختار مجموعة')}</option>
+                    {(data.groups ?? []).map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+                </select>
+            </label>
+            <Caption>{Tf('عدد الطلبة في المجموعة: {v0}', { v0: String(bulkCount) })}</Caption>
+            <FileButton variant="primary" disabled={busy || !bulkGroup || bulkCount === 0} onClick={() => void bulkPdf()}>{T('نزّل شهادات المجموعة (PDF)')}</FileButton>
             {msg ? <Caption>{msg}</Caption> : null}
         </Group>
 

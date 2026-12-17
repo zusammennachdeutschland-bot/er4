@@ -4,7 +4,7 @@ import logoMain from './logo.png';
 import { GUEST } from './variant';
 
 export type CertLang = 'ar' | 'de';
-export type CertTemplateId = 'classic' | 'ornament' | 'modern' | 'emerald' | 'minimal';
+export type CertTemplateId = 'classic' | 'ornament' | 'modern' | 'emerald' | 'minimal' | 'royal' | 'gold' | 'kids';
 
 export type CertContent = {
     name: string;
@@ -18,7 +18,7 @@ export type CertContent = {
     note?: string;
 };
 
-export const TEMPLATE_IDS: CertTemplateId[] = ['classic', 'ornament', 'modern', 'emerald', 'minimal'];
+export const TEMPLATE_IDS: CertTemplateId[] = ['classic', 'ornament', 'modern', 'emerald', 'minimal', 'royal', 'gold', 'kids'];
 
 const SERIF = '"Noto Naskh Arabic","Amiri",Georgia,"Times New Roman",serif';
 const SANS = '"Noto Sans Arabic","Segoe UI",system-ui,Roboto,Arial,sans-serif';
@@ -33,6 +33,9 @@ const THEMES: Record<CertTemplateId, Theme> = {
     modern: { ink: '#14213d', sub: '#5b6b7d', gold: GOLD, font: SANS, align: 'start', seal: false, logoW: 132 },
     emerald: { ink: '#f6efdc', sub: '#cfe0d2', gold: GOLD, font: SERIF, align: 'center', seal: true, logoW: 150 },
     minimal: { ink: '#20262e', sub: '#6b7280', gold: '#20262e', font: SANS, align: 'center', seal: false, logoW: 128 },
+    royal: { ink: '#f4e9d0', sub: '#d9c9a6', gold: '#e0b95f', font: SERIF, align: 'center', seal: true, logoW: 150 },
+    gold: { ink: '#2a2418', sub: '#6b5b3a', gold: '#a8842f', font: SERIF, align: 'center', seal: true, logoW: 148 },
+    kids: { ink: '#1f3556', sub: '#4b6584', gold: '#2f8fd6', font: SANS, align: 'center', seal: false, logoW: 130 },
 };
 
 let logoCache: Promise<HTMLImageElement | null> | null = null;
@@ -159,6 +162,36 @@ function drawFrame(g: CanvasRenderingContext2D, tpl: CertTemplateId, t: Theme): 
         g.fillStyle = lg; g.fillRect(0, 0, 1000, 1414);
         g.strokeStyle = GOLD; g.lineWidth = 3; g.strokeRect(56, 56, 888, 1302);
         g.lineWidth = 1.1; g.strokeRect(74, 74, 852, 1266);
+        return;
+    }
+    if (tpl === 'royal') {
+        const lg = g.createLinearGradient(0, 0, 0, 1414);
+        lg.addColorStop(0, '#2b1b52'); lg.addColorStop(1, '#3d2263');
+        g.fillStyle = lg; g.fillRect(0, 0, 1000, 1414);
+        g.strokeStyle = '#e0b95f'; g.lineWidth = 6; g.strokeRect(38, 38, 924, 1338);
+        g.lineWidth = 1.6; g.strokeRect(60, 60, 880, 1294);
+        [[500, 38], [500, 1376]].forEach(([x, y]) => {
+            g.beginPath(); g.moveTo(x, y - 10); g.lineTo(x + 10, y); g.lineTo(x, y + 10); g.lineTo(x - 10, y);
+            g.closePath(); g.fillStyle = '#e0b95f'; g.fill();
+        });
+        return;
+    }
+    if (tpl === 'gold') {
+        g.fillStyle = '#fffdf7'; g.fillRect(0, 0, 1000, 1414);
+        g.strokeStyle = '#a8842f'; g.lineWidth = 10; g.strokeRect(30, 30, 940, 1354);
+        g.strokeStyle = '#d8c58c'; g.lineWidth = 2; g.strokeRect(52, 52, 896, 1310);
+        g.fillStyle = 'rgba(168,132,47,.06)'; g.fillRect(52, 52, 896, 40); g.fillRect(52, 1322, 896, 40);
+        return;
+    }
+    if (tpl === 'kids') {
+        g.fillStyle = '#f2f9ff'; g.fillRect(0, 0, 1000, 1414);
+        g.strokeStyle = '#7cc0ec'; g.lineWidth = 8; g.strokeRect(34, 34, 932, 1346);
+        g.strokeStyle = '#ffd166'; g.lineWidth = 4; g.strokeRect(56, 56, 888, 1302);
+        ['#ff9aa2', '#ffd166', '#8ad6a0', '#7cc0ec'].forEach((c, i) => {
+            g.fillStyle = c;
+            g.beginPath(); g.arc(90 + i * 26, 90, 7, 0, Math.PI * 2); g.fill();
+            g.beginPath(); g.arc(910 - i * 26, 1324, 7, 0, Math.PI * 2); g.fill();
+        });
         return;
     }
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, 1000, 1414);
@@ -319,6 +352,61 @@ export async function drawCert(canvas: HTMLCanvasElement, tpl: CertTemplateId, c
     g.font = font(400, 15, t.font);
     g.fillText(c.subject, sigCx, 1216);
     g.restore();
+}
+
+/** صورة جاهزة للـPDF: بنشفّرها على طول عشان الشهادات الكتير ما تاخدش ذاكرة. */
+export type PdfImage = { jpeg: Uint8Array; w: number; h: number };
+export function encodeCanvas(c: HTMLCanvasElement, q = 0.95): PdfImage {
+    const url = c.toDataURL('image/jpeg', q);
+    const bin = atob(url.slice(url.indexOf(',') + 1));
+    const jpeg = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) jpeg[i] = bin.charCodeAt(i);
+    return { jpeg, w: c.width, h: c.height };
+}
+
+/** PDF من كذا شهادة: صفحة A4 لكل واحدة (شهادات مجموعة كاملة في ملف واحد). */
+export function certsPdf(imgs: PdfImage[]): { base64: string; bytes: Uint8Array } {
+    const pw = 595.28;
+    const ph = 841.89;
+    const enc = (s: string): Uint8Array => {
+        const u = new Uint8Array(s.length);
+        for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i) & 255;
+        return u;
+    };
+    const n = imgs.length;
+    const content = `q\n${pw} 0 0 ${ph} 0 0 cm\n/Im0 Do\nQ\n`;
+    const parts: Uint8Array[] = [];
+    let offset = 0;
+    const offs: number[] = [];
+    const push = (u: Uint8Array) => { parts.push(u); offset += u.length; };
+    const obj = (idx: number, dict: string, stream?: Uint8Array) => {
+        offs[idx] = offset;
+        push(enc(`${idx} 0 obj\n${dict}\n`));
+        if (stream) { push(enc('stream\n')); push(stream); push(enc('\nendstream\n')); }
+        push(enc('endobj\n'));
+    };
+    const pageIds = imgs.map((_, i) => 3 + i * 3);
+    const count = 2 + n * 3;
+    push(enc('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n'));
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, `<< /Type /Pages /Kids [${pageIds.map((p) => `${p} 0 R`).join(' ')}] /Count ${n} >>`);
+    imgs.forEach((im, i) => {
+        const p = 3 + i * 3;
+        obj(p, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 ${p + 1} 0 R >> >> /Contents ${p + 2} 0 R >>`);
+        obj(p + 1, `<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.jpeg.length} >>`, im.jpeg);
+        obj(p + 2, `<< /Length ${content.length} >>`, enc(content));
+    });
+    const xref = offset;
+    let table = `xref\n0 ${count + 1}\n0000000000 65535 f \n`;
+    for (let i = 1; i <= count; i++) table += `${String(offs[i]).padStart(10, '0')} 00000 n \n`;
+    table += `trailer\n<< /Size ${count + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+    push(enc(table));
+    const bytes = new Uint8Array(offset);
+    let at = 0;
+    parts.forEach((p) => { bytes.set(p, at); at += p.length; });
+    let s = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return { base64: btoa(s), bytes };
 }
 
 /** PDF من صورة الشهادة: صفحة A4 واحدة فيها الصورة كاملة. */
