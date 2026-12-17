@@ -122,15 +122,43 @@ var src_default = {
     }
     const wsm = url.pathname.match(/^\/ws\/([a-z0-9]{8,32})$/);
     if (wsm) {
+      // الدور بيتحدد جوه الغرفة نفسها: مفتاح المضيف في اللينك هو اللي يخلي الواحد مضيف، وغيره ضيف مهما عمل.
+      const key = url.searchParams.get("h") || "";
+      const inner = new URL(req.url);
+      inner.pathname = "/room/" + wsm[1] + "/ws";
+      inner.searchParams.set("h", key);
+      const fwd = new Request(inner.toString(), req);
       const roomId = env.ROOMS.idFromName(wsm[1]);
-      return env.ROOMS.get(roomId).fetch(req);
+      return env.ROOMS.get(roomId).fetch(fwd);
+    }
+    if (url.pathname === "/call/hostkey" && req.method === "POST") {
+      if (!(await validToken(env, req)))
+        return json({ ok: false, error: "unauthorized" }, 401);
+      const b = await req.json().catch(() => ({}));
+      const room = String(b.room || "");
+      if (!/^[a-z0-9]{8,32}$/.test(room))
+        return json({ ok: false, error: "bad_room" }, 400);
+      const rid = env.ROOMS.idFromName(room);
+      const r = await env.ROOMS.get(rid).fetch("https://room.internal/room/" + room + "/claim", { method: "POST" });
+      const out = await r.json().catch(() => ({}));
+      if (!out.hostKey)
+        return json({ ok: false, error: "no_key" }, 500);
+      return json({ ok: true, room, hostKey: out.hostKey });
+    }
+    if ((url.pathname === "/call" || url.pathname === "/call/") && (req.method === "GET" || req.method === "HEAD")) {
+      const page = await env.ER4_KV.get("web/call");
+      if (!page)
+        return new Response("call page not uploaded", { status: 500, headers: cors });
+      return new Response(req.method === "HEAD" ? null : page, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", ...cors } });
     }
     if (url.pathname.startsWith("/call/")) {
       const act = url.pathname.slice(6);
       if (act === "new" && req.method === "POST") {
         const id = [...crypto.getRandomValues(new Uint8Array(10))].map((b) => b.toString(16).padStart(2, "0")).join("");
-        await env.ER4_KV.put("call/" + id + "/meta", "1", { expirationTtl: 21600 });
-        return json({ ok: true, room: id });
+        const roomId = env.ROOMS.idFromName(id);
+        const created = await env.ROOMS.get(roomId).fetch("https://room.internal/room/" + id + "/create", { method: "POST" });
+        const out = await created.json().catch(() => ({}));
+        return json({ ok: true, room: id, hostKey: out.hostKey || "" });
       }
       const b = req.method === "POST" ? await req.json().catch(() => ({})) : {};
       const room = String(b.room || url.searchParams.get("room") || "");
@@ -410,23 +438,148 @@ async function sendWebPush(env, sub, payload) {
     throw new Error(`push failed: ${resp.status}`);
 }
 __name(sendWebPush, "sendWebPush");
+var MAX_IN_CALL = 5;
 var Room = class {
   constructor(state, env) {
-    this.sessions = /* @__PURE__ */ new Set();
+    this.state = state;
+    this.host = null;
+    this.guests = /* @__PURE__ */ new Map();
   }
   async fetch(request) {
+    const u = new URL(request.url);
+    const m = u.pathname.match(/^\/room\/[a-z0-9]{8,32}\/(create|claim|ws)$/);
+    if (!m) return new Response("bad room path", { status: 400 });
+    if (m[1] === "create" || m[1] === "claim") {
+      let hostKey = m[1] === "claim" ? (await this.state.storage.get("hostKey")) || "" : "";
+      if (!hostKey) {
+        hostKey = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+        await this.state.storage.put("hostKey", hostKey);
+      }
+      return new Response(JSON.stringify({ ok: true, hostKey }), { headers: { "content-type": "application/json" } });
+    }
+    const stored = (await this.state.storage.get("hostKey")) || "";
+    const key = u.searchParams.get("h") || "";
+    const isHost = Boolean(key && stored && key === stored);
     const pair = new WebSocketPair();
     const client = pair[0];
     const server = pair[1];
     server.accept();
-    this.sessions.add(server);
-    const drop = () => this.sessions.delete(server);
-    server.addEventListener("message", (ev) => {
-      for (const s of this.sessions) {
-        if (s === server) continue;
-        try { s.send(ev.data); } catch (e) { this.sessions.delete(s); }
+    const send = (sock, obj) => { try { sock.send(JSON.stringify(obj)); } catch (e) {} };
+    const myId = [...crypto.getRandomValues(new Uint8Array(6))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const others = (selfId) => {
+      const list = [];
+      if (this.host && this.host.id !== selfId) list.push({ id: this.host.id, role: "host", name: "" });
+      for (const [gid, g] of this.guests) if (g.approved && gid !== selfId) list.push({ id: gid, role: "guest", name: g.name });
+      return list;
+    };
+    const broadcastPeers = () => {
+      if (this.host) send(this.host.sock, { t: "peers", list: others(this.host.id) });
+      for (const [gid, g] of this.guests) if (g.approved) send(g.sock, { t: "peers", list: others(gid) });
+    };
+    const countAll = () => (this.host ? 1 : 0) + this.guests.size;
+    if (isHost) {
+      if (this.host) { try { this.host.sock.close(); } catch (e) {} }
+      this.host = { id: myId, sock: server };
+      send(server, { t: "you", id: myId, role: "host", max: MAX_IN_CALL });
+      send(server, { t: "members", list: (await this.state.storage.get("allowed")) || [] });
+      for (const [gid, g] of this.guests) if (!g.approved && g.name) send(server, { t: "join", id: gid, name: g.name });
+    } else {
+      if (countAll() >= MAX_IN_CALL) {
+        send(server, { t: "full", max: MAX_IN_CALL });
+        try { server.close(); } catch (e) {}
+        return new Response(null, { status: 101, webSocket: client });
+      }
+      this.guests.set(myId, { sock: server, name: "", approved: false });
+      send(server, { t: "you", id: myId, role: "guest", max: MAX_IN_CALL });
+    }
+    broadcastPeers();
+    server.addEventListener("message", async (ev) => {
+      let msg = null;
+      try { msg = JSON.parse(ev.data); } catch (e) { return; }
+      const me = isHost ? this.host : this.guests.get(myId);
+      if (!me) return;
+      if (msg.t === "hello") {
+        if (isHost) return;
+        me.name = String(msg.name || "").slice(0, 40);
+        const allowed = (await this.state.storage.get("allowed")) || [];
+        const known = allowed.find((n) => String(n).trim().toLowerCase() === me.name.trim().toLowerCase());
+        if (known) {
+          me.approved = true;
+          send(server, { t: "allowed", auto: true });
+          if (this.host) send(this.host.sock, { t: "member", id: myId, name: me.name });
+          broadcastPeers();
+          return;
+        }
+        if (this.host) send(this.host.sock, { t: "join", id: myId, name: me.name });
+        return;
+      }
+      if (msg.t === "revoke") {
+        if (!isHost) return;
+        const who = String(msg.name || "").trim().toLowerCase();
+        const allowed = (await this.state.storage.get("allowed")) || [];
+        const next = allowed.filter((n) => String(n).trim().toLowerCase() !== who);
+        await this.state.storage.put("allowed", next);
+        for (const [gid, g] of [...this.guests]) {
+          if (String(g.name).trim().toLowerCase() === who) {
+            send(g.sock, { t: "denied" });
+            this.guests.delete(gid);
+            try { g.sock.close(); } catch (e) {}
+          }
+        }
+        send(server, { t: "members", list: next });
+        broadcastPeers();
+        return;
+      }
+      if (msg.t === "allow" || msg.t === "deny") {
+        if (!isHost) return;
+        const gid = String(msg.id || "");
+        const g = this.guests.get(gid);
+        if (!g) return;
+        if (msg.t === "deny") {
+          send(g.sock, { t: "denied" });
+          this.guests.delete(gid);
+          try { g.sock.close(); } catch (e) {}
+          broadcastPeers();
+          return;
+        }
+        g.approved = true;
+        if (g.name) {
+          const allowed = (await this.state.storage.get("allowed")) || [];
+          if (!allowed.some((n) => String(n).trim().toLowerCase() === String(g.name).trim().toLowerCase()))
+            await this.state.storage.put("allowed", [...allowed, String(g.name).trim()]);
+        }
+        send(g.sock, { t: "allowed", id: gid });
+        send(server, { t: "members", list: (await this.state.storage.get("allowed")) || [] });
+        broadcastPeers();
+        return;
+      }
+      if (msg.t === "sig") {
+        const to = String(msg.to || "");
+        const target = this.host && this.host.id === to ? this.host.sock : (this.guests.get(to) || {}).sock;
+        if (target) send(target, { t: "sig", from: myId, m: msg.m || {} });
+        return;
+      }
+      if (msg.t === "ctl") {
+        if (isHost) {
+          for (const [, g] of this.guests) if (g.approved) send(g.sock, { t: "ctl", from: myId, m: msg.m || {} });
+        } else if (me.approved && this.host) {
+          send(this.host.sock, { t: "ctl", from: myId, m: msg.m || {} });
+        }
+        return;
       }
     });
+    const drop = () => {
+      if (isHost) {
+        if (this.host && this.host.id === myId) this.host = null;
+        for (const [, g] of this.guests) if (g.approved) send(g.sock, { t: "hostgone" });
+        broadcastPeers();
+        return;
+      }
+      if (!this.guests.has(myId)) return;
+      this.guests.delete(myId);
+      if (this.host) send(this.host.sock, { t: "gone", id: myId, role: "guest" });
+      broadcastPeers();
+    };
     server.addEventListener("close", drop);
     server.addEventListener("error", drop);
     return new Response(null, { status: 101, webSocket: client });

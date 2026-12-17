@@ -11,3 +11,4 @@ local.properties
 .dev.vars
 android/**/build
 .gradle
+workers/push/.wrangler/

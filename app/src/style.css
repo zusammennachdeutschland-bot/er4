@@ -1639,3 +1639,16 @@ a.em-setrow .em-setrow-side { color: var(--accent); font-size: 13px; font-weight
 .em-call-cell b{position:absolute;top:4px;inset-inline-start:8px;font-size:12px;color:#12b981}
 .em-call-btn.is-on{background:#12b981;color:#04231a}
 .em-call-click{position:absolute;inset:0;z-index:2;cursor:crosshair}
+.em-call-gate{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#0b0f14}
+.em-call-gate-t{font-size:16px;font-weight:700;max-width:30ch}
+.em-call-gate .em-input{max-width:320px;width:100%;min-height:44px}
+
+/* مكالمة جماعية: شبكة بتشيل كل المشاركين، واسم كل واحد تحت صورته */
+.em-call-grid{position:absolute;inset:0;display:grid;gap:6px;padding:6px 6px 76px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));grid-auto-rows:1fr}
+.em-call-tile{position:relative;background:#0e141b;border-radius:12px;overflow:hidden;min-height:0}
+.em-call-tile .em-call-remote{width:100%;height:100%;object-fit:cover;display:block}
+.em-call-nm{position:absolute;inset-inline-start:8px;bottom:6px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:10px;background:rgba(0,0,0,.55);color:#eef1f6;max-width:80%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.em-call-tile .em-call-av{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:#9fb0c3;background:#16202b}
+.em-call-tile.nocam .em-call-remote{visibility:hidden}
+.em-call-tile.nocam .em-call-av{display:flex}
+.em-call-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#16202b;border-radius:12px;padding:8px 12px;font-size:14px;min-width:240px;color:#eef1f6}

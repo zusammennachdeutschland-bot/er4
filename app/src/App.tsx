@@ -15,7 +15,7 @@ import { WortspielPage } from './games/WortspielPage';
 import { GUEST, HAS_LOCAL_DATA, OWNER, PUBLIC_SHARE } from './variant';
 import { HomeHomeworkCard, PortalPage, intlNum, pushReport, studentPortalLink, rotatePortalLink, revokePortalStudent } from './portal';
 import { FeedPage, HomeFeedCard } from './feed';
-import { CallPage } from './call';
+import { CallPage, callLink, studentRoom } from './call';
 import { CertsPage, HomeCertsCard } from './certs';
 import { ParentReportPage } from './parentReport';
 import { HomeSchoolCard, SchoolPage } from './school';
@@ -991,6 +991,78 @@ function NextLessonHero({ schedule, data, state }: { schedule: Schedule | null; 
             <button type="button" className="x-hero-ic" aria-label={T('انسخ رسالة الميعاد')} title={T('انسخ رسالة الميعاد')} onClick={() => { void navigator.clipboard.writeText(msg).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1800); }); }}><Ic n={copied ? 'check' : 'copy'} s={19} /></button>
         </div> : null}
     </div>;
+}
+
+// تاب المكالمة: لينك ثابت لكل طالب بيتفتح كل حصة، وميتينج فوري من غير حصة.
+// اللينك واحد للاتنين: انت بتدخل من التطبيق (توكنك) فتبقى المضيف، واللي بيفتحه من متصفح عادي بيكتب اسمه وبيستنى موافقتك.
+function MeetingPage({ students }: { students: Student[] }) {
+    const navigate = useNavigate();
+    const [code, setCode] = useState('');
+    const [busy, setBusy] = useState(false);
+    const [err, setErr] = useState('');
+    const [links, setLinks] = useState<Record<string, string>>({});
+    const [copiedId, setCopiedId] = useState('');
+
+    useEffect(() => {
+        let live = true;
+        void (async () => {
+            const out: Record<string, string> = {};
+            for (const st of students) out[st.id] = await studentRoom(st.id);
+            if (live) setLinks(out);
+        })();
+        return () => { live = false; };
+    }, [students]);
+
+    const start = () => {
+        if (busy) return;
+        setBusy(true); setErr('');
+        void (async () => {
+            const r = await fetch(`${WORKER_URL}/call/new`, { method: 'POST' });
+            const j = await r.json().catch(() => null);
+            setBusy(false);
+            if (j && j.room) navigate(`/call/${j.room}`);
+            else setErr(T('معرفتش أفتح المكالمة. جرّب تاني.'));
+        })();
+    };
+    const join = () => {
+        const raw = code.trim();
+        if (!raw) { setErr(T('اللينك مش واضح. الزق اللينك كامل أو الكود.')); return; }
+        const tail = raw.includes('#') ? raw.slice(raw.lastIndexOf('#') + 1) : raw;
+        const m = /([a-z0-9]{8,32})/i.exec(tail);
+        if (!m) { setErr(T('اللينك مش واضح. الزق اللينك كامل أو الكود.')); return; }
+        setErr('');
+        navigate(`/call/${m[1]}`);
+    };
+    const copy = (sid: string) => {
+        const room = links[sid];
+        if (!room) return;
+        void navigator.clipboard.writeText(callLink(room)).then(() => {
+            setCopiedId(sid);
+            window.setTimeout(() => setCopiedId(''), 1800);
+        });
+    };
+    return <>
+        <Group label={T('المكالمة')} icon="1f4f9" heading>
+            <Caption>{T('لينك واحد لكل طالب، بيتفتح على نفس الغرفة كل حصة — ابعتهوله مرة واحدة. انت بتدخل من هنا فتبقى المضيف، وهو بيكتب اسمه وتوافق عليه.')}</Caption>
+            {students.length ? students.map((st) => <div className="em-actions" key={st.id}>
+                <div className="em-input" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                    <span>{st.name}</span>
+                    <span dir="ltr" style={{ fontSize: 11, opacity: 0.6 }}>{links[st.id] ? callLink(links[st.id]) : '…'}</span>
+                </div>
+                <FileButton onClick={() => copy(st.id)}>{copiedId === st.id ? T('اتنسخ') : T('انسخ اللينك')}</FileButton>
+                <FileButton onClick={() => { if (links[st.id]) navigate(`/call/${links[st.id]}`); }}>{T('افتح')}</FileButton>
+            </div>) : <Caption>{T('ضيف طلبة الأول.')}</Caption>}
+        </Group>
+        <Group label={T('ميتينج من غير حصة')} icon="1f4f9" heading>
+            <Caption>{T('غرفة مكالمة على طول. ابعت اللينك لأي حد يدخل، وانت اللي بتقبل دخوله.')}</Caption>
+            <FileButton variant="primary" disabled={busy} onClick={start}>{busy ? T('جاري الفتح…') : T('ميتينج الآن')}</FileButton>
+            <div className="em-actions">
+                <input className="em-input" dir="ltr" value={code} onChange={(e) => setCode(e.target.value)} placeholder={T('الزق لينك المكالمة أو الكود')} aria-label={T('لينك المكالمة')} onKeyDown={(e) => { if (e.key === 'Enter') join(); }} />
+                <FileButton onClick={join}>{T('دخول')}</FileButton>
+            </div>
+            {err ? <Callout title={T('المكالمة')}>{err}</Callout> : null}
+        </Group>
+    </>;
 }
 
 function Home({ migr, setMigr, plan, setPlan, update, data, schedule, reminders, setReminders, sessionState, setSessionState, checksOn, setChecksOn, onEditGroup, ready }: { ready: boolean; migr: Migr114; setMigr: (v: Migr114) => void; plan: PricePlanState; setPlan: (v: PricePlanState) => void; update: (fn: (d: Data) => Data) => void; data: Data; schedule: Schedule | null; reminders: ReminderMap; setReminders: (v: ReminderMap | ((p: ReminderMap) => ReminderMap)) => void; sessionState: SessionStateMap; setSessionState: (v: SessionStateMap | ((p: SessionStateMap) => SessionStateMap)) => void; checksOn: boolean; setChecksOn: (v: boolean) => void; onEditGroup: (id: string) => void }) {
@@ -4318,6 +4390,7 @@ export function App() {
             <Route path="/portal/:gid?" element={<PortalRoute students={data.students} groups={data.groups} />} />
             <Route path="/quiet" element={<QuietPage />} />
             <Route path="/call/:room" element={<CallPage />} />
+            <Route path="/meeting" element={<MeetingPage students={data.students} />} />
             <Route path="/ibada" element={<IbadaPage duaSlot={<><DuaSettings /><AdhkarSettings /><AyahSettings /></>} duaMore={<><AdhkarReminder />{GUEST ? null : <AyahToolsCard />}</>} />} />
             <Route path="/backup" element={<div className="em-set2">
                 <Link to="/settings" className="em-ghost">{T('رجوع')}</Link>
@@ -4409,6 +4482,7 @@ export function App() {
             <div className="em-nav-tabs">
             <NavLink to="/" end aria-label={T('الرئيسية')} className="t-home"><Ic n="home" /><span className="em-nav-l">{T('الرئيسية')}</span></NavLink>
             <NavLink to="/students" aria-label={T('الطلبة')} className="t-students"><Ic n="cap" /><span className="em-nav-l">{T('الطلبة')}</span></NavLink>
+            <NavLink to="/meeting" aria-label={T('المكالمة')} className="t-meeting"><Ic n="play" /><span className="em-nav-l">{T('المكالمة')}</span></NavLink>
             <NavLink to="/portal" aria-label={T('بورتال')} className="t-portal"><Ic n="globe" /><span className="em-nav-l">{T('بورتال')}</span></NavLink>
             {GUEST ? null : <NavLink to="/games" aria-label={T('الألعاب')} className="t-games"><Ic n="game" /><span className="em-nav-l">{T('الألعاب')}</span></NavLink>}
             <NavLink to="/course" aria-label={T('الكورس')} className="t-course"><Ic n="book" /><span className="em-nav-l">{T('الكورس')}</span></NavLink>

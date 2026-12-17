@@ -6,35 +6,48 @@
 <title>مكالمة ER4</title>
 <style>
     html, body { margin: 0; height: 100%; background: #0b0f14; color: #eef1f6; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
-    #stage { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
-    #remote { width: 100%; height: 100%; object-fit: cover; background: #0b0f14; }
-    #remote.contain { object-fit: contain; }
-    #local { position: absolute; inset-inline-end: 12px; bottom: 74px; width: 24%; max-width: 140px; aspect-ratio: 3/4; object-fit: cover; border-radius: 14px; border: 2px solid rgba(255,255,255,.35); box-shadow: 0 6px 18px rgba(0,0,0,.45); z-index: 3; }
-    #overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: linear-gradient(180deg, rgba(11,15,20,.55), rgba(11,15,20,.9)); z-index: 4; }
+    #stage { position: relative; width: 100%; height: 100%; overflow: hidden; }
+    #grid { position: absolute; inset: 0; display: grid; gap: 6px; padding: 6px 6px 76px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); grid-auto-rows: 1fr; z-index: 1; }
+    .tile { position: relative; background: #0e141b; border-radius: 12px; overflow: hidden; min-height: 0; }
+    .tile video { width: 100%; height: 100%; object-fit: cover; background: #0e141b; display: block; }
+    .tile.main video { object-fit: contain; }
+    .tile .av { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; font-size: 34px; font-weight: 800; color: #9fb0c3; background: #16202b; }
+    .tile.nocam video { visibility: hidden; }
+    .tile.nocam .av { display: flex; }
+    .tile .nm { position: absolute; inset-inline-start: 8px; bottom: 6px; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 10px; background: rgba(0,0,0,.55); max-width: 80%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #grid.spot { grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); grid-template-rows: 1fr auto; }
+    #grid.spot .tile.main { grid-column: 1 / -1; }
+    #grid.spot .tile:not(.main) { max-height: 22vh; }
+    #overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: linear-gradient(180deg, rgba(11,15,20,.82), rgba(11,15,20,.96)); z-index: 4; }
     #state { font-size: 17px; font-weight: 700; }
     #note { font-size: 13.5px; line-height: 1.6; max-width: 34ch; opacity: .85; }
     #link { font-size: 12px; opacity: .6; word-break: break-all; max-width: 34ch; direction: ltr; }
     #gate { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: #0b0f14; z-index: 7; }
     #gate input { max-width: 320px; width: 100%; min-height: 46px; border-radius: 12px; border: 1px solid rgba(255,255,255,.16); background: #16202b; color: #eef1f6; font-size: 16px; padding: 0 12px; text-align: center; }
     #gateBtn { min-height: 48px; padding: 0 24px; border-radius: 24px; border: 0; background: #12b981; color: #04231a; font-size: 15px; font-weight: 800; }
+    #gateNoCam { min-height: 44px; padding: 0 20px; border-radius: 22px; border: 0; background: rgba(255,255,255,.16); color: #fff; font-size: 14px; font-weight: 700; }
     #allow { display: none; min-height: 48px; padding: 0 22px; border-radius: 24px; border: 0; background: #12b981; color: #04231a; font-size: 15px; font-weight: 800; }
     #deny { display: none; min-height: 44px; padding: 0 18px; border-radius: 22px; border: 0; background: rgba(255,255,255,.16); color: #fff; font-size: 14px; font-weight: 700; }
     #bar { position: absolute; inset-inline: 0; bottom: 0; display: none; justify-content: center; gap: 8px; padding: 12px; z-index: 5; flex-wrap: wrap; }
     #bar button { min-height: 44px; padding: 0 14px; border-radius: 22px; border: 0; font-size: 14px; font-weight: 700; }
     #end { background: #e5484d; color: #fff; }
-    #mute, #share, #boardBtn, #ctlBtn, #appBtn, #copyLink { background: rgba(255,255,255,.16); color: #fff; }
-    #ctlBtn.on { background: #12b981; color: #04231a; }
+    #mute, #camBtn, #share, #boardBtn, #ctlBtn, #appBtn, #copyLink, #memBtn { background: rgba(255,255,255,.16); color: #fff; }
+    #ctlBtn.on, #camBtn.on { background: #12b981; color: #04231a; }
     #board { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #0e141b; display: none; z-index: 2; }
     #appframe { position: absolute; inset: 0 0 64px 0; width: 100%; height: calc(100% - 64px); border: 0; background: #0b0f14; display: none; z-index: 2; }
     #clickLayer { position: absolute; inset: 0; z-index: 6; display: none; cursor: crosshair; }
+    #members { position: absolute; inset: 0; z-index: 8; display: none; flex-direction: column; gap: 10px; padding: 18px; background: rgba(11,15,20,.97); overflow: auto; }
+    #members h3 { margin: 0; font-size: 16px; }
+    .mrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #16202b; border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+    .mrow button { min-height: 38px; padding: 0 14px; border-radius: 19px; border: 0; background: rgba(229,72,77,.22); color: #ffb4b6; font-size: 13px; font-weight: 700; }
+    #membersClose { min-height: 44px; border-radius: 22px; border: 0; background: rgba(255,255,255,.16); color: #fff; font-weight: 700; }
 </style>
 </head>
 <body>
 <div id="stage">
-    <video id="remote" playsinline autoplay></video>
-    <iframe id="board" src="/board/" title="سبورة الحصة"></iframe>
+    <div id="grid"></div>
+    <iframe id="board" title="سبورة الحصة"></iframe>
     <iframe id="appframe" src="/#/games" title="تطبيق ER4"></iframe>
-    <video id="local" playsinline autoplay muted></video>
     <div id="clickLayer"></div>
     <div id="overlay">
         <div id="state">بنجهّز المكالمة…</div>
@@ -47,280 +60,527 @@
         <div style="font-size:16px;font-weight:700">اكتب اسمك عشان صاحب الحصة يعرفك</div>
         <input id="nameIn" type="text" placeholder="اسمك" autocomplete="name" />
         <button id="gateBtn" type="button">اطلب الدخول</button>
+        <button id="gateNoCam" type="button">ادخل من غير كاميرا</button>
+    </div>
+    <div id="members">
+        <h3>المسموح لهم</h3>
+        <div id="memList"></div>
+        <button id="membersClose" type="button">اقفل</button>
     </div>
     <div id="bar">
-        <button id="copyLink" type="button">انسخ لينك الطالب</button>
+        <button id="copyLink" type="button">انسخ لينك المكالمة</button>
+        <button id="memBtn" type="button">المسموح لهم</button>
         <button id="share" type="button">شارك الشاشة</button>
         <button id="appBtn" type="button">افتح التطبيق</button>
         <button id="boardBtn" type="button">افتح السبورة</button>
         <button id="ctlBtn" type="button">اسمح بالتحكم</button>
+        <button id="camBtn" type="button">الكاميرا</button>
         <button id="mute" type="button">كتم</button>
         <button id="end" type="button">إنهاء</button>
     </div>
 </div>
 <script>
 const WORKER = 'https://er4-push.er4-mgr.workers.dev';
+// نفس الصفحة بتشتغل من مكانين: النطاق الأساسي والـWorker. السبورة والتطبيق جوّه الصفحة بيفضلوا على النطاق الأساسي.
+const SITE = 'https://er4-ota.pages.dev';
 const WS = 'wss://er4-push.er4-mgr.workers.dev';
 const STUN = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }];
+const MAX = 5;
 const $ = (id) => document.getElementById(id);
 const setState = (t) => { $('state').textContent = t; };
 
-// اللينك: #<room> للطالب، و#<room>?h=<hostKey> للمضيف. الـWorker هو اللي بيتحقق من المفتاح.
+// لينك واحد للاتنين: الدور بيتحدد من الهوية مش من اللينك.
+// المضيف معاه مفتاح الغرفة محفوظ على جهازه (بيجيبه بتوكن التطبيق)، وأي حد تاني بيفتح نفس اللينك بيبقى ضيف بيكتب اسمه.
 const raw = (location.hash || '').replace('#', '');
-const [roomId, qs] = raw.split('?');
+const [roomFromHash, qs] = raw.split('?');
+let id = roomFromHash || '';
 let hostKey = new URLSearchParams(qs || '').get('h') || '';
-let id = roomId || '';
-const host = Boolean(hostKey) || !id;
+let appToken = '';
+try { appToken = localStorage.getItem('er4.token') || ''; } catch (e) {}
+if (!hostKey && id) { try { hostKey = localStorage.getItem('er4.hostkey.' + id) || ''; } catch (e) {} }
 
-let stream = null, pc = null, ws = null, dc = null, shareStream = null, sender = null, cam = null;
+let role = '', myId = '', ws = null, stream = null, wsSend = null;
+let cam = null, shareStream = null, muted = false, camOff = false, started = false, nameSent = false, live = false;
 let controlAllowed = false;
-let started = false;
-let role = '';
-let wsSend = null;
-let nameSent = false;
+const peers = new Map();
+const pending = [];
+let members = [];
 
-if (!host) { $('gate').style.display = 'flex'; }
-else { start(''); }
-$('gateBtn').onclick = () => {
-    const n = ($('nameIn').value || '').trim();
-    if (!n) return;
-    $('gate').style.display = 'none';
-    if (wsSend) { nameSent = true; wsSend({ t: 'hello', name: n }); setState('مستني موافقة صاحب الحصة'); return; }
-    start(n);
-};
-$('nameIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('gateBtn').click(); });
+function storeKey(room, key) { try { localStorage.setItem('er4.hostkey.' + room, key); } catch (e) {} }
 
-async function start(name) {
+async function claimHostKey(room) {
+    if (!appToken) return '';
+    try {
+        const r = await fetch(WORKER + '/call/hostkey', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', authorization: 'Bearer ' + appToken },
+            body: JSON.stringify({ room })
+        });
+        if (!r.ok) return '';
+        const j = await r.json();
+        if (j && j.hostKey) { storeKey(room, j.hostKey); return j.hostKey; }
+    } catch (e) { /* مفيش نت */ }
+    return '';
+}
+
+function initial(name) {
+    const n = String(name || '').trim();
+    return n ? n.slice(0, 1) : '؟';
+}
+
+function tile(peerId, label) {
+    const wrap = document.createElement('div');
+    wrap.className = 'tile';
+    wrap.setAttribute('data-peer', peerId);
+    const v = document.createElement('video');
+    v.playsInline = true; v.autoplay = true;
+    const av = document.createElement('div');
+    av.className = 'av';
+    av.textContent = initial(label);
+    const nm = document.createElement('span');
+    nm.className = 'nm';
+    nm.textContent = label || '';
+    wrap.appendChild(v); wrap.appendChild(av); wrap.appendChild(nm);
+    $('grid').appendChild(wrap);
+    return { wrap, v, av, nm };
+}
+
+function layout() {
+    const g = $('grid');
+    const spot = role !== 'host';
+    g.classList.toggle('spot', spot);
+    for (const [, p] of peers) p.t.wrap.classList.toggle('main', spot && p.role === 'host');
+}
+
+let meTile = null;
+function renderCount() {
+    if (role !== 'host' || !live) return;
+    setState('في المكالمة: ' + (peers.size + 1) + ' من ' + MAX);
+}
+
+function renderMembers() {
+    const box = $('memList');
+    box.textContent = '';
+    if (!members.length) {
+        const d = document.createElement('div');
+        d.className = 'mrow';
+        d.textContent = 'لسه محدش معتمد.';
+        box.appendChild(d);
+        return;
+    }
+    for (const name of members) {
+        const row = document.createElement('div');
+        row.className = 'mrow';
+        const s = document.createElement('span');
+        s.textContent = name;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = 'شيله';
+        b.onclick = () => wsSend({ t: 'revoke', name });
+        row.appendChild(s); row.appendChild(b);
+        box.appendChild(row);
+    }
+}
+
+function peerFor(pid, name, prole, opts) {
+    const answering = Boolean(opts && opts.answering);
+    let p = peers.get(pid);
+    if (p) {
+        if (name) { p.name = name; p.t.nm.textContent = name; p.t.av.textContent = initial(name); }
+        if (prole) p.role = prole;
+        return p;
+    }
+    const t = tile(pid, prole === 'host' ? 'صاحب الحصة' : (name || 'طالب'));
+    const pc = new RTCPeerConnection({ iceServers: STUN });
+    p = { pc, name: name || '', role: prole || 'guest', t, sender: null, offered: false };
+    peers.set(pid, p);
+    let hasVideo = false;
+    if (stream) for (const tr of stream.getTracks()) {
+        const s = pc.addTrack(tr, stream);
+        if (tr.kind === 'video') { p.sender = s; hasVideo = true; }
+    }
+    if (!hasVideo && !answering) {
+        // الكاميرا مقفولة: بنجهز مسار فيديو فاضي عشان نقدر نشغّلها بعدين من غير إعادة تفاوض
+        try { p.sender = pc.addTransceiver('video', { direction: 'sendonly' }).sender; } catch (e) {}
+    }
+    pc.onicecandidate = (ev) => { if (ev.candidate && wsSend) wsSend({ t: 'sig', to: pid, m: { t: 'cand', c: ev.candidate.toJSON() } }); };
+    pc.ontrack = (ev) => { if (ev.streams[0]) { t.v.srcObject = ev.streams[0]; t.v.play().catch(() => {}); } };
+    pc.onconnectionstatechange = () => {
+        if (pc.connectionState === 'connected') goLive();
+        else if (pc.connectionState === 'failed') { t.nm.textContent = (p.name || 'مشارك') + ' — الاتصال اتقطع'; }
+    };
+    return p;
+}
+
+function dropPeer(pid) {
+    const p = peers.get(pid);
+    if (!p) return;
+    try { p.pc.close(); } catch (e) {}
+    p.t.wrap.remove();
+    peers.delete(pid);
+    layout();
+    renderCount();
+}
+
+function goLive() {
+    live = true;
+    $('overlay').style.display = 'none';
+    $('bar').style.display = 'flex';
+    renderCount();
+}
+
+async function makeOffer(pid) {
+    const p = peers.get(pid);
+    if (!p) return;
+    try {
+        const o = await p.pc.createOffer();
+        await p.pc.setLocalDescription(o);
+        wsSend({ t: 'sig', to: pid, m: { t: 'offer', sdp: o.sdp } });
+    } catch (e) { /* ignore */ }
+}
+
+function onPeers(list) {
+    const seen = new Set();
+    for (const q of list) {
+        seen.add(q.id);
+        const p = peerFor(q.id, q.name, q.role);
+        // واحد بس من الطرفين هو اللي يبدأ الاتصال: اللي معرّفه أصغر
+        if (!p.offered && myId && myId < q.id) { p.offered = true; void makeOffer(q.id); }
+    }
+    for (const pid of [...peers.keys()]) if (!seen.has(pid)) dropPeer(pid);
+    layout();
+    renderCount();
+}
+
+function applyPt(kind, fx, fy) {
+    const x = Math.round(fx * window.innerWidth);
+    const y = Math.round(fy * window.innerHeight);
+    let el = document.elementFromPoint(x, y);
+    let ox = x, oy = y;
+    if (el && el.tagName === 'IFRAME') {
+        const fr = el.getBoundingClientRect();
+        const doc = el.contentDocument;
+        if (!doc) return;
+        ox = x - fr.left; oy = y - fr.top;
+        el = doc.elementFromPoint(ox, oy);
+    }
+    if (!el) return;
+    const type = kind === 'down' ? 'pointerdown' : kind === 'move' ? 'pointermove' : 'pointerup';
+    el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, clientX: ox, clientY: oy, pointerId: 1, isPrimary: true, button: 0, buttons: kind === 'up' ? 0 : 1 }));
+}
+function applyClick(fx, fy) {
+    const x = Math.round(fx * window.innerWidth);
+    const y = Math.round(fy * window.innerHeight);
+    const el = document.elementFromPoint(x, y);
+    if (!el) return;
+    if (el.tagName === 'IFRAME') {
+        const fr = el.getBoundingClientRect();
+        const doc = el.contentDocument;
+        if (!doc) return;
+        const inner = doc.elementFromPoint(x - fr.left, y - fr.top);
+        if (inner) { const a = inner.closest('a,button,[role=button]'); (a || inner).click(); }
+        return;
+    }
+    el.click();
+}
+
+function onCtl(m, from) {
+    if (m.t === 'control') {
+        controlAllowed = !!m.on;
+        if (role !== 'host') {
+            $('clickLayer').style.display = controlAllowed ? 'block' : 'none';
+            $('note').textContent = controlAllowed ? 'صاحب الحصة سمحلك تتحكم' : '';
+        }
+    }
+    if (m.t === 'cam') {
+        const p = peers.get(String(from || ''));
+        if (p) p.t.wrap.classList.toggle('nocam', !m.on);
+    }
+    if (m.t === 'click' && role === 'host') applyClick(Number(m.x), Number(m.y));
+    if (m.t === 'pt' && role === 'host') applyPt(String(m.k || 'down'), Number(m.x), Number(m.y));
+}
+
+async function start(name, opts) {
     if (started) return;
     started = true;
+    const noCam = Boolean(opts && opts.noCam);
     if (name) nameSent = true;
     $('gate').style.display = 'none';
+
     if (!id) {
+        if (!appToken) {
+            // لينك ناقص: مش بنعمل غرفة جديدة لحد، وإلا الضيف يبقى مضيف غرفة فاضية
+            $('gate').style.display = 'flex';
+            $('gateBtn').style.display = 'none';
+            $('gateNoCam').style.display = 'none';
+            $('nameIn').style.display = 'none';
+            $('gate').firstElementChild.textContent = 'اللينك ناقص';
+            const n = document.createElement('div');
+            n.id = 'note';
+            n.style.cssText = 'font-size:13.5px;opacity:.85;max-width:32ch;line-height:1.6';
+            n.textContent = 'محتاج اللينك كامل زي ما وصلك، فيه كود بعد علامة #. اطلبه من صاحب الحصة تاني.';
+            $('gate').appendChild(n);
+            return;
+        }
         const r = await fetch(WORKER + '/call/new', { method: 'POST' });
         const j = await r.json().catch(() => null);
         if (!j || !j.room) { setState('معرفتش أفتح مكالمة'); return; }
         id = j.room;
         hostKey = j.hostKey || '';
-        history.replaceState(null, '', '#' + id + '?h=' + hostKey);
+        if (hostKey) storeKey(id, hostKey);
+        try { history.replaceState(null, '', '#' + id); } catch (e) {}
     }
-    $('link').textContent = location.origin + location.pathname + '#' + id;
+    if (!hostKey && appToken) hostKey = await claimHostKey(id);
+    const isHost = Boolean(hostKey);
+    role = isHost ? 'host' : 'guest';
+    const link = location.origin + location.pathname + '#' + id;
+    $('link').textContent = isHost ? link : '';
 
     try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true });
+        stream = await navigator.mediaDevices.getUserMedia({ video: noCam ? false : { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true });
     } catch (e) {
         setState('محتاج إذن الكاميرا والميكروفون');
         $('note').textContent = 'من إعدادات المتصفح، اسمح للموقع بالكاميرا والميكروفون وبعدين افتح اللينك تاني.';
         return;
     }
-    $('local').srcObject = stream;
-    $('local').play().catch(() => {});
+    cam = stream.getVideoTracks()[0] || null;
+    camOff = !cam;
+    meTile = tile('me', isHost ? 'أنا (صاحب الحصة)' : (name || 'أنا'));
+    meTile.v.srcObject = stream;
+    meTile.v.muted = true;
+    meTile.v.play().catch(() => {});
+    if (camOff) meTile.wrap.classList.add('nocam');
+    $('camBtn').classList.toggle('on', !camOff);
+    $('camBtn').textContent = camOff ? 'شغّل الكاميرا' : 'الكاميرا';
 
-    pc = new RTCPeerConnection({ iceServers: STUN });
-    for (const tr of stream.getTracks()) pc.addTrack(tr, stream);
-    pc.getSenders().forEach((x) => { if (x.track && x.track.kind === 'video') sender = x; });
-    cam = stream.getVideoTracks()[0];
-    pc.ontrack = (ev) => { if (ev.streams[0]) { $('remote').srcObject = ev.streams[0]; $('remote').play().catch(() => {}); } };
-    pc.onconnectionstatechange = () => {
-        const s = pc.connectionState;
-        if (s === 'connected') { $('overlay').style.display = 'none'; $('bar').style.display = 'flex'; }
-        else if (s === 'failed') { setState('الاتصال اتقطع'); $('note').textContent = 'افتح اللينك تاني.'; }
-    };
-    if (host) {
-        dc = pc.createDataChannel('ctl');
-        dc.onmessage = (ev) => { try { onCtl(JSON.parse(ev.data)); } catch (e) {} };
-    } else {
-        pc.ondatachannel = (ev) => { dc = ev.channel; dc.onmessage = (e2) => { try { onCtl(JSON.parse(e2.data)); } catch (e) {} }; };
-    }
-    const ctlSend = (m) => { try { if (dc && dc.readyState === 'open') dc.send(JSON.stringify(m)); } catch (e) {} };
+    ['copyLink', 'memBtn', 'share', 'appBtn', 'boardBtn', 'ctlBtn'].forEach((b) => { $(b).style.display = isHost ? '' : 'none'; });
 
-    const applyPt = (kind, fx, fy) => {
-        const x = Math.round(fx * window.innerWidth);
-        const y = Math.round(fy * window.innerHeight);
-        let el = document.elementFromPoint(x, y);
-        let ox = x, oy = y;
-        if (el && el.tagName === 'IFRAME') {
-            const fr = el.getBoundingClientRect();
-            const doc = el.contentDocument;
-            if (!doc) return;
-            ox = x - fr.left; oy = y - fr.top;
-            el = doc.elementFromPoint(ox, oy);
-        }
-        if (!el) return;
-        const type = kind === 'down' ? 'pointerdown' : kind === 'move' ? 'pointermove' : 'pointerup';
-        el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, clientX: ox, clientY: oy, pointerId: 1, isPrimary: true, button: 0, buttons: kind === 'up' ? 0 : 1 }));
-    };
-    const applyClick = (fx, fy) => {
-        const x = Math.round(fx * window.innerWidth);
-        const y = Math.round(fy * window.innerHeight);
-        const el = document.elementFromPoint(x, y);
-        if (!el) return;
-        if (el.tagName === 'IFRAME') {
-            const fr = el.getBoundingClientRect();
-            const doc = el.contentDocument;
-            if (!doc) return;
-            const inner = doc.elementFromPoint(x - fr.left, y - fr.top);
-            if (inner) { const a = inner.closest('a,button,[role=button]'); (a || inner).click(); }
-            return;
-        }
-        el.click();
-    };
-    const onCtl = (m) => {
-        if (m.t === 'control') {
-            controlAllowed = !!m.on;
-            if (role !== 'host') {
-                $('remote').classList.toggle('contain', controlAllowed);
-                $('clickLayer').style.display = controlAllowed ? 'block' : 'none';
-            }
-        }
-        if (m.t === 'click' && role === 'host') applyClick(Number(m.x), Number(m.y));
-        if (m.t === 'pt' && role === 'host') applyPt(String(m.k || 'down'), Number(m.x), Number(m.y));
-        if (m.t === 'allowed' && role !== 'host') setState('بيوصل…');
-        if (m.t === 'denied' && role !== 'host') { setState('صاحب الحصة رفض الدخول'); $('note').textContent = 'لو ده غلط، كلّمه.'; }
-        if (m.t === 'busy' && role !== 'host') { setState('الغرفة فيها حد دلوقتي'); $('note').textContent = 'جرّب بعد شوية.'; }
-        if (m.t === 'hostgone' && role !== 'host') { setState('صاحب الحصة قفل المكالمة'); }
-    };
-
-    ws = new WebSocket(WS + '/ws/' + id + (host && hostKey ? '?h=' + encodeURIComponent(hostKey) : ''));
+    ws = new WebSocket(WS + '/ws/' + id + (isHost && hostKey ? '?h=' + encodeURIComponent(hostKey) : ''));
     const send = (m) => { try { ws.send(JSON.stringify(m)); } catch (e) {} };
-    pc.onicecandidate = (ev) => { if (ev.candidate) send({ t: 'cand', c: ev.candidate.toJSON() }); };
-
     wsSend = send;
     ws.onopen = () => {
-        if (nameSent) { send({ t: 'hello', name }); setState('مستني موافقة صاحب الحصة'); }
-        else setState('بنجهّز المكالمة…');
+        if (!isHost && name) { send({ t: 'hello', name }); setState('مستني موافقة صاحب الحصة'); }
+        else if (isHost) setState('مستني حد يدخل');
     };
     ws.onmessage = async (ev) => {
         let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
         if (m.t === 'you') {
-            role = m.role || 'guest';
-            const isHost = role === 'host';
-            ['copyLink', 'share', 'appBtn', 'boardBtn', 'ctlBtn'].forEach((b) => { $(b).style.display = isHost ? '' : 'none'; });
-            if (isHost) setState('مستني طالب يطلب الدخول');
-            else if (!nameSent) { $('gate').style.display = 'flex'; setState('اكتب اسمك'); }
+            myId = String(m.id || '');
+            role = String(m.role || 'guest');
+            if (role === 'guest' && !nameSent) { $('gate').style.display = 'flex'; setState('اكتب اسمك'); }
+            if (role === 'host') setState('مستني حد يدخل');
             return;
         }
+        if (m.t === 'members') { members = Array.isArray(m.list) ? m.list : []; renderMembers(); return; }
+        if (m.t === 'member') { renderCount(); return; }
+        if (m.t === 'peers') { onPeers(Array.isArray(m.list) ? m.list : []); return; }
         if (m.t === 'join' && role === 'host') {
-            setState((m.name || 'طالب') + ' عايز يدخل');
-            $('allow').style.display = 'inline-block';
-            $('deny').style.display = 'inline-block';
+            pending.push({ id: String(m.id || ''), name: String(m.name || 'طالب') });
+            showAsk();
             return;
         }
-        if (m.t === 'guestgone' && role === 'host') { setState('مستني طالب يطلب الدخول'); $('allow').style.display = 'none'; $('deny').style.display = 'none'; return; }
-        if (m.t === 'allowed' || m.t === 'denied' || m.t === 'busy' || m.t === 'hostgone' || m.t === 'control' || m.t === 'click') { onCtl(m); return; }
-        if (m.t === 'offer' && role !== 'host') {
-            await pc.setRemoteDescription({ type: 'offer', sdp: String(m.sdp || '') });
-            const ans = await pc.createAnswer();
-            await pc.setLocalDescription(ans);
-            send({ t: 'answer', sdp: ans.sdp });
+        if (m.t === 'allowed') {
             setState('بيوصل…');
-        } else if (m.t === 'answer' && role === 'host') await pc.setRemoteDescription({ type: 'answer', sdp: String(m.sdp || '') });
-        else if (m.t === 'cand' && m.c) { try { await pc.addIceCandidate(m.c); } catch (e) {} }
+            if (m.auto) $('note').textContent = 'انت مسموح لك هنا، بندخلك على طول.';
+            return;
+        }
+        if (m.t === 'denied') { setState('صاحب الحصة رفض الدخول'); $('note').textContent = 'لو ده غلط، كلّمه.'; $('overlay').style.display = 'flex'; return; }
+        if (m.t === 'full') { setState('المكالمة كاملة'); $('note').textContent = 'الحد الأقصى ' + (m.max || MAX) + ' مشاركين في المكالمة الواحدة. جرّب بعد شوية.'; $('overlay').style.display = 'flex'; return; }
+        if (m.t === 'hostgone') { setState('صاحب الحصة قفل المكالمة'); $('overlay').style.display = 'flex'; return; }
+        if (m.t === 'gone' && role === 'host') { dropPeer(String(m.id || '')); renderCount(); return; }
+        if (m.t === 'ctl') { onCtl(m.m || {}, m.from); return; }
+        if (m.t === 'sig') {
+            const from = String(m.from || '');
+            const mm = m.m || {};
+            if (mm.t === 'offer') {
+                const p = peerFor(from, '', '', { answering: true });
+                try {
+                    await p.pc.setRemoteDescription({ type: 'offer', sdp: String(mm.sdp || '') });
+                    if (!p.sender) {
+                        const tr = p.pc.getTransceivers().find((x) => x.receiver && x.receiver.track && x.receiver.track.kind === 'video');
+                        if (tr) p.sender = tr.sender;
+                    }
+                    const ans = await p.pc.createAnswer();
+                    await p.pc.setLocalDescription(ans);
+                    send({ t: 'sig', to: from, m: { t: 'answer', sdp: ans.sdp } });
+                } catch (e) { /* ignore */ }
+            } else if (mm.t === 'answer') {
+                const p = peers.get(from);
+                if (p) { try { await p.pc.setRemoteDescription({ type: 'answer', sdp: String(mm.sdp || '') }); } catch (e) {} }
+            } else if (mm.t === 'cand' && mm.c) {
+                const p = peers.get(from);
+                if (p) { try { await p.pc.addIceCandidate(mm.c); } catch (e) {} }
+            }
+            return;
+        }
     };
+}
 
-    $('allow').onclick = async () => {
-        $('allow').style.display = 'none';
-        $('deny').style.display = 'none';
-        setState('بيوصل…');
-        send({ t: 'allow' });
-        const offer = await pc.createOffer();
-        await pc.setLocalDescription(offer);
-        send({ t: 'offer', sdp: offer.sdp });
-    };
-    $('deny').onclick = () => {
-        $('allow').style.display = 'none';
-        $('deny').style.display = 'none';
-        send({ t: 'deny' });
-        setState('مستني طالب يطلب الدخول');
-    };
+function showAsk() {
+    if (!pending.length) { $('allow').style.display = 'none'; $('deny').style.display = 'none'; setState(live ? 'في المكالمة: ' + (peers.size + 1) + ' من ' + MAX : 'مستني حد يدخل'); return; }
+    const q = pending[0];
+    setState(q.name + ' عايز يدخل');
+    $('overlay').style.display = 'flex';
+    $('allow').style.display = 'inline-block';
+    $('deny').style.display = 'inline-block';
+}
 
-    $('copyLink').onclick = () => {
-        const link = location.origin + location.pathname + '#' + id;
-        navigator.clipboard.writeText(link).then(() => { $('copyLink').textContent = 'اتنسخ'; setTimeout(() => { $('copyLink').textContent = 'انسخ لينك الطالب'; }, 1800); }).catch(() => {});
-    };
+$('allow').onclick = () => {
+    const q = pending.shift();
+    $('allow').style.display = 'none';
+    $('deny').style.display = 'none';
+    if (q) wsSend({ t: 'allow', id: q.id });
+    showAsk();
+};
+$('deny').onclick = () => {
+    const q = pending.shift();
+    $('allow').style.display = 'none';
+    $('deny').style.display = 'none';
+    if (q) wsSend({ t: 'deny', id: q.id });
+    showAsk();
+};
 
-    $('share').onclick = async () => {
-        if (shareStream) {
-            shareStream.getTracks().forEach((t) => t.stop());
-            shareStream = null;
-            if (sender && cam) await sender.replaceTrack(cam);
-            $('local').srcObject = stream;
-            $('share').textContent = 'شارك الشاشة';
+$('memBtn').onclick = () => { renderMembers(); $('members').style.display = 'flex'; };
+$('membersClose').onclick = () => { $('members').style.display = 'none'; };
+
+$('copyLink').onclick = () => {
+    const link = location.origin + location.pathname + '#' + id;
+    navigator.clipboard.writeText(link).then(() => { $('copyLink').textContent = 'اتنسخ'; setTimeout(() => { $('copyLink').textContent = 'انسخ لينك المكالمة'; }, 1800); }).catch(() => {});
+};
+
+$('camBtn').onclick = () => {
+    void (async () => {
+        if (!camOff) {
+            if (cam) cam.stop();
+            for (const [, p] of peers) { if (p.sender) await p.sender.replaceTrack(null); }
+            cam = null;
+            camOff = true;
+            if (meTile) meTile.wrap.classList.add('nocam');
+            $('camBtn').textContent = 'شغّل الكاميرا';
+            $('camBtn').classList.remove('on');
+            wsSend({ t: 'ctl', m: { t: 'cam', on: false } });
             return;
         }
         try {
-            shareStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 15 } });
-            const t = shareStream.getVideoTracks()[0];
-            if (sender && t) await sender.replaceTrack(t);
-            $('local').srcObject = shareStream;
-            $('share').textContent = 'ارجع للكاميرا';
-            t.addEventListener('ended', () => { shareStream = null; if (sender && cam) sender.replaceTrack(cam); $('local').srcObject = stream; $('share').textContent = 'شارك الشاشة'; });
-        } catch (e) { shareStream = null; }
-    };
+            const vs = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } } });
+            cam = vs.getVideoTracks()[0] || null;
+            if (!cam) return;
+            if (stream) stream.addTrack(cam);
+            for (const [, p] of peers) { if (p.sender) await p.sender.replaceTrack(cam); }
+            camOff = false;
+            if (meTile) { meTile.v.srcObject = stream; meTile.wrap.classList.remove('nocam'); }
+            $('camBtn').textContent = 'الكاميرا';
+            $('camBtn').classList.add('on');
+            wsSend({ t: 'ctl', m: { t: 'cam', on: true } });
+        } catch (e) { /* مفيش إذن كاميرا */ }
+    })();
+};
 
-    $('appBtn').onclick = () => {
-        const f = $('appframe');
-        const open = f.style.display === 'block';
-        f.style.display = open ? 'none' : 'block';
-        $('local').style.display = open ? '' : 'none';
-        $('appBtn').textContent = open ? 'افتح التطبيق' : 'اقفل التطبيق';
-        if (!open && !shareStream) $('share').click();
-    };
+$('share').onclick = async () => {
+    if (shareStream) {
+        shareStream.getTracks().forEach((t) => t.stop());
+        shareStream = null;
+        for (const [, p] of peers) { if (p.sender && cam) await p.sender.replaceTrack(cam); }
+        if (meTile) meTile.v.srcObject = stream;
+        $('share').textContent = 'شارك الشاشة';
+        return;
+    }
+    try {
+        shareStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 15 } });
+        const t = shareStream.getVideoTracks()[0];
+        for (const [, p] of peers) { if (p.sender && t) await p.sender.replaceTrack(t); }
+        if (meTile) meTile.v.srcObject = shareStream;
+        $('share').textContent = 'ارجع للكاميرا';
+        t.addEventListener('ended', () => { shareStream = null; for (const [, p] of peers) { if (p.sender && cam) p.sender.replaceTrack(cam); } if (meTile) meTile.v.srcObject = stream; $('share').textContent = 'شارك الشاشة'; });
+    } catch (e) { shareStream = null; }
+};
 
-    $('boardBtn').onclick = () => {
-        const b = $('board');
-        const open = b.style.display === 'block';
-        // كل حصة ليها سبورتها: بنمرر رقم الغرفة للسبورة عشان الحفظ يبقى في حدود الحصة
-        if (!open && !b.getAttribute('data-room')) { b.setAttribute('data-room', id); b.src = '/board/#' + id; }
-        b.style.display = open ? 'none' : 'block';
-        $('local').style.display = open ? '' : 'none';
-        $('boardBtn').textContent = open ? 'افتح السبورة' : 'اقفل السبورة';
-        if (!open && !shareStream) $('share').click();
-    };
+$('appBtn').onclick = () => {
+    const f = $('appframe');
+    const open = f.style.display === 'block';
+    f.style.display = open ? 'none' : 'block';
+    $('appBtn').textContent = open ? 'افتح التطبيق' : 'اقفل التطبيق';
+    if (!open && !shareStream) $('share').click();
+};
 
-    $('ctlBtn').onclick = () => {
-        controlAllowed = !controlAllowed;
-        $('ctlBtn').classList.toggle('on', controlAllowed);
-        $('ctlBtn').textContent = controlAllowed ? 'اقفل التحكم' : 'اسمح بالتحكم';
-        ctlSend({ t: 'control', on: controlAllowed });
-    };
+$('boardBtn').onclick = () => {
+    const b = $('board');
+    const open = b.style.display === 'block';
+    if (!open && !b.getAttribute('data-room')) { b.setAttribute('data-room', id); b.src = (location.origin === SITE ? '' : SITE) + '/board/#' + id; }
+    b.style.display = open ? 'none' : 'block';
+    $('boardBtn').textContent = open ? 'افتح السبورة' : 'اقفل السبورة';
+    if (!open && !shareStream) $('share').click();
+};
 
-    let dragging = false;
-    const sendPt = (k, e) => {
-        const v = $('remote');
-        const rect = v.getBoundingClientRect();
-        const vw = v.videoWidth || 16, vh = v.videoHeight || 9;
-        const scale = Math.min(rect.width / vw, rect.height / vh);
-        const w = vw * scale, h = vh * scale;
-        const left = rect.left + (rect.width - w) / 2;
-        const top = rect.top + (rect.height - h) / 2;
-        const fx = (e.clientX - left) / w;
-        const fy = (e.clientY - top) / h;
-        if (fx < 0 || fy < 0 || fx > 1 || fy > 1) return;
-        ctlSend({ t: 'pt', k, x: fx, y: fy });
-    };
-    $('clickLayer').addEventListener('pointerdown', (e) => { if (!controlAllowed) return; dragging = true; sendPt('down', e); });
-    window.addEventListener('pointermove', (e) => { if (!controlAllowed || !dragging) return; sendPt('move', e); });
-    window.addEventListener('pointerup', (e) => { if (!controlAllowed || !dragging) return; dragging = false; sendPt('up', e); });
+$('ctlBtn').onclick = () => {
+    controlAllowed = !controlAllowed;
+    $('ctlBtn').classList.toggle('on', controlAllowed);
+    $('ctlBtn').textContent = controlAllowed ? 'اقفل التحكم' : 'اسمح بالتحكم';
+    wsSend({ t: 'ctl', m: { t: 'control', on: controlAllowed } });
+};
 
-    $('clickLayer').addEventListener('pointerdown', (e) => {
-        if (!controlAllowed) return;
-        const v = $('remote');
-        const rect = v.getBoundingClientRect();
-        const vw = v.videoWidth || 16, vh = v.videoHeight || 9;
-        const scale = Math.min(rect.width / vw, rect.height / vh);
-        const w = vw * scale, h = vh * scale;
-        const left = rect.left + (rect.width - w) / 2;
-        const top = rect.top + (rect.height - h) / 2;
-        const fx = (e.clientX - left) / w;
-        const fy = (e.clientY - top) / h;
-        if (fx < 0 || fy < 0 || fx > 1 || fy > 1) return;
-        ctlSend({ t: 'click', x: fx, y: fy });
-    });
+let dragging = false;
+const ptFromEvent = (e) => {
+    const mainTile = document.querySelector('.tile.main') || document.querySelector('.tile[data-peer]:not([data-peer="me"])');
+    const target = mainTile ? mainTile.querySelector('video') : null;
+    if (!target) return null;
+    const rect = target.getBoundingClientRect();
+    const vw = target.videoWidth || 16, vh = target.videoHeight || 9;
+    const scale = Math.min(rect.width / vw, rect.height / vh);
+    const w = vw * scale, h = vh * scale;
+    const left = rect.left + (rect.width - w) / 2;
+    const top = rect.top + (rect.height - h) / 2;
+    const fx = (e.clientX - left) / w;
+    const fy = (e.clientY - top) / h;
+    if (fx < 0 || fy < 0 || fx > 1 || fy > 1) return null;
+    return { fx, fy };
+};
+$('clickLayer').addEventListener('pointerdown', (e) => {
+    if (!controlAllowed) return;
+    const p = ptFromEvent(e);
+    if (!p) return;
+    dragging = true;
+    wsSend({ t: 'ctl', m: { t: 'pt', k: 'down', x: p.fx, y: p.fy } });
+    wsSend({ t: 'ctl', m: { t: 'click', x: p.fx, y: p.fy } });
+});
+window.addEventListener('pointermove', (e) => {
+    if (!controlAllowed || !dragging) return;
+    const p = ptFromEvent(e);
+    if (p) wsSend({ t: 'ctl', m: { t: 'pt', k: 'move', x: p.fx, y: p.fy } });
+});
+window.addEventListener('pointerup', (e) => {
+    if (!controlAllowed || !dragging) return;
+    dragging = false;
+    const p = ptFromEvent(e);
+    if (p) wsSend({ t: 'ctl', m: { t: 'pt', k: 'up', x: p.fx, y: p.fy } });
+});
 
-    let muted = false;
-    $('mute').onclick = () => { muted = !muted; stream.getAudioTracks().forEach((t) => { t.enabled = !muted; }); $('mute').textContent = muted ? 'إلغاء الكتم' : 'كتم'; };
-    $('end').onclick = () => { try { ws.close(); } catch (e) {} try { pc.close(); } catch (e) {} stream.getTracks().forEach((t) => t.stop()); setState('انتهت المكالمة'); $('overlay').style.display = 'flex'; $('bar').style.display = 'none'; };
-}
+$('mute').onclick = () => { muted = !muted; stream.getAudioTracks().forEach((t) => { t.enabled = !muted; }); $('mute').textContent = muted ? 'إلغاء الكتم' : 'كتم'; };
+$('end').onclick = () => {
+    try { ws.close(); } catch (e) {}
+    for (const [, p] of peers) { try { p.pc.close(); } catch (e) {} }
+    stream.getTracks().forEach((t) => t.stop());
+    setState('انتهت المكالمة');
+    $('overlay').style.display = 'flex';
+    $('bar').style.display = 'none';
+};
+
+const joinFromGate = (noCam) => {
+    const n = ($('nameIn').value || '').trim();
+    if (!n) return;
+    $('gate').style.display = 'none';
+    if (wsSend) { nameSent = true; wsSend({ t: 'hello', name: n }); setState('مستني موافقة صاحب الحصة'); return; }
+    void start(n, { noCam });
+};
+$('gateBtn').onclick = () => joinFromGate(false);
+$('gateNoCam').onclick = () => joinFromGate(true);
+$('nameIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') joinFromGate(false); });
+
+if (location.origin !== SITE) { $('appframe').src = SITE + '/#/games'; }
+
+// أول ما الصفحة تفتح: مفتاح محفوظ = مضيف، وإلا ضيف. لو مفيش غرفة خالص، المضيف بس هو اللي بيعمل واحدة.
+if (id && !hostKey) { $('gate').style.display = 'flex'; setState('اكتب اسمك'); }
+else { void start(''); }
 </script>
 </body>
 </html>
