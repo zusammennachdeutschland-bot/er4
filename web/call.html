@@ -52,8 +52,10 @@
 #lkroot .lk-participant-tile video{object-fit:cover}
 /* لما المكالمة شغالة: أزرار المكوّن بس، وأزرار المضيف بتاعتنا في شريط رفيع فوقها */
 body.lk-on #camBtn, body.lk-on #mute, body.lk-on #share, body.lk-on #end { display:none !important; }
-body.lk-on #bar { max-height:none; padding:6px 8px; gap:6px; background:rgba(11,15,20,.9); }
-body.lk-on #bar button { font-size:12px; padding:6px 10px; }
+body.lk-on #lkroot { inset: 0 0 44px 0; }
+body.lk-on #bar { position:absolute; inset-inline:0; bottom:0; height:44px; display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:4px; padding:4px 6px; background:#0b0f14; border-top:1px solid #1e293b; z-index:12; overflow-x:auto; overflow-y:hidden; flex-wrap:nowrap; }
+body.lk-on #bar button { flex:0 0 auto; font-size:10.5px; padding:5px 8px; white-space:nowrap; border-radius:10px; }
+body.lk-on #clickLayer { pointer-events:none; }
 </style>
 </head>
 <body>
@@ -86,7 +88,6 @@ body.lk-on #bar button { font-size:12px; padding:6px 10px; }
         <button id="altLink" type="button">لينك بديل</button>
         <button id="memBtn" type="button">المسموح لهم</button>
         <button id="share" type="button">شارك الشاشة</button>
-        <button id="appBtn" type="button">افتح التطبيق</button>
         <button id="boardBtn" type="button">افتح السبورة</button>
         <button id="ctlBtn" type="button">اسمح بالتحكم</button>
         <button id="camBtn" type="button">الكاميرا</button>
@@ -311,6 +312,8 @@ async function joinLiveKit(url, token, label) {
     const lkLink = $('link'); if (lkLink) lkLink.style.display = 'none';
     $('overlay').style.display = 'none';
     $('bar').style.display = 'flex';
+    const ov = $('overlay'); if (ov) ov.style.display = 'none';
+    const cl = $('clickLayer'); if (cl) cl.style.pointerEvents = 'none';
     // الكاميرا والكتم وإنهاء المكالمة بقوا من شريط المكوّن نفسه — بنشيل بتوعنا عشان مفيش تكرار
     document.body.classList.add('lk-on');
     live = true;
@@ -393,6 +396,8 @@ function goLive() {
     if (watchTimer) { clearTimeout(watchTimer); watchTimer = null; }
     $('overlay').style.display = 'none';
     $('bar').style.display = 'flex';
+    const ov = $('overlay'); if (ov) ov.style.display = 'none';
+    const cl = $('clickLayer'); if (cl) cl.style.pointerEvents = 'none';
     renderCount();
 }
 
@@ -504,7 +509,7 @@ async function start(name, opts) {
     const link = location.origin + location.pathname + '#' + id;
     $('link').textContent = isHost ? link : '';
 
-    ['copyLink', 'altLink', 'memBtn', 'share', 'appBtn', 'boardBtn', 'ctlBtn'].forEach((b) => { $(b).style.display = isHost ? '' : 'none'; });
+    ['copyLink', 'altLink', 'memBtn', 'share', 'boardBtn', 'ctlBtn'].forEach((b) => { $(b).style.display = isHost ? '' : 'none'; });
     await loadIce();
 
     // الاتصال والطلب بيتبعتوا الأول، والكاميرا بتجيلها بعد كده — عشان الموافقة ماتستناش إذن الكاميرا
@@ -689,7 +694,7 @@ $('share').onclick = async () => {
     } catch (e) { /* المستخدم قفل نافذة الاختيار */ }
 };
 
-$('appBtn').onclick = () => {
+if ($('appBtn')) $('appBtn').onclick = () => {
     const f = $('appframe');
     const open = f.style.display === 'block';
     f.style.display = open ? 'none' : 'block';
