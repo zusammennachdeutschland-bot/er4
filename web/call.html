@@ -41,11 +41,25 @@
     .mrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #16202b; border-radius: 12px; padding: 10px 12px; font-size: 14px; }
     .mrow button { min-height: 38px; padding: 0 14px; border-radius: 19px; border: 0; background: rgba(229,72,77,.22); color: #ffb4b6; font-size: 13px; font-weight: 700; }
     #membersClose { min-height: 44px; border-radius: 22px; border: 0; background: rgba(255,255,255,.16); color: #fff; font-weight: 700; }
+#lkroot{position:absolute;inset:0;display:none;z-index:1;background:#0b0f14}
+#lkroot.is-on{display:block}
+/* المكوّن الجاهز بياخد كل المساحة المتاحة: الغرفة والشبكة بارتفاع كامل */
+#lkroot .lk-room-container{position:absolute !important;inset:0 !important;background:#0b0f14}
+#lkroot .lk-video-conference{height:100% !important;width:100% !important;display:flex !important;flex-direction:column}
+#lkroot .lk-video-conference-inner{flex:1 1 auto;min-height:0}
+#lkroot .lk-grid-layout{height:100% !important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr)) !important;grid-template-rows:repeat(auto-fit,minmax(0,1fr)) !important;align-content:stretch !important}
+#lkroot .lk-participant-tile{height:100% !important;min-height:0}
+#lkroot .lk-participant-tile video{object-fit:cover}
+/* لما المكالمة شغالة: أزرار المكوّن بس، وأزرار المضيف بتاعتنا في شريط رفيع فوقها */
+body.lk-on #camBtn, body.lk-on #mute, body.lk-on #share, body.lk-on #end { display:none !important; }
+body.lk-on #bar { max-height:none; padding:6px 8px; gap:6px; background:rgba(11,15,20,.9); }
+body.lk-on #bar button { font-size:12px; padding:6px 10px; }
 </style>
 </head>
 <body>
 <div id="stage">
     <div id="grid"></div>
+    <div id="lkroot"></div>
     <iframe id="board" title="سبورة الحصة"></iframe>
     <iframe id="appframe" src="/#/games" title="تطبيق ER4"></iframe>
     <div id="clickLayer"></div>
@@ -80,6 +94,60 @@
         <button id="end" type="button">إنهاء</button>
     </div>
 </div>
+<link rel="stylesheet" href="https://esm.sh/@livekit/components-styles@1">
+<script type="importmap">
+{"imports":{
+  "react":"https://esm.sh/react@18.3.1",
+  "react-dom":"https://esm.sh/react-dom@18.3.1",
+  "react-dom/client":"https://esm.sh/react-dom@18.3.1/client",
+  "livekit-client":"https://esm.sh/livekit-client@2",
+  "@livekit/components-react":"https://esm.sh/@livekit/components-react@2?external=react,react-dom,livekit-client",
+  "@livekit/components-styles":"https://esm.sh/@livekit/components-styles@1"
+}}
+</script>
+<script type="module">
+// منطق الغرفة والعرض مأخوذ من livekit-examples/meet (Apache-2.0): بنستخدم مكوّن VideoConference
+// الجاهز بدل ما نكتب الاشتراك والعرض بإيدينا.
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { LiveKitRoom, VideoConference } from '@livekit/components-react';
+
+let root = null;
+window.__lkRender = (serverUrl, token, onDisconnected) => {
+  const el = document.getElementById('lkroot');
+  if (!el) return false;
+  el.classList.add('is-on');
+  const node = React.createElement(LiveKitRoom, {
+    token, serverUrl, connect: true, video: true, audio: true,
+    options: { adaptiveStream: true, dynacast: true },
+    onDisconnected: () => { try { onDisconnected && onDisconnected(); } catch (e) {} },
+  }, React.createElement(VideoConference, {}));
+  if (!root) root = createRoot(el);
+  root.render(node);
+  return true;
+};
+// LiveKit بيحسب ارتفاع الشبكة بنفسه وبيطلعها شريط رفيع — بنثبّتها على المساحة كلها
+const fixGrid = () => {
+  const g = document.querySelector('#lkroot .lk-grid-layout');
+  if (!g) return;
+  const room = g.closest('.lk-video-conference-inner') || g.parentElement;
+  const cb = document.querySelector('#lkroot .lk-control-bar');
+  const ch = cb ? cb.offsetHeight + 10 : 0;
+  const h = room ? Math.max(120, room.clientHeight - ch) : 0;
+  const n = g.querySelectorAll('.lk-participant-tile').length || 1;
+  const portrait = window.innerHeight >= window.innerWidth;
+  const cols = portrait ? 1 : (n > 1 ? 2 : 1);
+  const rows = Math.ceil(n / cols);
+  if (h > 0) {
+    g.style.setProperty('height', h + 'px', 'important');
+    g.style.setProperty('grid-template-columns', 'repeat(' + cols + ', minmax(0, 1fr))', 'important');
+    g.style.setProperty('grid-template-rows', 'repeat(' + rows + ', minmax(0, 1fr))', 'important');
+    g.style.setProperty('gap', '6px', 'important');
+  }
+};
+setInterval(fixGrid, 700);
+window.__lkReady = true;
+</script>
 <script>
 const WORKER = 'https://er4-push.er4-mgr.workers.dev';
 // نفس الصفحة بتشتغل من مكانين: النطاق الأساسي والـWorker. السبورة والتطبيق جوّه الصفحة بيفضلوا على النطاق الأساسي.
@@ -224,56 +292,28 @@ function lkRemove(identity) {
 }
 
 async function joinLiveKit(url, token, label) {
-    console.log('LK join start', Boolean(lk), url.slice(0, 30), Boolean(token));
     if (lk) return;
-    const ok = await loadSdk();
-    if (!ok) { setState('محتاج نت عشان المكالمة'); return; }
-    const { Room, RoomEvent } = window.LivekitClient;
-    lk = new Room({ adaptiveStream: true, dynacast: true });
-    lk.on(RoomEvent.ParticipantConnected, (p) => { lkTile(p.identity, p.name || p.identity); });
-    lk.on(RoomEvent.ParticipantDisconnected, (p) => lkRemove(p.identity));
-    lk.on(RoomEvent.TrackSubscribed, (track, pub, p) => {
-        const t = lkTile(p.identity, p.name || p.identity);
-        if (track.kind === 'video') { track.attach(t.v); t.wrap.classList.remove('nocam'); t.v.play().catch(() => {}); }
-        else if (track.kind === 'audio') track.attach();
-    });
-    lk.on(RoomEvent.TrackUnsubscribed, (track) => { try { track.detach(); } catch (e) {} });
-    lk.on(RoomEvent.TrackMuted, (pub, p) => { if (pub.kind === 'video') { const t = lkTiles.get(p.identity); if (t) t.wrap.classList.add('nocam'); } });
-    lk.on(RoomEvent.TrackUnmuted, (pub, p) => { if (pub.kind === 'video') { const t = lkTiles.get(p.identity); if (t) t.wrap.classList.remove('nocam'); } });
-    lk.on(RoomEvent.ActiveSpeakersChanged, () => {});
-    lk.on(RoomEvent.Disconnected, () => { setState('انتهت المكالمة'); $('overlay').style.display = 'flex'; $('bar').style.display = 'none'; });
-    try {
-        await lk.connect(url, token);
-    } catch (e) {
-        console.error('LK connect failed', String(e && e.message || e));
-        setState('الاتصال مش بيكمل');
-        $('note').textContent = 'جرّب تقفل الصفحة وتفتحها تاني.';
+    lk = { url, token, label };
+    // بنستخدم مكوّن LiveKit الجاهز (نفس منطق livekit-examples/meet) — هو اللي بيعمل الاشتراك والعرض.
+    for (let i = 0; i < 40 && typeof window.__lkRender !== 'function'; i++) await new Promise((r) => setTimeout(r, 250));
+    const ok = typeof window.__lkRender === 'function' ? window.__lkRender(url, token, () => {
+        setState('انتهت المكالمة');
+        $('overlay').style.display = 'flex';
+        $('bar').style.display = 'none';
+    }) : false;
+    if (!ok) {
+        setState('مش قادر أفتح المكالمة');
         $('overlay').style.display = 'flex';
         return;
     }
-    document.querySelectorAll('#grid .tile').forEach((el) => el.remove());
-    const me = lk.localParticipant;
-    const mine = lkTile(me.identity, label || 'أنا');
-    mine.v.muted = true;
-    const publishLocal = async () => {
-        const { LocalAudioTrack, LocalVideoTrack } = window.LivekitClient;
-        try { if (window.__mediaPromise) await window.__mediaPromise; } catch (e) {}
-        if (stream) for (const at of stream.getAudioTracks()) { try { await me.publishTrack(new LocalAudioTrack(at)); } catch (e) {} }
-        if (cam && !camOff) {
-            try {
-                const vt = new LocalVideoTrack(cam);
-                await me.publishTrack(vt);
-                vt.attach(mine.v);
-                mine.v.play().catch(() => {});
-                mine.wrap.classList.remove('nocam');
-            } catch (e) {}
-        }
-    };
-    void publishLocal();
-    if (camOff) mine.wrap.classList.add('nocam');
-    live = true;
+    document.getElementById('grid').style.display = 'none';
+    const st = $('state'); if (st) st.style.display = 'none';
+    const lkLink = $('link'); if (lkLink) lkLink.style.display = 'none';
     $('overlay').style.display = 'none';
     $('bar').style.display = 'flex';
+    // الكاميرا والكتم وإنهاء المكالمة بقوا من شريط المكوّن نفسه — بنشيل بتوعنا عشان مفيش تكرار
+    document.body.classList.add('lk-on');
+    live = true;
     renderCount();
 }
 
@@ -629,13 +669,8 @@ $('camBtn').onclick = () => {
             if (!cam) return;
             if (stream) stream.addTrack(cam);
             camOff = false;
-            if (lk) {
-                const { LocalVideoTrack } = window.LivekitClient;
-                const vt = new LocalVideoTrack(cam);
-                await lk.localParticipant.publishTrack(vt);
-                const mine = lkTiles.get(lk.localParticipant.identity);
-                if (mine) { vt.attach(mine.v); mine.v.play().catch(() => {}); mine.wrap.classList.remove('nocam'); }
-            }
+            // في وضع LiveKit الكاميرا بتتشغّل من شريط المكوّن الجاهز، مش من هنا
+            if (lk) return;
             if (meTile) meTile.wrap.classList.remove('nocam');
             $('camBtn').textContent = 'الكاميرا';
             $('camBtn').classList.add('on');
@@ -645,10 +680,10 @@ $('camBtn').onclick = () => {
 };
 
 $('share').onclick = async () => {
-    if (!lk) return;
+    return;
+    // eslint-disable-next-line no-unreachable
     try {
         const on = !sharing;
-        await lk.localParticipant.setScreenShareEnabled(on);
         sharing = on;
         $('share').textContent = on ? 'ارجع للكاميرا' : 'شارك الشاشة';
     } catch (e) { /* المستخدم قفل نافذة الاختيار */ }
