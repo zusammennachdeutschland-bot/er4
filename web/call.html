@@ -34,6 +34,12 @@
     #mute, #camBtn, #share, #boardBtn, #ctlBtn, #appBtn, #copyLink, #altLink, #memBtn { background: rgba(255,255,255,.16); color: #fff; }
     #ctlBtn.on, #camBtn.on { background: #12b981; color: #04231a; }
     #board { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #0e141b; display: none; z-index: 2; }
+    /* شريط المكالمة المصغّر: فوق السبورة وفوق أي طبقة، عشان المايك والكاميرا مايغيبوش أبدًا */
+    #mini { position: absolute; top: 8px; inset-inline-start: 8px; z-index: 40; display: none; gap: 6px; flex-wrap: wrap; max-width: 70%; }
+    #mini button { font: inherit; font-size: 12px; font-weight: 700; padding: 7px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.22); background: rgba(11,15,20,.92); color: #e8eef6; }
+    #mini button.off { background: rgba(190,18,60,.9); border-color: rgba(255,255,255,.3); }
+    #mini button.on { background: #0f766e; border-color: #14b8a6; color: #fff; }
+    body.lk-on #mini { display: flex; }
     #appframe { position: absolute; inset: 0 0 64px 0; width: 100%; height: calc(100% - 64px); border: 0; background: #0b0f14; display: none; z-index: 2; }
     #clickLayer { position: absolute; inset: 0; z-index: 6; display: none; cursor: crosshair; }
     #members { position: absolute; inset: 0; z-index: 8; display: none; flex-direction: column; gap: 10px; padding: 18px; background: rgba(11,15,20,.97); overflow: auto; }
@@ -63,6 +69,12 @@ body.lk-on #clickLayer { pointer-events:none; }
     <div id="grid"></div>
     <div id="lkroot"></div>
     <iframe id="board" title="سبورة الحصة"></iframe>
+    <div id="mini">
+        <button id="miniMic" type="button" aria-label="المايك">مايك</button>
+        <button id="miniCam" type="button" aria-label="الكاميرا">كاميرا</button>
+        <button id="miniShare" type="button" aria-label="مشاركة الشاشة">شاشة</button>
+        <button id="miniEnd" type="button" aria-label="إنهاء">إنهاء</button>
+    </div>
     <iframe id="appframe" src="/#/games" title="تطبيق ER4"></iframe>
     <div id="clickLayer"></div>
     <div id="overlay">
@@ -111,7 +123,14 @@ body.lk-on #clickLayer { pointer-events:none; }
 // الجاهز بدل ما نكتب الاشتراك والعرض بإيدينا.
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { LiveKitRoom, VideoConference } from '@livekit/components-react';
+import { LiveKitRoom, VideoConference, useRoomContext } from '@livekit/components-react';
+
+// بنعرّف الصفحة بالغرفة عشان شريط المكالمة المصغّر يقدر يتحكم فيها
+function ExposeRoom() {
+  const room = useRoomContext();
+  React.useEffect(() => { window.__lkRoom = room; return () => { window.__lkRoom = null; }; }, [room]);
+  return null;
+}
 
 let root = null;
 window.__lkRender = (serverUrl, token, onDisconnected) => {
@@ -120,9 +139,14 @@ window.__lkRender = (serverUrl, token, onDisconnected) => {
   el.classList.add('is-on');
   const node = React.createElement(LiveKitRoom, {
     token, serverUrl, connect: true, video: true, audio: true,
-    options: { adaptiveStream: true, dynacast: true },
+    options: {
+      adaptiveStream: true,
+      dynacast: true,
+      // عزل الصوت من المتصفح نفسه: مجاني، وشغال على أي جهاز بيدعمه، ولو مش مدعوم بيكمّل من غيره
+      audioCaptureDefaults: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+    },
     onDisconnected: () => { try { onDisconnected && onDisconnected(); } catch (e) {} },
-  }, React.createElement(VideoConference, {}));
+  }, React.createElement(VideoConference, {}), React.createElement(ExposeRoom));
   if (!root) root = createRoot(el);
   root.render(node);
   return true;
@@ -683,6 +707,25 @@ $('camBtn').onclick = () => {
         } catch (e) { /* مفيش إذن كاميرا */ }
     })();
 };
+
+// الشريط المصغّر: مايك/كاميرا/شاشة/إنهاء من غير ما تحتاج شريط المكوّن
+(() => {
+    const room = () => window.__lkRoom || null;
+    const mic = $('miniMic'), cam = $('miniCam'), shr = $('miniShare'), end = $('miniEnd');
+    if (!mic) return;
+    const sync = () => {
+        const r = room(); if (!r) return;
+        const lp = r.localParticipant;
+        mic.classList.toggle('off', !lp.isMicrophoneEnabled);
+        cam.classList.toggle('off', !lp.isCameraEnabled);
+        shr.classList.toggle('on', !!lp.isScreenShareEnabled);
+    };
+    setInterval(sync, 1200);
+    mic.onclick = async () => { const r = room(); if (!r) return; try { await r.localParticipant.setMicrophoneEnabled(!r.localParticipant.isMicrophoneEnabled); } catch (e) {} sync(); };
+    cam.onclick = async () => { const r = room(); if (!r) return; try { await r.localParticipant.setCameraEnabled(!r.localParticipant.isCameraEnabled); } catch (e) {} sync(); };
+    shr.onclick = async () => { const r = room(); if (!r) return; try { await r.localParticipant.setScreenShareEnabled(!r.localParticipant.isScreenShareEnabled); } catch (e) {} sync(); };
+    end.onclick = async () => { const r = room(); if (!r) { return; } try { await r.disconnect(); } catch (e) {} location.reload(); };
+})();
 
 $('share').onclick = async () => {
     return;
