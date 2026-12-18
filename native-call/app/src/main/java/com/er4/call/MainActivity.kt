@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.graphics.PointF
 import android.graphics.Typeface
 import android.media.projection.MediaProjectionManager
@@ -30,6 +31,9 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import io.livekit.android.LiveKit
+import io.livekit.android.RoomOptions
+import io.livekit.android.room.track.LocalVideoTrackOptions
+import io.livekit.android.room.track.VideoCaptureParameter
 import io.livekit.android.audio.ScreenAudioCapturer
 import io.livekit.android.events.RoomEvent
 import io.livekit.android.events.collect
@@ -62,6 +66,10 @@ class MainActivity : Activity() {
     private var lobby: WebSocket? = null
     private var annotations: AnnotationOverlay? = null
     private var screenAudio: ScreenAudioCapturer? = null
+    private lateinit var appSettings: com.er4.call.Settings
+    private lateinit var settingsPanel: LinearLayout
+    private var selectedIndex = 0
+    private var currentRoom = ""
 
     private lateinit var joinPanel: LinearLayout
     private lateinit var tilesBox: LinearLayout
@@ -92,6 +100,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        appSettings = com.er4.call.Settings(this)
         buildUi()
         askPermissions()
     }
@@ -150,18 +159,25 @@ class MainActivity : Activity() {
         copy.alpha = 0.0f
         copy.visibility = View.GONE
         val copyBtn = TextView(this).apply {
-            text = "نسخ"
+            text = "انسخ اللينك"
             setTextColor(Ui.TEAL)
             textSize = 14f
             typeface = Ui.font(this@MainActivity, true)
             setPadding(dp(12), dp(6), dp(12), dp(6))
             setOnClickListener {
-                val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                cm.setPrimaryClip(ClipData.newPlainText("ER4", codeText.text.toString().substringAfter(": ").trim()))
-                Toast.makeText(this@MainActivity, "اتنسخ", Toast.LENGTH_SHORT).show()
+                copy("https://er4-ota.pages.dev/call.html#" + currentRoom)
             }
         }
         codeCard.addView(copyBtn)
+        val copyCodeBtn = TextView(this).apply {
+            text = "الكود"
+            setTextColor(Ui.MUTED)
+            textSize = 13f
+            typeface = Ui.font(this@MainActivity, true)
+            setPadding(dp(8), dp(6), dp(8), dp(6))
+            setOnClickListener { copy(currentRoom) }
+        }
+        codeCard.addView(copyCodeBtn)
         codeCard.visibility = View.GONE
         header.addView(codeCard, cardLp)
         content.addView(header, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
@@ -241,7 +257,21 @@ class MainActivity : Activity() {
         joinPanel.addView(newBtn, blockLp())
         joinPanel.addView(joinBtn, blockLp())
 
+        val settingsBtn = TextView(this).apply {
+            text = "الإعدادات"
+            setTextColor(Ui.MUTED)
+            textSize = 14f
+            typeface = Ui.font(this@MainActivity, true)
+            gravity = Gravity.CENTER
+            setPadding(dp(12), dp(16), dp(12), dp(6))
+            setOnClickListener { showSettings() }
+        }
+        joinPanel.addView(settingsBtn)
+
         root.addView(joinPanel, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        buildSettingsPanel()
+        root.addView(settingsPanel, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        settingsPanel.visibility = View.GONE
         setContentView(root)
         showJoin()
     }
@@ -284,6 +314,13 @@ class MainActivity : Activity() {
             setOnClickListener { onClick() }
         }
 
+    private fun copy(value: String) {
+        if (value.isEmpty()) return
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        cm.setPrimaryClip(ClipData.newPlainText("ER4", value))
+        Toast.makeText(this, "اتنسخ", Toast.LENGTH_SHORT).show()
+    }
+
     private fun status(message: String) {
         statusText.text = message
     }
@@ -295,6 +332,145 @@ class MainActivity : Activity() {
         strokeLayer.clearAll()
         status("مكالمة ER4")
         paintControls()
+    }
+
+    private fun buildSettingsPanel() {
+        settingsPanel = LinearLayout(this)
+        settingsPanel.orientation = LinearLayout.VERTICAL
+        settingsPanel.setPadding(dp(22), dp(28), dp(22), dp(28))
+        settingsPanel.setBackgroundColor(Ui.BG)
+
+        val title = TextView(this).apply {
+            text = "الإعدادات"
+            setTextColor(Ui.TXT)
+            textSize = 24f
+            typeface = Ui.font(this@MainActivity, true)
+        }
+        settingsPanel.addView(title)
+
+        settingsPanel.addView(rowLabel("صوت الشير"))
+        settingsPanel.addView(segmented(listOf("مع الصوت", "بدون صوت"), if (appSettings.audioWithShare) 0 else 1) { i ->
+            appSettings.audioWithShare = i == 0
+        })
+
+        settingsPanel.addView(rowLabel("الرسم التلقائي"))
+        settingsPanel.addView(segmented(listOf("مفتوح", "مقفول"), if (appSettings.autoDraw) 0 else 1) { i ->
+            appSettings.autoDraw = i == 0
+        })
+
+        settingsPanel.addView(rowLabel("لون القلم"))
+        settingsPanel.addView(colorRow())
+
+        settingsPanel.addView(rowLabel("جودة الفيديو"))
+        val q = when (appSettings.quality) {
+            "low" -> 2
+            "medium" -> 1
+            else -> 0
+        }
+        settingsPanel.addView(segmented(listOf("عالي", "متوسط", "منخفض"), q) { i ->
+            appSettings.quality = when (i) {
+                2 -> "low"
+                1 -> "medium"
+                else -> "high"
+            }
+        })
+
+        val back = TextView(this).apply {
+            text = "رجوع"
+            setTextColor(Ui.TEAL)
+            textSize = 16f
+            typeface = Ui.font(this@MainActivity, true)
+            gravity = Gravity.CENTER
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+            setOnClickListener { hideSettings() }
+        }
+        val backLp = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
+        backLp.topMargin = dp(24)
+        settingsPanel.addView(back, backLp)
+    }
+
+    private fun rowLabel(text: String): TextView = TextView(this).apply {
+        this.text = text
+        setTextColor(Ui.MUTED)
+        textSize = 14f
+        typeface = Ui.font(this@MainActivity, true)
+        setPadding(0, dp(20), 0, dp(8))
+    }
+
+    private fun segmented(options: List<String>, selected: Int, onPick: (Int) -> Unit): LinearLayout {
+        val row = LinearLayout(this)
+        row.orientation = LinearLayout.HORIZONTAL
+        val buttons = ArrayList<TextView>()
+        fun paint() {
+            for ((i, b) in buttons.withIndex()) {
+                val on = i == selectedIndex
+                b.setTextColor(if (on) Ui.ON_DARK else Ui.TXT)
+                b.background = Ui.card(this, if (on) Ui.TEAL else Ui.CARD, 14, if (on) Ui.TEAL else Ui.BORDER)
+            }
+        }
+        for ((i, label) in options.withIndex()) {
+            val b = TextView(this).apply {
+                text = label
+                textSize = 14f
+                typeface = Ui.font(this@MainActivity, true)
+                gravity = Gravity.CENTER
+                setPadding(dp(10), dp(12), dp(10), dp(12))
+                isClickable = true
+                setOnClickListener {
+                    selectedIndex = i
+                    paint()
+                    onPick(i)
+                }
+            }
+            buttons.add(b)
+            val lp = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
+            lp.setMargins(dp(3), 0, dp(3), 0)
+            row.addView(b, lp)
+        }
+        selectedIndex = selected
+        paint()
+        return row
+    }
+
+    private fun colorRow(): LinearLayout {
+        val row = LinearLayout(this)
+        row.orientation = LinearLayout.HORIZONTAL
+        val colors = listOf("#2dd4bf", "#d4b26a", "#ffffff", "#ef4444")
+        for (hex in colors) {
+            val dot = View(this)
+            val selected = appSettings.penColor.equals(hex, ignoreCase = true)
+            dot.background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.parseColor(hex))
+                setStroke(dp(if (selected) 3 else 1), if (selected) Ui.TEAL else Ui.BORDER)
+            }
+            val lp = LinearLayout.LayoutParams(dp(34), dp(34))
+            lp.setMargins(dp(6), dp(2), dp(6), dp(2))
+            dot.setOnClickListener {
+                appSettings.penColor = hex
+                rebuildSettings()
+            }
+            row.addView(dot, lp)
+        }
+        return row
+    }
+
+    private fun showSettings() {
+        joinPanel.visibility = View.GONE
+        settingsPanel.visibility = View.VISIBLE
+    }
+
+    private fun hideSettings() {
+        settingsPanel.visibility = View.GONE
+        joinPanel.visibility = View.VISIBLE
+    }
+
+    private fun rebuildSettings() {
+        val parent = settingsPanel.parent as? android.view.ViewGroup ?: return
+        val index = parent.indexOfChild(settingsPanel)
+        parent.removeView(settingsPanel)
+        buildSettingsPanel()
+        parent.addView(settingsPanel, index, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
     }
 
     private fun paintControls() {
@@ -357,7 +533,18 @@ class MainActivity : Activity() {
     }
 
     private suspend fun join(url: String, token: String, roomId: String, isHost: Boolean) {
-        val created = LiveKit.create(appContext = applicationContext)
+        val (cw, ch, cfps) = appSettings.cameraParams()
+        val (sw, sh, sfps) = appSettings.screenParams()
+        val created = LiveKit.create(
+            appContext = applicationContext,
+            options = RoomOptions(
+                videoTrackCaptureDefaults = LocalVideoTrackOptions(captureParams = VideoCaptureParameter(cw, ch, cfps)),
+                screenShareTrackCaptureDefaults = LocalVideoTrackOptions(
+                    isScreencast = true,
+                    captureParams = VideoCaptureParameter(sw, sh, sfps),
+                ),
+            ),
+        )
         room = created
         eventsJob = scope.launch { created.events.collect { event -> onRoomEvent(created, event) } }
         try {
@@ -368,6 +555,7 @@ class MainActivity : Activity() {
         }
         joinPanel.visibility = View.GONE
         codeCard.visibility = View.VISIBLE
+        currentRoom = roomId
         codeText.text = "الكود: $roomId"
         status(if (isHost) "المكالمة شغالة" else "دخلت المكالمة")
         addTile(created.localParticipant, true)
@@ -379,7 +567,10 @@ class MainActivity : Activity() {
 
     private fun onRoomEvent(r: Room, event: RoomEvent) {
         when (event) {
-            is RoomEvent.ParticipantConnected -> addTile(event.participant, false)
+            is RoomEvent.ParticipantConnected -> {
+                addTile(event.participant, false)
+                if (annotations?.isShown() == true) sendHistory()
+            }
             is RoomEvent.ParticipantDisconnected -> removeTile(event.participant.identity?.value ?: "")
             is RoomEvent.TrackSubscribed -> {
                 val track = event.track
@@ -510,8 +701,13 @@ class MainActivity : Activity() {
             startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
             return
         }
+        showAnnotations()
+    }
+
+    private fun showAnnotations() {
         val overlay = annotations ?: AnnotationOverlay(
             this,
+            defaultPenColor = runCatching { Color.parseColor(appSettings.penColor) }.getOrDefault(Ui.TEAL),
             onStroke = { json -> sendJson(json) },
             onCleared = { sendJson(JSONObject().put("t", "c")) },
             onClosed = { paintControls() },
@@ -525,6 +721,14 @@ class MainActivity : Activity() {
         scope.launch {
             runCatching { r.localParticipant.publishData(json.toString().toByteArray(), DataPublishReliability.RELIABLE, "ann") }
         }
+    }
+
+    private fun sendHistory() {
+        val overlay = annotations ?: return
+        if (!overlay.isShown()) return
+        val strokes = overlay.history()
+        if (strokes.length() == 0) return
+        sendJson(JSONObject().put("t", "h").put("s", strokes))
     }
 
     private fun onAnnotationData(bytes: ByteArray) {
@@ -542,6 +746,22 @@ class MainActivity : Activity() {
                 strokeLayer.add(stroke, true)
             }
             "c" -> strokeLayer.clearAll()
+            "h" -> {
+                strokeLayer.clearAll()
+                val list = json.optJSONArray("s") ?: return
+                for (i in 0 until list.length()) {
+                    val one = list.optJSONObject(i) ?: continue
+                    val color = runCatching { Color.parseColor(one.optString("c")) }.getOrDefault(Ui.TEAL)
+                    val width = one.optDouble("w", 6.0).toFloat()
+                    val pts = one.optJSONArray("p") ?: continue
+                    val stroke = Stroke(color, width)
+                    for (k in 0 until pts.length()) {
+                        val pair = pts.optJSONArray(k) ?: continue
+                        stroke.points.add(PointF(pair.optDouble(0).toFloat(), pair.optDouble(1).toFloat()))
+                    }
+                    strokeLayer.add(stroke, true)
+                }
+            }
             "p" -> pauseCard.visibility = if (json.optBoolean("on")) View.VISIBLE else View.GONE
         }
     }
@@ -562,7 +782,10 @@ class MainActivity : Activity() {
             }.isSuccess
             if (!ok) status("مشاركة الشاشة فشلت")
             paintControls()
-            if (ok) askScreenAudio()
+            if (ok) {
+                if (appSettings.audioWithShare) startScreenAudio()
+                if (appSettings.autoDraw) showAnnotations()
+            }
         }
     }
 

@@ -135,6 +135,7 @@ class StrokeLayerView(ctx: Context) : View(ctx) {
 
 class AnnotationOverlay(
     private val activity: android.app.Activity,
+    private val defaultPenColor: Int,
     private val onStroke: (JSONObject) -> Unit,
     private val onCleared: () -> Unit,
     private val onClosed: () -> Unit,
@@ -159,6 +160,7 @@ class AnnotationOverlay(
         if (layer != null) return
         val ctx = activity
         val draw = DrawView(ctx)
+        draw.penColor = defaultPenColor
         draw.onStrokeDone = { stroke -> onStroke(strokeToJson(stroke, draw.width, draw.height)) }
         layer = draw
 
@@ -240,6 +242,17 @@ class AnnotationOverlay(
     }
 
     fun isShown(): Boolean = layer != null
+
+    /** Every stroke so far, normalised, so someone joining late sees the same drawing. */
+    fun history(): JSONArray {
+        val out = JSONArray()
+        val view = layer ?: return out
+        val w = view.width
+        val h = view.height
+        if (w == 0 || h == 0) return out
+        for (stroke in view.strokes) out.put(strokeToJson(stroke, w, h))
+        return out
+    }
 
     private fun toolbarButton(ctx: Context, icon: Int, tint: Int): ImageView {
         val iv = ImageView(ctx)
