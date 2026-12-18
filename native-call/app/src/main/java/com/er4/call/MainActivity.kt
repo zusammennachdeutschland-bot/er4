@@ -5,29 +5,42 @@ import android.app.Activity
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.graphics.PointF
 import android.graphics.Typeface
 import android.media.projection.MediaProjectionManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import io.livekit.android.LiveKit
+import io.livekit.android.audio.ScreenAudioCapturer
 import io.livekit.android.events.RoomEvent
+import io.livekit.android.events.collect
 import io.livekit.android.renderer.SurfaceViewRenderer
 import io.livekit.android.room.Room
 import io.livekit.android.room.participant.LocalParticipant
 import io.livekit.android.room.participant.Participant
+import io.livekit.android.room.track.DataPublishReliability
+import io.livekit.android.room.track.LocalAudioTrack
+import io.livekit.android.room.track.LocalVideoTrack
+import io.livekit.android.room.track.Track
 import io.livekit.android.room.track.VideoTrack
 import io.livekit.android.room.track.screencapture.ScreenCaptureParams
 import kotlinx.coroutines.CoroutineScope
@@ -35,7 +48,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import io.livekit.android.events.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.WebSocket
@@ -48,16 +60,24 @@ class MainActivity : Activity() {
     private var room: Room? = null
     private var eventsJob: Job? = null
     private var lobby: WebSocket? = null
+    private var annotations: AnnotationOverlay? = null
+    private var screenAudio: ScreenAudioCapturer? = null
 
     private lateinit var joinPanel: LinearLayout
     private lateinit var tilesBox: LinearLayout
     private lateinit var statusText: TextView
+    private lateinit var codeCard: LinearLayout
     private lateinit var codeText: TextView
     private lateinit var nameInput: EditText
     private lateinit var codeInput: EditText
-    private lateinit var micBtn: Button
-    private lateinit var camBtn: Button
-    private lateinit var shareBtn: Button
+    private lateinit var micBtn: ImageView
+    private lateinit var camBtn: ImageView
+    private lateinit var shareBtn: ImageView
+    private lateinit var pauseBtn: ImageView
+    private lateinit var penBtn: ImageView
+    private lateinit var endBtn: ImageView
+    private lateinit var strokeLayer: StrokeLayerView
+    private lateinit var pauseCard: TextView
 
     private val tiles = HashMap<String, FrameLayout>()
     private val renderers = HashMap<String, SurfaceViewRenderer>()
@@ -68,12 +88,6 @@ class MainActivity : Activity() {
         private const val REQ_SCREEN = 42
         private const val CHANNEL_ID = "er4_call"
         private const val NOTIF_ID = 4242
-
-        private const val BG = "#0b0d12"
-        private const val CARD = "#151922"
-        private const val TXT = "#ffffff"
-        private const val SUB = "#94a3b8"
-        private const val ACCENT = "#2dd4bf"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -84,101 +98,144 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        annotations?.hide()
         eventsJob?.cancel()
         lobby?.close(1000, "bye")
         lobby = null
         val r = room
         room = null
-        if (r != null) scope.launch { try { r.disconnect() } catch (e: Exception) { } }
+        if (r != null) scope.launch { runCatching { r.disconnect() } }
         scope.cancel()
     }
 
     // ---------------------------------------------------------------- UI
 
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+    private fun dp(v: Int) = Ui.dp(this, v)
 
     private fun buildUi() {
         val root = FrameLayout(this)
-        root.setBackgroundColor(Color.parseColor(BG))
+        root.setBackgroundColor(Ui.BG)
 
         val content = LinearLayout(this)
         content.orientation = LinearLayout.VERTICAL
         root.addView(content, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
+        // header: status + call code card
         val header = LinearLayout(this)
         header.orientation = LinearLayout.VERTICAL
-        header.setPadding(dp(16), dp(14), dp(16), dp(6))
+        header.setPadding(dp(18), dp(16), dp(18), dp(8))
         statusText = TextView(this).apply {
-            text = "ER4 مكالمة"
-            setTextColor(Color.parseColor(TXT))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
-            typeface = Typeface.DEFAULT_BOLD
-        }
-        codeText = TextView(this).apply {
-            setTextColor(Color.parseColor(SUB))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-            setPadding(0, dp(2), 0, 0)
+            text = "مكالمة ER4"
+            setTextColor(Ui.TXT)
+            textSize = 18f
+            typeface = Ui.font(this@MainActivity, true)
         }
         header.addView(statusText)
-        header.addView(codeText)
+
+        codeCard = LinearLayout(this)
+        codeCard.orientation = LinearLayout.HORIZONTAL
+        codeCard.gravity = Gravity.CENTER_VERTICAL
+        codeCard.background = Ui.card(this, Ui.CARD, 16, Ui.BORDER)
+        codeCard.setPadding(dp(14), dp(10), dp(10), dp(10))
+        val cardLp = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
+        cardLp.topMargin = dp(10)
+        codeText = TextView(this).apply {
+            setTextColor(Ui.GOLD)
+            textSize = 15f
+            typeface = Ui.font(this@MainActivity, true)
+        }
+        codeCard.addView(codeText, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        val copy = ImageView(this)
+        copy.setImageResource(R.drawable.ic_desktop_computer)
+        copy.alpha = 0.0f
+        copy.visibility = View.GONE
+        val copyBtn = TextView(this).apply {
+            text = "نسخ"
+            setTextColor(Ui.TEAL)
+            textSize = 14f
+            typeface = Ui.font(this@MainActivity, true)
+            setPadding(dp(12), dp(6), dp(12), dp(6))
+            setOnClickListener {
+                val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                cm.setPrimaryClip(ClipData.newPlainText("ER4", codeText.text.toString().substringAfter(": ").trim()))
+                Toast.makeText(this@MainActivity, "اتنسخ", Toast.LENGTH_SHORT).show()
+            }
+        }
+        codeCard.addView(copyBtn)
+        codeCard.visibility = View.GONE
+        header.addView(codeCard, cardLp)
         content.addView(header, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
 
         tilesBox = LinearLayout(this)
         tilesBox.orientation = LinearLayout.VERTICAL
         content.addView(tilesBox, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
 
+        // controls: round icon cards, state shows in the colour
         val controls = LinearLayout(this)
         controls.orientation = LinearLayout.HORIZONTAL
         controls.gravity = Gravity.CENTER
-        controls.setPadding(dp(6), dp(6), dp(6), dp(18))
-        micBtn = controlButton("المايك") { toggleMic() }
-        camBtn = controlButton("الكاميرا") { toggleCamera() }
-        shareBtn = controlButton("الشاشة") { toggleScreenShare() }
-        val endBtn = controlButton("إنهاء") { hangUp("قفلت المكالمة") }
-        for (b in listOf(micBtn, camBtn, shareBtn, endBtn)) {
-            val lp = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
-            lp.setMargins(dp(4), 0, dp(4), 0)
+        controls.setPadding(dp(6), dp(6), dp(6), dp(20))
+        micBtn = control(R.drawable.ic_microphone) { toggleMic() }
+        camBtn = control(R.drawable.ic_video_camera) { toggleCamera() }
+        shareBtn = control(R.drawable.ic_desktop_computer) { toggleScreenShare() }
+        pauseBtn = control(R.drawable.ic_pause_button) { togglePauseShare() }
+        penBtn = control(R.drawable.ic_artist_palette) { toggleAnnotations() }
+        endBtn = control(R.drawable.ic_telephone_receiver) { hangUp("قفلت المكالمة") }
+        for (b in listOf(micBtn, camBtn, shareBtn, pauseBtn, penBtn, endBtn)) {
+            val lp = LinearLayout.LayoutParams(0, dp(58), 1f)
+            lp.setMargins(dp(3), 0, dp(3), 0)
             controls.addView(b, lp)
         }
         content.addView(controls, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+
+        strokeLayer = StrokeLayerView(this)
+        strokeLayer.isClickable = false
+        root.addView(strokeLayer, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+
+        pauseCard = TextView(this).apply {
+            text = "المشاركة متوقفة مؤقتًا"
+            setTextColor(Ui.TXT)
+            textSize = 16f
+            typeface = Ui.font(this@MainActivity, true)
+            gravity = Gravity.CENTER
+            background = Ui.card(this@MainActivity, Ui.CARD, 16, Ui.BORDER)
+            setPadding(dp(20), dp(16), dp(20), dp(16))
+            visibility = View.GONE
+        }
+        val pcLp = FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER)
+        root.addView(pauseCard, pcLp)
 
         joinPanel = LinearLayout(this)
         joinPanel.orientation = LinearLayout.VERTICAL
         joinPanel.gravity = Gravity.CENTER
         joinPanel.setPadding(dp(28), dp(28), dp(28), dp(28))
-        joinPanel.setBackgroundColor(Color.parseColor(BG))
+        joinPanel.setBackgroundColor(Ui.BG)
 
         val title = TextView(this).apply {
             text = "مكالمة ER4"
-            setTextColor(Color.parseColor(TXT))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f)
-            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Ui.TXT)
+            textSize = 30f
+            typeface = Ui.font(this@MainActivity, true)
             gravity = Gravity.CENTER
         }
-        val hint = TextView(this).apply {
-            text = "صوّر، اتكلم، وشارك شاشتك من الموبايل"
-            setTextColor(Color.parseColor(SUB))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-            gravity = Gravity.CENTER
-            setPadding(0, dp(6), 0, dp(22))
-        }
-        nameInput = field("اسمك")
-        codeInput = field("كود المكالمة (لو حد عمل مكالمة)")
-        codeInput.inputType = android.text.InputType.TYPE_CLASS_TEXT
+        val accent = View(this)
+        accent.background = Ui.card(this, Ui.GOLD, 3, Ui.GOLD)
+        val accentLp = LinearLayout.LayoutParams(dp(48), dp(3))
+        accentLp.gravity = Gravity.CENTER_HORIZONTAL
+        accentLp.topMargin = dp(10)
+        accentLp.bottomMargin = dp(26)
 
-        val newBtn = bigButton("مكالمة جديدة", ACCENT) { startCall(null) }
-        val joinBtn = bigButton("انضم بالكود", "#1f2733") {
+        nameInput = field("اسمك")
+        codeInput = field("كود المكالمة")
+
+        val newBtn = bigButton("مكالمة جديدة", Ui.TEAL, Ui.ON_DARK) { startCall(null) }
+        val joinBtn = bigButton("انضم بالكود", Ui.CARD, Ui.TXT) {
             val code = codeInput.text.toString().trim().lowercase()
-            if (code.length < 8) {
-                statusText.text = "الكود ناقص"
-                statusText.setTextColor(Color.parseColor(TXT))
-            } else {
-                startCall(code)
-            }
+            if (code.length < 8) status("الكود ناقص") else startCall(code)
         }
 
         joinPanel.addView(title)
-        joinPanel.addView(hint)
+        joinPanel.addView(accent, accentLp)
         joinPanel.addView(nameInput, blockLp())
         joinPanel.addView(codeInput, blockLp())
         joinPanel.addView(newBtn, blockLp())
@@ -195,31 +252,35 @@ class MainActivity : Activity() {
         return lp
     }
 
+    private fun control(icon: Int, onClick: () -> Unit): ImageView = ImageView(this).apply {
+        setImageResource(icon)
+        setPadding(dp(14), dp(14), dp(14), dp(14))
+        background = Ui.circle(this@MainActivity, Ui.CARD_SOFT, Ui.BORDER)
+        setOnClickListener { onClick() }
+        scaleType = ImageView.ScaleType.FIT_CENTER
+    }
+
     private fun field(hint: String): EditText = EditText(this).apply {
         this.hint = hint
-        setTextColor(Color.parseColor(TXT))
-        setHintTextColor(Color.parseColor(SUB))
-        setBackgroundColor(Color.parseColor(CARD))
-        setPadding(dp(14), dp(12), dp(14), dp(12))
+        setTextColor(Ui.TXT)
+        setHintTextColor(Ui.MUTED)
+        background = Ui.card(this@MainActivity, Ui.CARD, 16, Ui.BORDER)
+        setPadding(dp(16), dp(14), dp(16), dp(14))
         textSize = 16f
+        typeface = Ui.font(this@MainActivity)
         inputType = android.text.InputType.TYPE_CLASS_TEXT
     }
 
-    private fun bigButton(label: String, bg: String, onClick: () -> Unit): Button =
-        Button(this).apply {
+    private fun bigButton(label: String, bg: Int, fg: Int, onClick: () -> Unit): TextView =
+        TextView(this).apply {
             text = label
-            setTextColor(if (bg == ACCENT) Color.parseColor("#06231f") else Color.parseColor(TXT))
-            setBackgroundColor(Color.parseColor(bg))
-            textSize = 16f
-            setOnClickListener { onClick() }
-        }
-
-    private fun controlButton(label: String, onClick: () -> Unit): Button =
-        Button(this).apply {
-            text = label
-            setTextColor(Color.parseColor(TXT))
-            setBackgroundColor(Color.parseColor(CARD))
-            textSize = 13f
+            setTextColor(fg)
+            textSize = 17f
+            typeface = Ui.font(this@MainActivity, true)
+            gravity = Gravity.CENTER
+            background = Ui.card(this@MainActivity, bg, 16, if (bg == Ui.CARD) Ui.BORDER else bg)
+            setPadding(dp(18), dp(16), dp(18), dp(16))
+            isClickable = true
             setOnClickListener { onClick() }
         }
 
@@ -229,12 +290,23 @@ class MainActivity : Activity() {
 
     private fun showJoin() {
         joinPanel.visibility = View.VISIBLE
-        codeText.text = ""
-        status("")
-        statusText.text = "ER4 مكالمة"
-        micBtn.text = "المايك"
-        camBtn.text = "الكاميرا"
-        shareBtn.text = "الشاشة"
+        codeCard.visibility = View.GONE
+        pauseCard.visibility = View.GONE
+        strokeLayer.clearAll()
+        status("مكالمة ER4")
+        paintControls()
+    }
+
+    private fun paintControls() {
+        val r = room
+        micBtn.background = Ui.circle(this, if (r?.localParticipant?.isMicrophoneEnabled == true) Ui.TEAL else Ui.CARD_SOFT, Ui.BORDER)
+        camBtn.background = Ui.circle(this, if (r?.localParticipant?.isCameraEnabled == true) Ui.TEAL else Ui.CARD_SOFT, Ui.BORDER)
+        val sharing = r?.localParticipant?.isScreenShareEnabled == true
+        shareBtn.background = Ui.circle(this, if (sharing) Ui.GOLD else Ui.CARD_SOFT, Ui.BORDER)
+        pauseBtn.visibility = if (sharing) View.VISIBLE else View.INVISIBLE
+        val paused = r?.localParticipant?.getTrackPublication(Track.Source.SCREEN_SHARE)?.muted == true
+        pauseBtn.background = Ui.circle(this, if (paused) Ui.DANGER else Ui.CARD_SOFT, Ui.BORDER)
+        penBtn.background = Ui.circle(this, if (annotations?.isShown() == true) Ui.TEAL else Ui.CARD_SOFT, Ui.BORDER)
     }
 
     // ------------------------------------------------------------ call
@@ -253,19 +325,16 @@ class MainActivity : Activity() {
                     openGuestLobby(joinCode, name)
                 }
             } catch (e: Exception) {
-                status("مقدرتش أفتح المكالمة: " + (e.message ?: ""))
+                status("مقدرتش أفتح المكالمة")
             }
         }
     }
 
-    /** The web page's lobby asks the host to let each guest in; here everyone is let in. */
     private fun openHostLobby(roomId: String, hostKey: String) {
         lobby = CallApi.hostLobby(roomId, hostKey) { msg ->
             if (msg.optString("t") == "join") {
                 val id = msg.optString("id")
-                if (id.isNotEmpty()) {
-                    lobby?.send(JSONObject().put("t", "allow").put("id", id).toString())
-                }
+                if (id.isNotEmpty()) lobby?.send(JSONObject().put("t", "allow").put("id", id).toString())
             }
         }
     }
@@ -277,9 +346,7 @@ class MainActivity : Activity() {
                 "livekit" -> {
                     val url = msg.optString("url")
                     val token = msg.optString("token")
-                    if (url.isNotEmpty() && token.isNotEmpty()) {
-                        scope.launch { join(url, token, roomId, false) }
-                    }
+                    if (url.isNotEmpty() && token.isNotEmpty()) scope.launch { join(url, token, roomId, false) }
                 }
                 "denied" -> status("صاحب المكالمة رفض الدخول")
                 "full" -> status("المكالمة كاملة")
@@ -296,17 +363,18 @@ class MainActivity : Activity() {
         try {
             created.connect(url, token)
         } catch (e: Exception) {
-            status("الاتصال فشل: " + (e.message ?: ""))
+            status("الاتصال فشل")
             return
         }
         joinPanel.visibility = View.GONE
-        codeText.text = if (isHost) "كود المكالمة: $roomId" else "في مكالمة: $roomId"
+        codeCard.visibility = View.VISIBLE
+        codeText.text = "الكود: $roomId"
         status(if (isHost) "المكالمة شغالة" else "دخلت المكالمة")
         addTile(created.localParticipant, true)
         for (p in created.remoteParticipants.values) addTile(p, false)
-        scope.launch { try { created.localParticipant.setMicrophoneEnabled(true) } catch (e: Exception) { } }
-        scope.launch { try { created.localParticipant.setCameraEnabled(true) } catch (e: Exception) { } }
-        refreshButtons()
+        scope.launch { runCatching { created.localParticipant.setMicrophoneEnabled(true) } }
+        scope.launch { runCatching { created.localParticipant.setCameraEnabled(true) } }
+        paintControls()
     }
 
     private fun onRoomEvent(r: Room, event: RoomEvent) {
@@ -329,11 +397,12 @@ class MainActivity : Activity() {
                     attach(r.localParticipant.identity?.value ?: "", track)
                 }
             }
+            is RoomEvent.DataReceived -> onAnnotationData(event.data)
             is RoomEvent.Disconnected -> hangUp("المكالمة اتقفلت")
-            is RoomEvent.FailedToConnect -> hangUp("مقدرتش أوصل: " + (event.error.message ?: ""))
+            is RoomEvent.FailedToConnect -> hangUp("مقدرتش أوصل")
             else -> { }
         }
-        refreshButtons()
+        paintControls()
     }
 
     private fun addTile(participant: Participant, isLocal: Boolean) {
@@ -342,7 +411,8 @@ class MainActivity : Activity() {
         val r = room ?: return
 
         val tile = FrameLayout(this)
-        tile.setBackgroundColor(Color.parseColor(CARD))
+        tile.background = Ui.card(this, Ui.CARD, 16, Ui.BORDER)
+        tile.clipToOutline = true
 
         val renderer = SurfaceViewRenderer(this)
         r.initVideoRenderer(renderer)
@@ -351,15 +421,14 @@ class MainActivity : Activity() {
 
         val label = TextView(this)
         label.text = if (isLocal) "أنا" else (participant.name ?: id)
-        label.setTextColor(Color.WHITE)
+        label.setTextColor(Ui.TXT)
         label.textSize = 13f
-        label.setShadowLayer(6f, 0f, 1f, Color.BLACK)
+        label.typeface = Ui.font(this, true)
         label.setPadding(dp(12), dp(8), dp(12), dp(8))
-        val labelLp = FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.BOTTOM or Gravity.START)
-        tile.addView(label, labelLp)
+        tile.addView(label, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.BOTTOM or Gravity.START))
 
         val lp = LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f)
-        lp.setMargins(dp(6), dp(4), dp(6), dp(4))
+        lp.setMargins(dp(8), dp(5), dp(8), dp(5))
         tilesBox.addView(tile, lp)
 
         tiles[id] = tile
@@ -377,13 +446,9 @@ class MainActivity : Activity() {
         val renderer = renderers[identity] ?: return
         val current = attached[identity]
         if (current === track) return
-        if (current != null) {
-            try { current.removeRenderer(renderer) } catch (e: Exception) { }
-        }
+        if (current != null) runCatching { current.removeRenderer(renderer) }
         attached[identity] = track
-        if (track != null) {
-            try { track.addRenderer(renderer) } catch (e: Exception) { }
-        }
+        if (track != null) runCatching { track.addRenderer(renderer) }
     }
 
     // --------------------------------------------------------- controls
@@ -391,16 +456,16 @@ class MainActivity : Activity() {
     private fun toggleMic() {
         val r = room ?: return
         scope.launch {
-            try { r.localParticipant.setMicrophoneEnabled(!r.localParticipant.isMicrophoneEnabled) } catch (e: Exception) { }
-            refreshButtons()
+            runCatching { r.localParticipant.setMicrophoneEnabled(!r.localParticipant.isMicrophoneEnabled) }
+            paintControls()
         }
     }
 
     private fun toggleCamera() {
         val r = room ?: return
         scope.launch {
-            try { r.localParticipant.setCameraEnabled(!r.localParticipant.isCameraEnabled) } catch (e: Exception) { }
-            refreshButtons()
+            runCatching { r.localParticipant.setCameraEnabled(!r.localParticipant.isCameraEnabled) }
+            paintControls()
         }
     }
 
@@ -408,14 +473,77 @@ class MainActivity : Activity() {
         val r = room ?: return
         if (r.localParticipant.isScreenShareEnabled) {
             scope.launch {
-                try { r.localParticipant.setScreenShareEnabled(false) } catch (e: Exception) { }
-                refreshButtons()
+                runCatching { r.localParticipant.setScreenShareEnabled(false) }
+                stopScreenAudio()
+                annotations?.hide()
+                stopService(Intent(this@MainActivity, CallForegroundService::class.java))
+                paintControls()
             }
             return
         }
         val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         @Suppress("DEPRECATION")
         startActivityForResult(manager.createScreenCaptureIntent(), REQ_SCREEN)
+    }
+
+    /** Stops sending frames entirely: nothing of the screen leaves the phone until resumed. */
+    private fun togglePauseShare() {
+        val r = room ?: return
+        val pub = r.localParticipant.getTrackPublication(Track.Source.SCREEN_SHARE) ?: return
+        val track = pub.track ?: return
+        val nowPaused = !pub.muted
+        if (nowPaused) track.stop() else track.start()
+        sendJson(JSONObject().put("t", "p").put("on", nowPaused))
+        status(if (nowPaused) "الشير متوقف مؤقتًا" else "الشير رجع")
+        paintControls()
+    }
+
+    private fun toggleAnnotations() {
+        val shown = annotations?.isShown() == true
+        if (shown) {
+            annotations?.hide()
+            paintControls()
+            return
+        }
+        if (!AnnotationOverlay.canDrawOver(this)) {
+            Toast.makeText(this, "لازم تسمح للتطبيق يرسم فوق التطبيقات التانية", Toast.LENGTH_LONG).show()
+            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+            return
+        }
+        val overlay = annotations ?: AnnotationOverlay(
+            this,
+            onStroke = { json -> sendJson(json) },
+            onCleared = { sendJson(JSONObject().put("t", "c")) },
+            onClosed = { paintControls() },
+        ).also { annotations = it }
+        overlay.show()
+        paintControls()
+    }
+
+    private fun sendJson(json: JSONObject) {
+        val r = room ?: return
+        scope.launch {
+            runCatching { r.localParticipant.publishData(json.toString().toByteArray(), DataPublishReliability.RELIABLE, "ann") }
+        }
+    }
+
+    private fun onAnnotationData(bytes: ByteArray) {
+        val json = runCatching { JSONObject(String(bytes)) }.getOrNull() ?: return
+        when (json.optString("t")) {
+            "s" -> {
+                val color = runCatching { Color.parseColor(json.optString("c")) }.getOrDefault(Ui.TEAL)
+                val width = json.optDouble("w", 6.0).toFloat()
+                val pts = json.optJSONArray("p") ?: return
+                val stroke = Stroke(color, width)
+                for (i in 0 until pts.length()) {
+                    val pair = pts.optJSONArray(i) ?: continue
+                    stroke.points.add(PointF(pair.optDouble(0).toFloat(), pair.optDouble(1).toFloat()))
+                }
+                strokeLayer.add(stroke, true)
+            }
+            "c" -> strokeLayer.clearAll()
+            "p" -> pauseCard.visibility = if (json.optBoolean("on")) View.VISIBLE else View.GONE
+        }
     }
 
     @Deprecated("Deprecated in Java")
@@ -427,15 +555,54 @@ class MainActivity : Activity() {
             status("مشاركة الشاشة اتلغت")
             return
         }
+        startService(Intent(this, CallForegroundService::class.java))
         scope.launch {
-            try {
+            val ok = runCatching {
                 r.localParticipant.setScreenShareEnabled(true, ScreenCaptureParams(data, NOTIF_ID, screenShareNotification()))
-                status("بشارك الشاشة")
-            } catch (e: Exception) {
-                status("مشاركة الشاشة فشلت: " + (e.message ?: ""))
-            }
-            refreshButtons()
+            }.isSuccess
+            if (!ok) status("مشاركة الشاشة فشلت")
+            paintControls()
+            if (ok) askScreenAudio()
         }
+    }
+
+    /** Device sound (video, music, a lesson) rides along with the share, mixed into the mic track. */
+    private fun askScreenAudio() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        android.app.AlertDialog.Builder(this)
+            .setMessage("تشارك صوت الجهاز مع الشاشة؟")
+            .setPositiveButton("مع الصوت") { _, _ -> startScreenAudio() }
+            .setNegativeButton("بدون صوت") { _, _ -> }
+            .show()
+    }
+
+    private fun startScreenAudio() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        val r = room ?: return
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            status("محتاج إذن المايك لصوت الشير")
+            return
+        }
+        val screenTrack = r.localParticipant.getTrackPublication(Track.Source.SCREEN_SHARE)?.track as? LocalVideoTrack
+        val micTrack = r.localParticipant.getTrackPublication(Track.Source.MICROPHONE)?.track as? LocalAudioTrack
+        if (screenTrack == null || micTrack == null) return
+        val capturer = ScreenAudioCapturer.createFromScreenShareTrack(screenTrack)
+        if (capturer == null) {
+            status("الجهاز ده مش بيسمح بتسجيل صوته")
+            return
+        }
+        capturer.gain = 0.9f
+        screenAudio = capturer
+        micTrack.setAudioBufferCallback(capturer)
+        status("بشارك الشاشة مع الصوت")
+    }
+
+    private fun stopScreenAudio() {
+        val r = room
+        val micTrack = r?.localParticipant?.getTrackPublication(Track.Source.MICROPHONE)?.track as? LocalAudioTrack
+        runCatching { micTrack?.setAudioBufferCallback(null) }
+        runCatching { screenAudio?.releaseAudioResources() }
+        screenAudio = null
     }
 
     private fun screenShareNotification(): Notification {
@@ -445,20 +612,16 @@ class MainActivity : Activity() {
         )
         return Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.presence_video_online)
-            .setContentTitle("ER4 مكالمة")
+            .setContentTitle("مكالمة ER4")
             .setContentText("بشارك الشاشة")
             .setOngoing(true)
             .build()
     }
 
-    private fun refreshButtons() {
-        val r = room ?: return
-        micBtn.text = if (r.localParticipant.isMicrophoneEnabled) "المايك" else "المايك مقفول"
-        camBtn.text = if (r.localParticipant.isCameraEnabled) "الكاميرا" else "الكاميرا مقفولة"
-        shareBtn.text = if (r.localParticipant.isScreenShareEnabled) "بشارك" else "الشاشة"
-    }
-
     private fun hangUp(message: String) {
+        stopScreenAudio()
+        runCatching { stopService(Intent(this, CallForegroundService::class.java)) }
+        annotations?.hide()
         eventsJob?.cancel()
         eventsJob = null
         lobby?.close(1000, "bye")
@@ -471,7 +634,7 @@ class MainActivity : Activity() {
         tilesBox.removeAllViews()
         if (r != null) {
             scope.launch {
-                try { r.disconnect() } catch (e: Exception) { }
+                runCatching { r.disconnect() }
                 showJoin()
                 status(message)
             }
@@ -496,8 +659,6 @@ class MainActivity : Activity() {
         ) {
             needed.add(Manifest.permission.POST_NOTIFICATIONS)
         }
-        if (needed.isNotEmpty()) {
-            requestPermissions(needed.toTypedArray(), REQ_PERMS)
-        }
+        if (needed.isNotEmpty()) requestPermissions(needed.toTypedArray(), REQ_PERMS)
     }
 }
