@@ -35,13 +35,25 @@
     #ctlBtn.on, #camBtn.on { background: #12b981; color: #04231a; }
     #board { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #0e141b; display: none; z-index: 2; }
     /* شريط المكالمة المصغّر: فوق السبورة وفوق أي طبقة، عشان المايك والكاميرا مايغيبوش أبدًا */
-    #mini { position: absolute; top: 0; inset-inline: 0; z-index: 40; display: none; gap: 6px; align-items: center; justify-content: center; padding: 5px 8px; background: #0b0f14; border-bottom: 1px solid #1e293b; }
+    #topstrips { position: absolute; top: 0; inset-inline: 0; z-index: 40; display: none; flex-direction: column; background: #0b0f14; border-bottom: 1px solid #1e293b; }
+    body.lk-on #topstrips { display: flex; }
+    /* طبقة التحكم متقفلة دايمًا في وضع LiveKit؛ طبقة الموافقة بتفضل تشتغل لأن طلبات الدخول بتيجي فيها */
+    body.lk-on #clickLayer { display: none !important; }
+    /* مفيش شريط تحت خالص: أزرار المكالمة بقت فوق، فبنشيل شريط المكوّن */
+    body.lk-on #lkroot .lk-control-bar { display: none !important; }
+    body.lk-on #overlay { background: transparent !important; pointer-events: none; }
+    body.lk-on #overlay #allow, body.lk-on #overlay #deny, body.lk-on #overlay #state, body.lk-on #overlay #note { pointer-events: auto; }
+    body.lk-on #overlay #allow, body.lk-on #overlay #deny { position: relative; z-index: 41; }
+    body.lk-on #overlay #state, body.lk-on #overlay #note { position: relative; z-index: 41; background: rgba(11,15,20,.85); border-radius: 12px; padding: 6px 10px; }
+    #mini { display: flex; gap: 6px; align-items: center; justify-content: center; padding: 5px 8px; }
+    #topbar2 { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; padding: 0 8px 6px; }
+    #topbar2 button { font: inherit; font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.1); color: #e8eef6; flex: 0 0 auto; }
     #mini button { font: inherit; font-size: 12px; font-weight: 700; padding: 7px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.22); background: rgba(11,15,20,.92); color: #e8eef6; }
     #mini button.off { background: rgba(190,18,60,.9); border-color: rgba(255,255,255,.3); }
     #mini button.on { background: #0f766e; border-color: #14b8a6; color: #fff; }
     body.lk-on #mini { display: flex; }
     /* لما السبورة تفتح، بتاخد المساحة تحت الشريط المصغّر بدل ما يتغطى */
-    body.lk-on #board { top: 48px; height: calc(100% - 48px); }
+    body.lk-on #board { top: var(--strip, 0px); height: calc(100% - var(--strip, 0px)); }
     #appframe { position: absolute; inset: 0 0 64px 0; width: 100%; height: calc(100% - 64px); border: 0; background: #0b0f14; display: none; z-index: 2; }
     #clickLayer { position: absolute; inset: 0; z-index: 6; display: none; cursor: crosshair; }
     #members { position: absolute; inset: 0; z-index: 8; display: none; flex-direction: column; gap: 10px; padding: 18px; background: rgba(11,15,20,.97); overflow: auto; }
@@ -60,9 +72,10 @@
 #lkroot .lk-participant-tile video{object-fit:cover}
 /* لما المكالمة شغالة: أزرار المكوّن بس، وأزرار المضيف بتاعتنا في شريط رفيع فوقها */
 body.lk-on #camBtn, body.lk-on #mute, body.lk-on #share, body.lk-on #end { display:none !important; }
-body.lk-on #lkroot { inset: 0 0 44px 0; }
+body.lk-on #lkroot { inset: var(--strip, 0px) 0 0 0; }
+body.lk-on #bar { display: none !important; }
 body.lk-on #bar { position:absolute; inset-inline:0; bottom:0; height:44px; display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:4px; padding:4px 6px; background:#0b0f14; border-top:1px solid #1e293b; z-index:12; overflow-x:auto; overflow-y:hidden; flex-wrap:nowrap; }
-body.lk-on #bar button { flex:0 0 auto; font-size:10.5px; padding:5px 8px; white-space:nowrap; border-radius:10px; }
+
 body.lk-on #clickLayer { pointer-events:none; }
 </style>
 </head>
@@ -71,11 +84,20 @@ body.lk-on #clickLayer { pointer-events:none; }
     <div id="grid"></div>
     <div id="lkroot"></div>
     <iframe id="board" title="سبورة الحصة"></iframe>
-    <div id="mini">
-        <button id="miniMic" type="button" aria-label="المايك">مايك</button>
-        <button id="miniCam" type="button" aria-label="الكاميرا">كاميرا</button>
-        <button id="miniShare" type="button" aria-label="مشاركة الشاشة">شاشة</button>
-        <button id="miniEnd" type="button" aria-label="إنهاء">إنهاء</button>
+    <div id="topstrips">
+        <div id="mini">
+            <button id="miniMic" type="button" aria-label="المايك">مايك</button>
+            <button id="miniCam" type="button" aria-label="الكاميرا">كاميرا</button>
+            <button id="miniShare" type="button" aria-label="مشاركة الشاشة">شاشة</button>
+            <button id="miniEnd" type="button" aria-label="إنهاء">إنهاء</button>
+        </div>
+        <div id="topbar2">
+            <button id="copyLink" type="button">انسخ لينك المكالمة</button>
+            <button id="altLink" type="button">لينك بديل</button>
+            <button id="memBtn" type="button">المسموح لهم</button>
+            <button id="boardBtn" type="button">السبورة</button>
+            <button id="ctlBtn" type="button">اسمح بالتحكم</button>
+        </div>
     </div>
     <iframe id="appframe" src="/#/games" title="تطبيق ER4"></iframe>
     <div id="clickLayer"></div>
@@ -96,17 +118,6 @@ body.lk-on #clickLayer { pointer-events:none; }
         <h3>المسموح لهم</h3>
         <div id="memList"></div>
         <button id="membersClose" type="button">اقفل</button>
-    </div>
-    <div id="bar">
-        <button id="copyLink" type="button">انسخ لينك المكالمة</button>
-        <button id="altLink" type="button">لينك بديل</button>
-        <button id="memBtn" type="button">المسموح لهم</button>
-        <button id="share" type="button">شارك الشاشة</button>
-        <button id="boardBtn" type="button">افتح السبورة</button>
-        <button id="ctlBtn" type="button">اسمح بالتحكم</button>
-        <button id="camBtn" type="button">الكاميرا</button>
-        <button id="mute" type="button">كتم</button>
-        <button id="end" type="button">إنهاء</button>
     </div>
 </div>
 <link rel="stylesheet" href="https://esm.sh/@livekit/components-styles@1">
@@ -173,6 +184,12 @@ const fixGrid = () => {
   }
 };
 setInterval(fixGrid, 700);
+const measureStrips = () => {
+  const t = document.getElementById('topstrips');
+  if (t) document.documentElement.style.setProperty('--strip', (t.offsetHeight || 0) + 'px');
+};
+measureStrips();
+setInterval(measureStrips, 1500);
 window.__lkReady = true;
 </script>
 <script>
@@ -326,7 +343,7 @@ async function joinLiveKit(url, token, label) {
     const ok = typeof window.__lkRender === 'function' ? window.__lkRender(url, token, () => {
         setState('انتهت المكالمة');
         $('overlay').style.display = 'flex';
-        $('bar').style.display = 'none';
+        const barEl = $('bar'); if (barEl) barEl.style.display = 'none';
     }) : false;
     if (!ok) {
         setState('مش قادر أفتح المكالمة');
@@ -337,7 +354,7 @@ async function joinLiveKit(url, token, label) {
     const st = $('state'); if (st) st.style.display = 'none';
     const lkLink = $('link'); if (lkLink) lkLink.style.display = 'none';
     $('overlay').style.display = 'none';
-    $('bar').style.display = 'flex';
+    const barEl2 = $('bar'); if (barEl2) barEl2.style.display = 'none';
     const ov = $('overlay'); if (ov) ov.style.display = 'none';
     const cl = $('clickLayer'); if (cl) cl.style.pointerEvents = 'none';
     // الكاميرا والكتم وإنهاء المكالمة بقوا من شريط المكوّن نفسه — بنشيل بتوعنا عشان مفيش تكرار
@@ -421,7 +438,7 @@ function goLive() {
     live = true;
     if (watchTimer) { clearTimeout(watchTimer); watchTimer = null; }
     $('overlay').style.display = 'none';
-    $('bar').style.display = 'flex';
+    const barEl2 = $('bar'); if (barEl2) barEl2.style.display = 'none';
     const ov = $('overlay'); if (ov) ov.style.display = 'none';
     const cl = $('clickLayer'); if (cl) cl.style.pointerEvents = 'none';
     renderCount();
@@ -535,7 +552,7 @@ async function start(name, opts) {
     const link = location.origin + location.pathname + '#' + id;
     $('link').textContent = isHost ? link : '';
 
-    ['copyLink', 'altLink', 'memBtn', 'share', 'boardBtn', 'ctlBtn'].forEach((b) => { $(b).style.display = isHost ? '' : 'none'; });
+    ['copyLink', 'altLink', 'memBtn', 'share', 'boardBtn', 'ctlBtn'].forEach((b) => { const el = $(b); if (el) el.style.display = isHost ? '' : 'none'; });
     await loadIce();
 
     // الاتصال والطلب بيتبعتوا الأول، والكاميرا بتجيلها بعد كده — عشان الموافقة ماتستناش إذن الكاميرا
@@ -638,8 +655,8 @@ async function start(name, opts) {
     meTile.v.muted = true;
     meTile.v.play().catch(() => {});
     if (camOff) meTile.wrap.classList.add('nocam');
-    $('camBtn').classList.toggle('on', !camOff);
-    $('camBtn').textContent = camOff ? 'شغّل الكاميرا' : 'الكاميرا';
+    $('camBtn')?.classList.toggle('on', !camOff);
+    if ($('camBtn')) $('camBtn').textContent = camOff ? 'شغّل الكاميرا' : 'الكاميرا';
     void attachStream();
 }
 
@@ -681,7 +698,7 @@ $('altLink').onclick = () => {
     navigator.clipboard.writeText(other + '#' + id).then(() => { $('altLink').textContent = 'اتنسخ'; setTimeout(() => { $('altLink').textContent = 'لينك بديل'; }, 1800); }).catch(() => {});
 };
 
-$('camBtn').onclick = () => {
+if ($('camBtn')) $('camBtn').onclick = () => {
     void (async () => {
         if (!camOff) {
             if (lk) { try { await lk.localParticipant.setCameraEnabled(false); } catch (e) {} }
@@ -689,8 +706,8 @@ $('camBtn').onclick = () => {
             cam = null;
             camOff = true;
             if (meTile) meTile.wrap.classList.add('nocam');
-            $('camBtn').textContent = 'شغّل الكاميرا';
-            $('camBtn').classList.remove('on');
+            if ($('camBtn')) $('camBtn').textContent = 'شغّل الكاميرا';
+            $('camBtn')?.classList.remove('on');
             wsSend({ t: 'ctl', m: { t: 'cam', on: false } });
             return;
         }
@@ -703,8 +720,8 @@ $('camBtn').onclick = () => {
             // في وضع LiveKit الكاميرا بتتشغّل من شريط المكوّن الجاهز، مش من هنا
             if (lk) return;
             if (meTile) meTile.wrap.classList.remove('nocam');
-            $('camBtn').textContent = 'الكاميرا';
-            $('camBtn').classList.add('on');
+            if ($('camBtn')) $('camBtn').textContent = 'الكاميرا';
+            $('camBtn')?.classList.add('on');
             wsSend({ t: 'ctl', m: { t: 'cam', on: true } });
         } catch (e) { /* مفيش إذن كاميرا */ }
     })();
@@ -725,17 +742,41 @@ $('camBtn').onclick = () => {
     setInterval(sync, 1200);
     mic.onclick = async () => { const r = room(); if (!r) return; try { await r.localParticipant.setMicrophoneEnabled(!r.localParticipant.isMicrophoneEnabled); } catch (e) {} sync(); };
     cam.onclick = async () => { const r = room(); if (!r) return; try { await r.localParticipant.setCameraEnabled(!r.localParticipant.isCameraEnabled); } catch (e) {} sync(); };
-    shr.onclick = async () => { const r = room(); if (!r) return; try { await r.localParticipant.setScreenShareEnabled(!r.localParticipant.isScreenShareEnabled); } catch (e) {} sync(); };
+    // مشاركة الشاشة مش مدعومة في كروم على أندرويد أصلًا — بنقولها بوضوح بدل زرار ميت
+    const canShare = !!(navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === 'function');
+    if (!canShare) {
+        shr.textContent = 'الشاشة من الكمبيوتر';
+        shr.disabled = true;
+        shr.title = 'مشاركة الشاشة بتشتغل من متصفح الكمبيوتر. على الموبايل تقدر تشوف مشاركة الطرف التاني بس.';
+        shr.classList.add('off');
+    }
+    shr.onclick = () => {
+        const r = room(); if (!r || !canShare) return;
+        const on = !r.localParticipant.isScreenShareEnabled;
+        r.localParticipant.setScreenShareEnabled(on).then(sync).catch(() => {
+            shr.textContent = 'اترفضت';
+            setTimeout(() => { shr.textContent = 'شاشة'; sync(); }, 3000);
+        });
+    };
     end.onclick = async () => { const r = room(); if (!r) { return; } try { await r.disconnect(); } catch (e) {} location.reload(); };
+    const brd = $('miniBoard');
+    if (brd) brd.onclick = () => {
+        const b = $('board');
+        const showing = b && getComputedStyle(b).display !== 'none';
+        if (showing) { b.style.display = 'none'; brd.classList.remove('on'); brd.textContent = 'السبورة'; return; }
+        if (!b) return;
+        if (!b.getAttribute('src')) b.setAttribute('src', 'board.html?room=' + encodeURIComponent(location.hash.replace(/^#/, '').split('?')[0]));
+        b.style.display = 'block'; brd.classList.add('on'); brd.textContent = 'اقفل السبورة';
+    };
 })();
 
-$('share').onclick = async () => {
+if ($('share')) $('share').onclick = async () => {
     return;
     // eslint-disable-next-line no-unreachable
     try {
         const on = !sharing;
         sharing = on;
-        $('share').textContent = on ? 'ارجع للكاميرا' : 'شارك الشاشة';
+        if ($('share')) $('share').textContent = on ? 'ارجع للكاميرا' : 'شارك الشاشة';
     } catch (e) { /* المستخدم قفل نافذة الاختيار */ }
 };
 
@@ -743,7 +784,7 @@ if ($('appBtn')) $('appBtn').onclick = () => {
     const f = $('appframe');
     const open = f.style.display === 'block';
     f.style.display = open ? 'none' : 'block';
-    $('appBtn').textContent = open ? 'افتح التطبيق' : 'اقفل التطبيق';
+    if ($('appBtn')) $('appBtn').textContent = open ? 'افتح التطبيق' : 'اقفل التطبيق';
     if (!open && !shareStream) $('share').click();
 };
 
@@ -799,19 +840,19 @@ window.addEventListener('pointerup', (e) => {
     if (p) wsSend({ t: 'ctl', m: { t: 'pt', k: 'up', x: p.fx, y: p.fy } });
 });
 
-$('mute').onclick = () => {
+if ($('mute')) $('mute').onclick = () => {
     muted = !muted;
     if (stream) stream.getAudioTracks().forEach((t) => { t.enabled = !muted; });
     if (lk) lk.localParticipant.setMicrophoneEnabled(!muted).catch(() => {});
-    $('mute').textContent = muted ? 'إلغاء الكتم' : 'كتم';
+    if ($('mute')) $('mute').textContent = muted ? 'إلغاء الكتم' : 'كتم';
 };
-$('end').onclick = () => {
+if ($('end')) $('end').onclick = () => {
     try { ws.close(); } catch (e) {}
     for (const [, p] of peers) { try { p.pc.close(); } catch (e) {} }
     stream.getTracks().forEach((t) => t.stop());
     setState('انتهت المكالمة');
     $('overlay').style.display = 'flex';
-    $('bar').style.display = 'none';
+    const barEl2 = $('bar'); if (barEl2) barEl2.style.display = 'none';
 };
 
 const joinFromGate = (noCam) => {
