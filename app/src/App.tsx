@@ -4326,6 +4326,20 @@ export function App() {
         }).catch(() => setLockMsg(T('مفيش نت — جرب تاني.')));
     };
 
+    const linkZoom = () => {
+        // Zoom linking needs the owner token: ask the worker for a one-time
+        // code, then open the authorize page with it (a browser navigation
+        // cannot send the Authorization header itself).
+        void (async () => {
+            try {
+                const r = await fetch(`${WORKER_URL}/zoom/link-code`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
+                const j = (await r.json().catch(() => null)) as { url?: string } | null;
+                if (r.ok && j?.url) window.open(j.url, '_blank', 'noopener');
+                else setPushState(T('معرفتش أبدأ ربط Zoom — اتأكد إنك داخل بكود الدخول.'));
+            } catch { setPushState(T('مفيش نت — جرب تاني.')); }
+        })();
+    };
+
     const clearReminders = () => {
         setPushState('...');
         setReminders({});
@@ -4415,6 +4429,7 @@ export function App() {
                         <FileButton variant="ghost" disabled={!code.trim()} onClick={unlock}>{T('اربط بالجدول المباشر')}</FileButton>
                         {lockMsg ? <Caption>{lockMsg}</Caption> : null}
                     </> : null}
+                    {!GUEST && token ? <FileButton variant="ghost" onClick={linkZoom}>{T('اربط حساب Zoom')}</FileButton> : null}
                 </Group>
                 <Group key="bk-data" label={T('البيانات')} fold>
                     <FileButton variant="ghost" disabled={!saved.ready} onClick={() => { if (window.confirm(T('ترجّع بيانات البرنامج الأصلية؟ اللي على الجهاز دلوقتي هيتستبدل بيها. خد نسخة الأول لو مش واثق.'))) setData(REAL); }}>{T('رجّع بيانات البرنامج الأصلية')}</FileButton>

@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -24,7 +24,8 @@
 
         </activity>
 
-        <receiver android:name=".DuaAlarm" android:exported="true">
+        <!-- Alarm receivers are not exported: only this app (explicit PendingIntents) and the system (BOOT_COMPLETED / MY_PACKAGE_REPLACED) can reach them, so other apps cannot fire adhan/adhkar intents. -->
+        <receiver android:name=".DuaAlarm" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
@@ -34,7 +35,7 @@
 
         <receiver android:name=".DuaAction" android:exported="false" />
 
-        <receiver android:name=".AdhkarAlarm" android:exported="true">
+        <receiver android:name=".AdhkarAlarm" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
@@ -42,7 +43,7 @@
             </intent-filter>
         </receiver>
 
-        <receiver android:name=".SalawatAlarm" android:exported="true">
+        <receiver android:name=".SalawatAlarm" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
@@ -50,14 +51,14 @@
             </intent-filter>
         </receiver>
 
-        <receiver android:name=".PrayerBoot" android:exported="true">
+        <receiver android:name=".PrayerBoot" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
 
-        <receiver android:name=".SuhoorAlarm" android:exported="true">
+        <receiver android:name=".SuhoorAlarm" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
@@ -65,7 +66,7 @@
             </intent-filter>
         </receiver>
 
-        <receiver android:name=".AdhanAlarm" android:exported="true">
+        <receiver android:name=".AdhanAlarm" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />

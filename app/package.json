@@ -1,7 +1,7 @@
 {
   "name": "app",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.14.385",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,7 +9,8 @@
     "lint": "oxlint src scripts",
     "preview": "vite preview",
     "desktop": "electron .",
-    "desktop:dist": "electron-builder --publish never"
+    "desktop:dist": "electron-builder --publish never",
+    "test": "node --test ../workers/*.test.mjs"
   },
   "dependencies": {
     "@capacitor-community/text-to-speech": "^8.0.2",
