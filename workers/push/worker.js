@@ -285,8 +285,18 @@ var src_default = {
       }
       return json({ ok: false, error: "bad_action" }, 404);
     }
-    if (url.pathname === "/zoom/status")
+    if (url.pathname === "/zoom/status") {
+      if (!(await validToken(env, req)))
+        return json({ ok: false, error: "unauthorized" }, 401);
       return json({ connected: !!(await env.ER4_KV.get("zoom/token")) });
+    }
+    if (url.pathname === "/zoom/disconnect" && req.method === "POST") {
+      if (!(await validToken(env, req)))
+        return json({ ok: false, error: "unauthorized" }, 401);
+      await env.ER4_KV.delete("zoom/token");
+      await env.ER4_KV.delete("zoom/access");
+      return json({ ok: true });
+    }
     if (url.pathname === "/zoom/meeting" && req.method === "POST") {
       if (!(await validToken(env, req)))
         return json({ ok: false, error: "unauthorized" }, 401);
