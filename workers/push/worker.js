@@ -145,6 +145,22 @@ var src_default = {
         return json({ ok: false, error: "no_key" }, 500);
       return json({ ok: true, room, hostKey: out.hostKey });
     }
+    if (url.pathname === "/livekit/token" && req.method === "POST") {
+      const b = await req.json().catch(() => ({}));
+      const room = String(b.room || "");
+      const name = String(b.name || "guest").slice(0, 40);
+      const key = String(b.h || "");
+      if (!/^[a-z0-9]{8,32}$/.test(room) || !key)
+        return json({ ok: false, error: "bad_request" }, 400);
+      const rid = env.ROOMS.idFromName(room);
+      const chk = await env.ROOMS.get(rid).fetch("https://room.internal/room/" + room + "/check", { method: "POST", body: JSON.stringify({ h: key }) });
+      const ok = await chk.json().catch(() => ({}));
+      if (!ok || !ok.host)
+        return json({ ok: false, error: "unauthorized" }, 401);
+      const tk = await livekitToken(env, room, "host-" + name, name);
+      if (!tk) return json({ ok: false, error: "livekit_not_configured" }, 409);
+      return json({ ok: true, url: env.LIVEKIT_URL, token: tk });
+    }
     if ((url.pathname === "/turn" || url.pathname === "/turn-credentials") && (req.method === "GET" || req.method === "POST")) {
       const base = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
       const id = env.TURN_KEY_ID || "";
@@ -458,17 +474,40 @@ async function sendWebPush(env, sub, payload) {
     throw new Error(`push failed: ${resp.status}`);
 }
 __name(sendWebPush, "sendWebPush");
+async function livekitToken(env, room, identity, name) {
+  if (!env.LIVEKIT_API_KEY || !env.LIVEKIT_API_SECRET) return "";
+  const header = b64urlBytes(te.encode(JSON.stringify({ alg: "HS256", typ: "JWT" })));
+  const now = Math.floor(Date.now() / 1e3);
+  const payload = b64urlBytes(te.encode(JSON.stringify({
+    iss: env.LIVEKIT_API_KEY,
+    sub: identity,
+    name: name || identity,
+    nbf: now - 10,
+    exp: now + 7200,
+    video: { room, roomJoin: true, canPublish: true, canSubscribe: true }
+  })));
+  const key = await crypto.subtle.importKey("raw", te.encode(env.LIVEKIT_API_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, te.encode(header + "." + payload)));
+  return header + "." + payload + "." + b64urlBytes(sig);
+}
 var MAX_IN_CALL = 5;
 var Room = class {
   constructor(state, env) {
     this.state = state;
+    this.env = env;
     this.host = null;
     this.guests = /* @__PURE__ */ new Map();
   }
   async fetch(request) {
     const u = new URL(request.url);
-    const m = u.pathname.match(/^\/room\/[a-z0-9]{8,32}\/(create|claim|ws)$/);
+    const m = u.pathname.match(/^\/room\/[a-z0-9]{8,32}\/(create|claim|check|ws)$/);
     if (!m) return new Response("bad room path", { status: 400 });
+    if (m[1] === "check") {
+      const stored0 = (await this.state.storage.get("hostKey")) || "";
+      let body0 = {};
+      try { body0 = await request.json(); } catch (e) { body0 = {}; }
+      return new Response(JSON.stringify({ host: Boolean(stored0 && body0.h === stored0) }), { headers: { "content-type": "application/json" } });
+    }
     if (m[1] === "create" || m[1] === "claim") {
       let hostKey = m[1] === "claim" ? (await this.state.storage.get("hostKey")) || "" : "";
       if (!hostKey) {
@@ -477,6 +516,9 @@ var Room = class {
       }
       return new Response(JSON.stringify({ ok: true, hostKey }), { headers: { "content-type": "application/json" } });
     }
+    const roomName = (u.pathname.match(/^\/room\/([a-z0-9]{8,32})\//) || [])[1] || "";
+    this.roomName = roomName;
+    if (roomName) await this.state.storage.put("roomName", roomName);
     const stored = (await this.state.storage.get("hostKey")) || "";
     const key = u.searchParams.get("h") || "";
     const isHost = Boolean(key && stored && key === stored);
@@ -502,6 +544,10 @@ var Room = class {
       this.host = { id: myId, sock: server };
       send(server, { t: "you", id: myId, role: "host", max: MAX_IN_CALL });
       send(server, { t: "members", list: (await this.state.storage.get("allowed")) || [] });
+      {
+        const tk = await livekitToken(this.env, roomName, "host-" + myId, "host");
+        if (tk) send(server, { t: "livekit", url: this.env.LIVEKIT_URL, token: tk });
+      }
       for (const [gid, g] of this.guests) if (!g.approved && g.name) send(server, { t: "join", id: gid, name: g.name });
     } else {
       if (countAll() >= MAX_IN_CALL) {
@@ -526,6 +572,10 @@ var Room = class {
         if (known) {
           me.approved = true;
           send(server, { t: "allowed", auto: true });
+          {
+            const tk = await livekitToken(this.env, roomName, myId, me.name);
+            if (tk) send(server, { t: "livekit", url: this.env.LIVEKIT_URL, token: tk });
+          }
           if (this.host) send(this.host.sock, { t: "member", id: myId, name: me.name });
           broadcastPeers();
           return;
@@ -569,6 +619,14 @@ var Room = class {
             await this.state.storage.put("allowed", [...allowed, String(g.name).trim()]);
         }
         send(g.sock, { t: "allowed", id: gid });
+        try {
+          const roomName = this.roomName || (await this.state.storage.get("roomName")) || "";
+          const tk = await livekitToken(this.env, roomName, gid, g.name);
+          if (tk) send(g.sock, { t: "livekit", url: this.env.LIVEKIT_URL, token: tk });
+          else send(g.sock, { t: "err", e: "no_tk" });
+        } catch (e) {
+          send(g.sock, { t: "err", e: String(e && e.message || e).slice(0, 120) });
+        }
         send(server, { t: "members", list: (await this.state.storage.get("allowed")) || [] });
         broadcastPeers();
         return;

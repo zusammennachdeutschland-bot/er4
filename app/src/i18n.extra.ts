@@ -685,4 +685,6 @@ Object.assign(STR, {
     'لو انت اللي بتفتح الغرفة: اعملها من تاب المكالمة ← ميتينج الآن، ومش هيتطلب منك كود.': { de: 'Wenn du den Raum öffnest: erstelle ihn im Anruf-Tab über „Meeting jetzt“, dann wird kein Code verlangt.', en: 'If you are opening the room: create it from the call tab with “Meeting now”, and no code is asked.' },
     'ادخل كضيف بالاسم': { de: 'Als Gast mit Namen beitreten', en: 'Join as a guest with your name' },
     'ميتينج الآن ولينك لكل طالب': { de: 'Meeting jetzt und ein Link pro Schüler', en: 'Meeting now and a link per student' },
+    'مش قادر أتحقق من التحديث دلوقتي': { de: 'Kann die Update-Prüfung gerade nicht erreichen', en: 'Cannot check for updates right now' },
+    'لسه مفحصتش': { de: 'Noch nicht geprüft', en: 'Not checked yet' },
 });

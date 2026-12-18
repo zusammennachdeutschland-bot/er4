@@ -3892,7 +3892,11 @@ export function App() {
     const [updLog, setUpdLog] = useState<string[]>([]);
     const [updDet, setUpdDet] = useState(false);
     const [updAvail, setUpdAvail] = useState(false);
-    const refreshAvail = async () => { setUpdAvail(!!(await probeUpdate().catch(() => null))); };
+    const [availErr, setAvailErr] = useState('');
+    const refreshAvail = async () => {
+        try { const a = await probeUpdate(); setUpdAvail(!!a); setAvailErr(''); }
+        catch (e) { setUpdAvail(false); setAvailErr(String((e as Error)?.message ?? e).slice(0, 80)); }
+    };
     const refreshOtaInfo = async () => { setOtaInfo(await describeOta()); setOtaErr(otaError()); setUpdLog(updLines()); };
     useEffect(() => { void refreshOtaInfo(); }, []);
     useEffect(() => { void refreshAvail(); }, []);
@@ -4425,8 +4429,9 @@ export function App() {
                 <input className="em-input" value={profile.subject} onChange={(e) => { setBrandSubject(e.target.value); setProfile(brandProfile()); }} placeholder={T('المادة اللي بتدرّسها')} />
             </Group>
             <Group label={T('تحديث البرنامج')} heading fold>
-                <Caption>{ota ? ota.msg : otaInfo.stagedId ? T('التحديث جاهز، اقفل البرنامج وافتحه') : updAvail ? T('في تحديث جديد') : T('البرنامج محدّث')}</Caption>
-                {updAvail && !otaInfo.stagedId ? <FileButton variant="primary" disabled={otaBusy} onClick={() => void runUpdate()}>{otaBusy ? T('بيحدّث…') : T('تحديث')}</FileButton> : null}
+                <Caption>{ota ? ota.msg : otaInfo.stagedId ? T('التحديث جاهز، اقفل البرنامج وافتحه') : updAvail ? T('في تحديث جديد') : availErr ? T('مش قادر أتحقق من التحديث دلوقتي') : T('لسه مفحصتش')}</Caption>
+                {!otaInfo.stagedId ? <FileButton variant="primary" disabled={otaBusy} onClick={() => void runUpdate()}>{otaBusy ? T('بيحدّث…') : T('تحديث')}</FileButton> : null}
+                {availErr ? <Caption>{availErr}</Caption> : null}
                 <FileButton variant="ghost" onClick={() => setUpdDet((v) => !v)}>{T('تفاصيل')}</FileButton>
                 {updDet ? <>
                     <Caption>{Tf('النسخة الشغالة: {v0}', { v0: BUILD_ID })}</Caption>

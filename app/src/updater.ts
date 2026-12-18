@@ -188,7 +188,7 @@ export async function probeUpdate(): Promise<Available | null> {
         const timer = setTimeout(() => ac.abort(), 8000);
         const res = await fetch(`${OTA_BASE}/version.json?t=${Date.now()}`, { signal: ac.signal, cache: 'no-store' });
         clearTimeout(timer);
-        if (!res.ok) return null;
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const remote = (await res.json()) as Remote;
         const rv = typeof remote.version === 'string' ? remote.version : '';
         const au = (remote as { apkUrl?: unknown }).apkUrl;
@@ -208,7 +208,10 @@ export async function probeUpdate(): Promise<Available | null> {
         if (plan.act === 'download') return { version: plan.version, needsApk: false, installed: inst };
         if (plan.act === 'needs-apk' && apkUrl) return { version: rv, needsApk: true, apkUrl, sha256, installed: inst };
         return null;
-    } catch { return null; }
+    } catch (e) {
+        // الفشل مش «مفيش تحديث»: بنرميه عشان الشاشة تقول «مش قادر أتحقق» بدل «محدّث».
+        throw new Error(String((e as Error)?.message ?? e).slice(0, 120));
+    }
 }
 
 /** أحدث نسخة علي السيرفر (من غير أي قرار) — عشان الشاشة تقول الرقم الصح بدل ما تبان علي آخر نسخة. */

@@ -193,6 +193,90 @@ function renderMembers() {
     }
 }
 
+// ——— المكالمة نفسها بقت على LiveKit: كل مشارك بيفتح اتصال صادر بسيرفرهم، فالـrelay عندهم مش عندنا.
+let lk = null;
+const lkTiles = new Map();
+
+async function loadSdk() {
+    if (window.LivekitClient) return true;
+    return await new Promise((resolve) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js';
+        sc.onload = () => resolve(Boolean(window.LivekitClient));
+        sc.onerror = () => resolve(false);
+        document.head.appendChild(sc);
+    });
+}
+
+function lkTile(identity, label) {
+    let t = lkTiles.get(identity);
+    if (t) { if (label) { t.nm.textContent = label; t.av.textContent = initial(label); } return t; }
+    t = tile(identity, label || 'مشارك');
+    lkTiles.set(identity, t);
+    return t;
+}
+
+function lkRemove(identity) {
+    const t = lkTiles.get(identity);
+    if (!t) return;
+    t.wrap.remove();
+    lkTiles.delete(identity);
+}
+
+async function joinLiveKit(url, token, label) {
+    console.log('LK join start', Boolean(lk), url.slice(0, 30), Boolean(token));
+    if (lk) return;
+    const ok = await loadSdk();
+    if (!ok) { setState('محتاج نت عشان المكالمة'); return; }
+    const { Room, RoomEvent } = window.LivekitClient;
+    lk = new Room({ adaptiveStream: true, dynacast: true });
+    lk.on(RoomEvent.ParticipantConnected, (p) => { lkTile(p.identity, p.name || p.identity); });
+    lk.on(RoomEvent.ParticipantDisconnected, (p) => lkRemove(p.identity));
+    lk.on(RoomEvent.TrackSubscribed, (track, pub, p) => {
+        const t = lkTile(p.identity, p.name || p.identity);
+        if (track.kind === 'video') { track.attach(t.v); t.wrap.classList.remove('nocam'); t.v.play().catch(() => {}); }
+        else if (track.kind === 'audio') track.attach();
+    });
+    lk.on(RoomEvent.TrackUnsubscribed, (track) => { try { track.detach(); } catch (e) {} });
+    lk.on(RoomEvent.TrackMuted, (pub, p) => { if (pub.kind === 'video') { const t = lkTiles.get(p.identity); if (t) t.wrap.classList.add('nocam'); } });
+    lk.on(RoomEvent.TrackUnmuted, (pub, p) => { if (pub.kind === 'video') { const t = lkTiles.get(p.identity); if (t) t.wrap.classList.remove('nocam'); } });
+    lk.on(RoomEvent.ActiveSpeakersChanged, () => {});
+    lk.on(RoomEvent.Disconnected, () => { setState('انتهت المكالمة'); $('overlay').style.display = 'flex'; $('bar').style.display = 'none'; });
+    try {
+        await lk.connect(url, token);
+    } catch (e) {
+        console.error('LK connect failed', String(e && e.message || e));
+        setState('الاتصال مش بيكمل');
+        $('note').textContent = 'جرّب تقفل الصفحة وتفتحها تاني.';
+        $('overlay').style.display = 'flex';
+        return;
+    }
+    document.querySelectorAll('#grid .tile').forEach((el) => el.remove());
+    const me = lk.localParticipant;
+    const mine = lkTile(me.identity, label || 'أنا');
+    mine.v.muted = true;
+    const publishLocal = async () => {
+        const { LocalAudioTrack, LocalVideoTrack } = window.LivekitClient;
+        try { if (window.__mediaPromise) await window.__mediaPromise; } catch (e) {}
+        if (stream) for (const at of stream.getAudioTracks()) { try { await me.publishTrack(new LocalAudioTrack(at)); } catch (e) {} }
+        if (cam && !camOff) {
+            try {
+                const vt = new LocalVideoTrack(cam);
+                await me.publishTrack(vt);
+                vt.attach(mine.v);
+                mine.v.play().catch(() => {});
+                mine.wrap.classList.remove('nocam');
+            } catch (e) {}
+        }
+    };
+    void publishLocal();
+    if (camOff) mine.wrap.classList.add('nocam');
+    live = true;
+    $('overlay').style.display = 'none';
+    $('bar').style.display = 'flex';
+    renderCount();
+}
+
 function peerFor(pid, name, prole, opts) {
     const answering = Boolean(opts && opts.answering);
     let p = peers.get(pid);
@@ -283,6 +367,7 @@ async function makeOffer(pid) {
 }
 
 function onPeers(list) {
+    if (lk) return;
     const seen = new Set();
     for (const q of list) {
         seen.add(q.id);
@@ -386,45 +471,6 @@ async function start(name, opts) {
     ws = new WebSocket(WS + '/ws/' + id + (isHost && hostKey ? '?h=' + encodeURIComponent(hostKey) : ''));
     const send = (m) => { try { ws.send(JSON.stringify(m)); } catch (e) {} };
     wsSend = send;
-    ws.onopen = () => {
-        if (!isHost && name) { send({ t: 'hello', name }); setState('مستني موافقة صاحب الحصة'); }
-        else if (isHost) setState('مستني حد يدخل');
-    };
-
-    const mediaPromise = navigator.mediaDevices.getUserMedia({ video: noCam ? false : { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true })
-        .then((s) => s).catch((e) => { void e; return null; });
-
-    let stream2 = null;
-    try { stream2 = await Promise.race([mediaPromise, new Promise((r) => setTimeout(() => r('timeout'), 20000))]); } catch (e) { stream2 = null; }
-    if (stream2 === 'timeout' || !stream2) {
-        // مفيش إذن كاميرا (أو واقف بيستنى) — بنكمل بالصوت بس لو ينفع، وإلا بنقول له يعمل ايه
-        setState('محتاج إذن الكاميرا والميكروفون');
-        $('note').textContent = 'لو مش ظاهرلك طلب السماح، دوس على علامة القفل جنب العنوان واسمح بالكاميرا والميكروفون. تقدر كمان تقفل الصفحة وتفتحها وتختار «ادخل من غير كاميرا».';
-        if (!wsSend) return;
-        mediaPromise.then((late) => {
-            if (!late) return;
-            stream = late;
-            cam = late.getVideoTracks()[0] || null;
-            camOff = !cam;
-            if (!meTile) { meTile = tile('me', isHost ? 'أنا (صاحب الحصة)' : (name || 'أنا')); meTile.v.muted = true; }
-            meTile.v.srcObject = late;
-            meTile.v.play().catch(() => {});
-            if (camOff) meTile.wrap.classList.add('nocam');
-            void attachStream();
-        });
-        return;
-    }
-    stream = stream2;
-    cam = stream.getVideoTracks()[0] || null;
-    camOff = !cam;
-    meTile = tile('me', isHost ? 'أنا (صاحب الحصة)' : (name || 'أنا'));
-    meTile.v.srcObject = stream;
-    meTile.v.muted = true;
-    meTile.v.play().catch(() => {});
-    if (camOff) meTile.wrap.classList.add('nocam');
-    $('camBtn').classList.toggle('on', !camOff);
-    $('camBtn').textContent = camOff ? 'شغّل الكاميرا' : 'الكاميرا';
-    void attachStream();
     ws.onmessage = async (ev) => {
         let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
         if (m.t === 'you') {
@@ -436,6 +482,7 @@ async function start(name, opts) {
         }
         if (m.t === 'members') { members = Array.isArray(m.list) ? m.list : []; renderMembers(); return; }
         if (m.t === 'member') { renderCount(); return; }
+        if (m.t === 'livekit') { console.log('LK msg'); void joinLiveKit(String(m.url || ''), String(m.token || ''), role === 'host' ? 'أنا (صاحب الحصة)' : (name || 'أنا')); return; }
         if (m.t === 'peers') { onPeers(Array.isArray(m.list) ? m.list : []); return; }
         if (m.t === 'join' && role === 'host') {
             pending.push({ id: String(m.id || ''), name: String(m.name || 'طالب') });
@@ -483,6 +530,46 @@ async function start(name, opts) {
             return;
         }
     };
+    ws.onopen = () => {
+        if (!isHost && name) { send({ t: 'hello', name }); setState('مستني موافقة صاحب الحصة'); }
+        else if (isHost) setState('مستني حد يدخل');
+    };
+
+    const mediaPromise = navigator.mediaDevices.getUserMedia({ video: noCam ? false : { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true })
+        .then((s) => s).catch((e) => { void e; return null; });
+    window.__mediaPromise = mediaPromise;
+
+    let stream2 = null;
+    try { stream2 = await Promise.race([mediaPromise, new Promise((r) => setTimeout(() => r('timeout'), 20000))]); } catch (e) { stream2 = null; }
+    if (stream2 === 'timeout' || !stream2) {
+        // مفيش إذن كاميرا (أو واقف بيستنى) — بنكمل بالصوت بس لو ينفع، وإلا بنقول له يعمل ايه
+        setState('محتاج إذن الكاميرا والميكروفون');
+        $('note').textContent = 'لو مش ظاهرلك طلب السماح، دوس على علامة القفل جنب العنوان واسمح بالكاميرا والميكروفون. تقدر كمان تقفل الصفحة وتفتحها وتختار «ادخل من غير كاميرا».';
+        if (!wsSend) return;
+        mediaPromise.then((late) => {
+            if (!late) return;
+            stream = late;
+            cam = late.getVideoTracks()[0] || null;
+            camOff = !cam;
+            if (!meTile) { meTile = tile('me', isHost ? 'أنا (صاحب الحصة)' : (name || 'أنا')); meTile.v.muted = true; }
+            meTile.v.srcObject = late;
+            meTile.v.play().catch(() => {});
+            if (camOff) meTile.wrap.classList.add('nocam');
+            void attachStream();
+        });
+        return;
+    }
+    stream = stream2;
+    cam = stream.getVideoTracks()[0] || null;
+    camOff = !cam;
+    meTile = tile('me', isHost ? 'أنا (صاحب الحصة)' : (name || 'أنا'));
+    meTile.v.srcObject = stream;
+    meTile.v.muted = true;
+    meTile.v.play().catch(() => {});
+    if (camOff) meTile.wrap.classList.add('nocam');
+    $('camBtn').classList.toggle('on', !camOff);
+    $('camBtn').textContent = camOff ? 'شغّل الكاميرا' : 'الكاميرا';
+    void attachStream();
 }
 
 function showAsk() {
@@ -526,8 +613,8 @@ $('altLink').onclick = () => {
 $('camBtn').onclick = () => {
     void (async () => {
         if (!camOff) {
+            if (lk) { try { await lk.localParticipant.setCameraEnabled(false); } catch (e) {} }
             if (cam) cam.stop();
-            for (const [, p] of peers) { if (p.sender) await p.sender.replaceTrack(null); }
             cam = null;
             camOff = true;
             if (meTile) meTile.wrap.classList.add('nocam');
@@ -541,9 +628,15 @@ $('camBtn').onclick = () => {
             cam = vs.getVideoTracks()[0] || null;
             if (!cam) return;
             if (stream) stream.addTrack(cam);
-            for (const [, p] of peers) { if (p.sender) await p.sender.replaceTrack(cam); }
             camOff = false;
-            if (meTile) { meTile.v.srcObject = stream; meTile.wrap.classList.remove('nocam'); }
+            if (lk) {
+                const { LocalVideoTrack } = window.LivekitClient;
+                const vt = new LocalVideoTrack(cam);
+                await lk.localParticipant.publishTrack(vt);
+                const mine = lkTiles.get(lk.localParticipant.identity);
+                if (mine) { vt.attach(mine.v); mine.v.play().catch(() => {}); mine.wrap.classList.remove('nocam'); }
+            }
+            if (meTile) meTile.wrap.classList.remove('nocam');
             $('camBtn').textContent = 'الكاميرا';
             $('camBtn').classList.add('on');
             wsSend({ t: 'ctl', m: { t: 'cam', on: true } });
@@ -552,22 +645,13 @@ $('camBtn').onclick = () => {
 };
 
 $('share').onclick = async () => {
-    if (shareStream) {
-        shareStream.getTracks().forEach((t) => t.stop());
-        shareStream = null;
-        for (const [, p] of peers) { if (p.sender && cam) await p.sender.replaceTrack(cam); }
-        if (meTile) meTile.v.srcObject = stream;
-        $('share').textContent = 'شارك الشاشة';
-        return;
-    }
+    if (!lk) return;
     try {
-        shareStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 15 } });
-        const t = shareStream.getVideoTracks()[0];
-        for (const [, p] of peers) { if (p.sender && t) await p.sender.replaceTrack(t); }
-        if (meTile) meTile.v.srcObject = shareStream;
-        $('share').textContent = 'ارجع للكاميرا';
-        t.addEventListener('ended', () => { shareStream = null; for (const [, p] of peers) { if (p.sender && cam) p.sender.replaceTrack(cam); } if (meTile) meTile.v.srcObject = stream; $('share').textContent = 'شارك الشاشة'; });
-    } catch (e) { shareStream = null; }
+        const on = !sharing;
+        await lk.localParticipant.setScreenShareEnabled(on);
+        sharing = on;
+        $('share').textContent = on ? 'ارجع للكاميرا' : 'شارك الشاشة';
+    } catch (e) { /* المستخدم قفل نافذة الاختيار */ }
 };
 
 $('appBtn').onclick = () => {
@@ -630,7 +714,12 @@ window.addEventListener('pointerup', (e) => {
     if (p) wsSend({ t: 'ctl', m: { t: 'pt', k: 'up', x: p.fx, y: p.fy } });
 });
 
-$('mute').onclick = () => { muted = !muted; stream.getAudioTracks().forEach((t) => { t.enabled = !muted; }); $('mute').textContent = muted ? 'إلغاء الكتم' : 'كتم'; };
+$('mute').onclick = () => {
+    muted = !muted;
+    if (stream) stream.getAudioTracks().forEach((t) => { t.enabled = !muted; });
+    if (lk) lk.localParticipant.setMicrophoneEnabled(!muted).catch(() => {});
+    $('mute').textContent = muted ? 'إلغاء الكتم' : 'كتم';
+};
 $('end').onclick = () => {
     try { ws.close(); } catch (e) {}
     for (const [, p] of peers) { try { p.pc.close(); } catch (e) {} }

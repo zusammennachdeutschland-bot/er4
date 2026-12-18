@@ -200,7 +200,9 @@ const readLS = (k: string, d: string): string => { try { const v = JSON.parse(lo
 // صوت الصلوات العادية: لو المحفوظ على الجهاز صوت مخصص للفجر (فيه «الصلاة خير من النوم») بنرجّعه للصوت الأساسي،
 // عشان الفجر بس هو اللي يتقال فيه السطر ده. بيحصل على الجهاز اللي عنده الاختيار القديم من غير ما يفتح الإعدادات.
 const isFajrOnly = (id: string): boolean => ADHAN_VOICES.some((v) => v.id === id && v.fajrOnly);
-export const adhanVoice = (): string => { const id = readLS('er4.adhan.voice', 'v4'); return isFajrOnly(id) ? 'v4' : id; };
+// الافتراضي v2 (أذان عادي مؤكد إنه من غير «الصلاة خير من النوم»). v4 (٣:٠٨) لسه متاح في القايمة،
+// بس مش افتراضي لحد ما نتأكد إنه من غير الجملة أو نوفر تسجيل مشاري نضيف.
+export const adhanVoice = (): string => { const id = readLS('er4.adhan.voice', 'v2'); return isFajrOnly(id) ? 'v2' : id; };
 export const adhanVoiceFajr = (): string => {
     const id = readLS('er4.adhan.voice.fajr', 'v1');
     // تصحيح مرة واحدة بعد تبديل التسجيلين: النسخ القديمة كانت بتحفظ v4 كافتراضي للفجر، وv4 بقى التسجيل العادي.
@@ -1835,7 +1837,8 @@ function AdhanSettings() {
                     <button type="button" className={!adhanOn ? 'is-on' : ''} onClick={() => setAdhanOn(false)}>{L('مش شغال', 'Aus', 'Off')}</button>
                 </div>
             </div>
-            {adhanOn ? <AdhanVoicePicker /> : null}
+            {/* الأصوات ظاهرة دايمًا: التنبيه شغال/مش شغال حاجة، واختيار الصوت حاجة تانية */}
+            <AdhanVoicePicker />
         </Group>
     </>;
 }
