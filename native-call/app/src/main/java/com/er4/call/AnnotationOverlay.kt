@@ -186,7 +186,7 @@ class AnnotationOverlay(
         }
         bar.setPadding(Ui.dp(ctx, 8), Ui.dp(ctx, 6), Ui.dp(ctx, 8), Ui.dp(ctx, 6))
 
-        val pen = toolbarButton(ctx, R.drawable.ic_artist_palette, Ui.TEAL)
+        val pen = toolbarButton(ctx, R.drawable.ic_pen, Ui.TEAL)
         pen.setOnClickListener {
             draw.drawingEnabled = !draw.drawingEnabled
             pen.background = Ui.circle(ctx, if (draw.drawingEnabled) Ui.TEAL else Ui.CARD_SOFT, Ui.BORDER)
@@ -206,14 +206,14 @@ class AnnotationOverlay(
             bar.addView(dot, lp)
         }
 
-        val clear = toolbarButton(ctx, R.drawable.ic_cross_mark, Color.WHITE)
+        val clear = toolbarButton(ctx, R.drawable.ic_trash, Color.WHITE)
         clear.setOnClickListener {
             draw.clearAll()
             onCleared()
         }
         bar.addView(clear)
 
-        val close = toolbarButton(ctx, R.drawable.ic_bell_with_slash, Color.WHITE)
+        val close = toolbarButton(ctx, R.drawable.ic_close, Color.WHITE)
         close.setOnClickListener {
             hide()
             onClosed()
@@ -228,7 +228,7 @@ class AnnotationOverlay(
             android.graphics.PixelFormat.TRANSLUCENT,
         )
         barLp.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-        barLp.y = Ui.dp(ctx, 96)
+        barLp.y = Ui.dp(ctx, 190)
         toolbarParams = barLp
         toolbar = bar
         wm.addView(bar, barLp)

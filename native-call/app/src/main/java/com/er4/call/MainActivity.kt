@@ -73,7 +73,6 @@ class MainActivity : Activity() {
     private var peopleOpen = false
 
     private lateinit var joinPanel: LinearLayout
-    private lateinit var tilesBox: LinearLayout
     private lateinit var statusText: TextView
     private lateinit var codeCard: LinearLayout
     private lateinit var codeText: TextView
@@ -82,10 +81,14 @@ class MainActivity : Activity() {
     private lateinit var micBtn: ImageView
     private lateinit var camBtn: ImageView
     private lateinit var shareBtn: ImageView
-    private lateinit var pauseBtn: ImageView
-    private lateinit var penBtn: ImageView
     private lateinit var peopleBtn: ImageView
     private lateinit var peoplePanel: LinearLayout
+    private lateinit var mainHolder: FrameLayout
+    private lateinit var thumbsRow: LinearLayout
+    private lateinit var moreSheet: LinearLayout
+    private lateinit var pauseRow: LinearLayout
+    private lateinit var penRow: LinearLayout
+    private var moreOpen = false
     private lateinit var endBtn: ImageView
     private lateinit var strokeLayer: StrokeLayerView
     private lateinit var pauseCard: TextView
@@ -132,81 +135,103 @@ class MainActivity : Activity() {
         content.orientation = LinearLayout.VERTICAL
         root.addView(content, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
-        // header: status + call code card
+        // thin top bar: call code + how many are in
         val header = LinearLayout(this)
-        header.orientation = LinearLayout.VERTICAL
-        header.setPadding(dp(18), dp(16), dp(18), dp(8))
+        header.orientation = LinearLayout.HORIZONTAL
+        header.gravity = Gravity.CENTER_VERTICAL
+        header.setPadding(dp(16), dp(10), dp(16), dp(8))
         statusText = TextView(this).apply {
             text = "مكالمة ER4"
             setTextColor(Ui.TXT)
-            textSize = 18f
+            textSize = 16f
             typeface = Ui.font(this@MainActivity, true)
         }
-        header.addView(statusText)
-
         codeCard = LinearLayout(this)
         codeCard.orientation = LinearLayout.HORIZONTAL
         codeCard.gravity = Gravity.CENTER_VERTICAL
-        codeCard.background = Ui.card(this, Ui.CARD, 16, Ui.BORDER)
-        codeCard.setPadding(dp(14), dp(10), dp(10), dp(10))
-        val cardLp = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
-        cardLp.topMargin = dp(10)
+        codeCard.visibility = View.GONE
         codeText = TextView(this).apply {
             setTextColor(Ui.GOLD)
-            textSize = 15f
+            textSize = 13f
             typeface = Ui.font(this@MainActivity, true)
+            setPadding(0, 0, dp(10), 0)
         }
-        codeCard.addView(codeText, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-        val copy = ImageView(this)
-        copy.setImageResource(R.drawable.ic_desktop_computer)
-        copy.alpha = 0.0f
-        copy.visibility = View.GONE
+        codeCard.addView(codeText)
         val copyBtn = TextView(this).apply {
             text = "انسخ اللينك"
             setTextColor(Ui.TEAL)
-            textSize = 14f
+            textSize = 12f
             typeface = Ui.font(this@MainActivity, true)
-            setPadding(dp(12), dp(6), dp(12), dp(6))
-            setOnClickListener {
-                copy("https://er4-ota.pages.dev/call.html#" + currentRoom)
-            }
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+            setOnClickListener { copy("https://er4-ota.pages.dev/call.html#" + currentRoom) }
         }
         codeCard.addView(copyBtn)
         val copyCodeBtn = TextView(this).apply {
             text = "الكود"
             setTextColor(Ui.MUTED)
-            textSize = 13f
+            textSize = 12f
             typeface = Ui.font(this@MainActivity, true)
-            setPadding(dp(8), dp(6), dp(8), dp(6))
+            setPadding(dp(6), dp(4), dp(6), dp(4))
             setOnClickListener { copy(currentRoom) }
         }
         codeCard.addView(copyCodeBtn)
-        codeCard.visibility = View.GONE
-        header.addView(codeCard, cardLp)
+        header.addView(statusText, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        header.addView(codeCard)
         content.addView(header, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
 
-        tilesBox = LinearLayout(this)
-        tilesBox.orientation = LinearLayout.VERTICAL
-        content.addView(tilesBox, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+        val videoArea = FrameLayout(this)
+        content.addView(videoArea, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+        mainHolder = FrameLayout(this)
+        videoArea.addView(mainHolder, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        thumbsRow = LinearLayout(this)
+        thumbsRow.orientation = LinearLayout.HORIZONTAL
+        thumbsRow.gravity = Gravity.TOP or Gravity.END
+        thumbsRow.setPadding(dp(8), dp(8), dp(8), 0)
+        videoArea.addView(thumbsRow, FrameLayout.LayoutParams(MATCH_PARENT, dp(78), Gravity.TOP))
 
         // controls: round icon cards, state shows in the colour
+        val barWrap = LinearLayout(this)
+        barWrap.orientation = LinearLayout.HORIZONTAL
+        barWrap.gravity = Gravity.CENTER
+        barWrap.setPadding(dp(10), dp(8), dp(10), dp(18))
         val controls = LinearLayout(this)
         controls.orientation = LinearLayout.HORIZONTAL
-        controls.gravity = Gravity.CENTER
-        controls.setPadding(dp(6), dp(6), dp(6), dp(20))
-        micBtn = control(R.drawable.ic_microphone) { toggleMic() }
-        camBtn = control(R.drawable.ic_video_camera) { toggleCamera() }
-        shareBtn = control(R.drawable.ic_desktop_computer) { toggleScreenShare() }
-        pauseBtn = control(R.drawable.ic_pause_button) { togglePauseShare() }
-        penBtn = control(R.drawable.ic_artist_palette) { toggleAnnotations() }
-        peopleBtn = control(R.drawable.ic_people) { togglePeople() }
-        endBtn = control(R.drawable.ic_telephone_receiver) { hangUp("قفلت المكالمة") }
-        for (b in listOf(micBtn, camBtn, shareBtn, pauseBtn, penBtn, peopleBtn, endBtn)) {
-            val lp = LinearLayout.LayoutParams(0, dp(58), 1f)
-            lp.setMargins(dp(3), 0, dp(3), 0)
+        controls.gravity = Gravity.CENTER_VERTICAL
+        controls.background = Ui.card(this, Ui.CARD, 28, Ui.BORDER)
+        controls.setPadding(dp(8), dp(8), dp(8), dp(8))
+        micBtn = barButton(R.drawable.ic_mic) { toggleMic() }
+        camBtn = barButton(R.drawable.ic_cam) { toggleCamera() }
+        shareBtn = barButton(R.drawable.ic_screen) { toggleScreenShare() }
+        peopleBtn = barButton(R.drawable.ic_people) { togglePeople() }
+        val moreBtn = barButton(R.drawable.ic_more) { toggleMore() }
+        endBtn = barButton(R.drawable.ic_end, danger = true) { hangUp("قفلت المكالمة") }
+        for (b in listOf(micBtn, camBtn, shareBtn, peopleBtn, moreBtn)) {
+            val lp = LinearLayout.LayoutParams(dp(48), dp(48))
+            lp.setMargins(dp(4), 0, dp(4), 0)
             controls.addView(b, lp)
         }
-        content.addView(controls, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        val gap = View(this)
+        controls.addView(gap, LinearLayout.LayoutParams(dp(8), 1))
+        val endLp = LinearLayout.LayoutParams(dp(56), dp(48))
+        endLp.setMargins(dp(4), 0, dp(4), 0)
+        controls.addView(endBtn, endLp)
+        barWrap.addView(controls, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
+        content.addView(barWrap, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+
+        moreSheet = LinearLayout(this)
+        moreSheet.orientation = LinearLayout.VERTICAL
+        moreSheet.background = Ui.card(this, Ui.CARD, 18, Ui.BORDER)
+        moreSheet.setPadding(dp(8), dp(8), dp(8), dp(8))
+        moreSheet.visibility = View.GONE
+        pauseRow = sheetRow(R.drawable.ic_pause, "إيقاف الشير مؤقتًا") { togglePauseShare() }
+        penRow = sheetRow(R.drawable.ic_pen, "الرسم على الشاشة") { toggleAnnotations() }
+        val settingsRow = sheetRow(R.drawable.ic_settings, "الإعدادات") { toggleMore(); showSettings() }
+        moreSheet.addView(pauseRow)
+        moreSheet.addView(penRow)
+        moreSheet.addView(settingsRow)
+        val sheetLp = FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.BOTTOM or Gravity.START)
+        sheetLp.setMargins(dp(18), 0, 0, dp(96))
+        root.addView(moreSheet, sheetLp)
 
         strokeLayer = StrokeLayerView(this)
         strokeLayer.isClickable = false
@@ -295,12 +320,34 @@ class MainActivity : Activity() {
         return lp
     }
 
-    private fun control(icon: Int, onClick: () -> Unit): ImageView = ImageView(this).apply {
+    private fun barButton(icon: Int, danger: Boolean = false, onClick: () -> Unit): ImageView = ImageView(this).apply {
         setImageResource(icon)
-        setPadding(dp(14), dp(14), dp(14), dp(14))
-        background = Ui.circle(this@MainActivity, Ui.CARD_SOFT, Ui.BORDER)
-        setOnClickListener { onClick() }
+        setColorFilter(if (danger) Color.WHITE else Ui.TXT)
+        if (danger) background = Ui.circle(this@MainActivity, Ui.DANGER, Ui.DANGER)
+        setPadding(dp(11), dp(11), dp(11), dp(11))
         scaleType = ImageView.ScaleType.FIT_CENTER
+        setOnClickListener { onClick() }
+    }
+
+    private fun sheetRow(icon: Int, label: String, onClick: () -> Unit): LinearLayout {
+        val row = LinearLayout(this)
+        row.orientation = LinearLayout.HORIZONTAL
+        row.gravity = Gravity.CENTER_VERTICAL
+        row.setPadding(dp(12), dp(12), dp(12), dp(12))
+        val iv = ImageView(this)
+        iv.setImageResource(icon)
+        iv.setColorFilter(Ui.TXT)
+        row.addView(iv, LinearLayout.LayoutParams(dp(22), dp(22)))
+        val tv = TextView(this)
+        tv.text = label
+        tv.setTextColor(Ui.TXT)
+        tv.textSize = 14f
+        tv.typeface = Ui.font(this@MainActivity, true)
+        tv.setPadding(dp(12), 0, 0, 0)
+        row.addView(tv)
+        row.isClickable = true
+        row.setOnClickListener { onClick() }
+        return row
     }
 
     private fun field(hint: String): EditText = EditText(this).apply {
@@ -340,6 +387,8 @@ class MainActivity : Activity() {
 
     private fun showJoin() {
         peopleOpen = false
+        moreOpen = false
+        moreSheet.visibility = View.GONE
         peoplePanel.visibility = View.GONE
         joinPanel.visibility = View.VISIBLE
         codeCard.visibility = View.GONE
@@ -526,15 +575,54 @@ class MainActivity : Activity() {
 
     private fun paintControls() {
         val r = room
-        micBtn.background = Ui.circle(this, if (r?.localParticipant?.isMicrophoneEnabled == true) Ui.TEAL else Ui.CARD_SOFT, Ui.BORDER)
-        camBtn.background = Ui.circle(this, if (r?.localParticipant?.isCameraEnabled == true) Ui.TEAL else Ui.CARD_SOFT, Ui.BORDER)
+        val micOn = r?.localParticipant?.isMicrophoneEnabled == true
+        val camOn = r?.localParticipant?.isCameraEnabled == true
         val sharing = r?.localParticipant?.isScreenShareEnabled == true
-        shareBtn.background = Ui.circle(this, if (sharing) Ui.GOLD else Ui.CARD_SOFT, Ui.BORDER)
-        pauseBtn.visibility = if (sharing) View.VISIBLE else View.INVISIBLE
-        val paused = r?.localParticipant?.getTrackPublication(Track.Source.SCREEN_SHARE)?.muted == true
-        pauseBtn.background = Ui.circle(this, if (paused) Ui.DANGER else Ui.CARD_SOFT, Ui.BORDER)
-        penBtn.background = Ui.circle(this, if (annotations?.isShown() == true) Ui.TEAL else Ui.CARD_SOFT, Ui.BORDER)
-        peopleBtn.background = Ui.circle(this, if (peopleOpen) Ui.TEAL else Ui.CARD_SOFT, Ui.BORDER)
+        micBtn.setImageResource(if (micOn) R.drawable.ic_mic else R.drawable.ic_mic_off)
+        micBtn.setColorFilter(if (micOn) Ui.TXT else Ui.DANGER)
+        camBtn.setImageResource(if (camOn) R.drawable.ic_cam else R.drawable.ic_cam_off)
+        camBtn.setColorFilter(if (camOn) Ui.TXT else Ui.DANGER)
+        shareBtn.setColorFilter(if (sharing) Ui.TEAL else Ui.TXT)
+        peopleBtn.setColorFilter(if (peopleOpen) Ui.TEAL else Ui.TXT)
+        pauseRow.alpha = if (sharing) 1f else 0.45f
+        penRow.alpha = if (annotations?.isShown() == true) 1f else 0.75f
+    }
+
+    private fun toggleMore() {
+        moreOpen = !moreOpen
+        moreSheet.visibility = if (moreOpen) View.VISIBLE else View.GONE
+    }
+
+    private fun featuredIdentity(): String {
+        val r = room ?: return ""
+        for (p in r.remoteParticipants.values) {
+            val pub = p.getTrackPublication(Track.Source.SCREEN_SHARE)
+            if (pub?.track != null) return p.identity?.value ?: ""
+        }
+        for (p in r.remoteParticipants.values) {
+            if (p.videoTrackPublications.isNotEmpty()) return p.identity?.value ?: ""
+        }
+        return r.localParticipant.identity?.value ?: ""
+    }
+
+    /** Zoom-like: one big card for the person who matters, the rest as small cards on top. */
+    private fun relayout() {
+        mainHolder.removeAllViews()
+        thumbsRow.removeAllViews()
+        for (tile in tiles.values) (tile.parent as? android.view.ViewGroup)?.removeView(tile)
+        if (tiles.isEmpty()) return
+        val featured = tiles[featuredIdentity()] ?: tiles.values.first()
+        featured.background = Ui.card(this, Ui.CARD, 18, Ui.BORDER)
+        mainHolder.addView(featured, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        var shown = 0
+        for (tile in tiles.values) {
+            if (tile === featured || shown >= 4) continue
+            tile.background = Ui.card(this, Ui.CARD_SOFT, 12, Ui.BORDER)
+            val lp = LinearLayout.LayoutParams(dp(104), dp(70))
+            lp.setMargins(dp(4), 0, dp(4), 0)
+            thumbsRow.addView(tile, lp)
+            shown++
+        }
     }
 
     // ------------------------------------------------------------ call
@@ -608,7 +696,7 @@ class MainActivity : Activity() {
         joinPanel.visibility = View.GONE
         codeCard.visibility = View.VISIBLE
         currentRoom = roomId
-        codeText.text = "الكود: $roomId"
+        codeText.text = roomId
         status(if (isHost) "المكالمة شغالة" else "دخلت المكالمة")
         addTile(created.localParticipant, true)
         for (p in created.remoteParticipants.values) addTile(p, false)
@@ -668,22 +756,21 @@ class MainActivity : Activity() {
         label.setTextColor(Ui.TXT)
         label.textSize = 13f
         label.typeface = Ui.font(this, true)
-        label.setPadding(dp(12), dp(8), dp(12), dp(8))
+        label.setPadding(dp(10), dp(4), dp(10), dp(4))
+        label.setBackgroundColor(Color.parseColor("#99000000"))
         tile.addView(label, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.BOTTOM or Gravity.START))
-
-        val lp = LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f)
-        lp.setMargins(dp(8), dp(5), dp(8), dp(5))
-        tilesBox.addView(tile, lp)
 
         tiles[id] = tile
         renderers[id] = renderer
+        relayout()
     }
 
     private fun removeTile(id: String) {
         if (id.isEmpty()) return
-        tiles.remove(id)?.let { tilesBox.removeView(it) }
+        tiles.remove(id)?.let { (it.parent as? android.view.ViewGroup)?.removeView(it) }
         renderers.remove(id)
         attached.remove(id)
+        relayout()
     }
 
     private fun attach(identity: String, track: VideoTrack?) {
@@ -907,7 +994,8 @@ class MainActivity : Activity() {
         tiles.clear()
         renderers.clear()
         attached.clear()
-        tilesBox.removeAllViews()
+        mainHolder.removeAllViews()
+        thumbsRow.removeAllViews()
         if (r != null) {
             scope.launch {
                 runCatching { r.disconnect() }
