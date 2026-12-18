@@ -292,7 +292,8 @@ export class BusRoom {
       case 'toggleWrong': out = busCore.toggleWrong(this.room, msg.playerId, msg.category); break;
       case 'setSeconds': busCore.setSeconds(this.room, msg.seconds); out = { ok: true }; break;
       case 'setCategories': out = busCore.setCategories(this.room, msg.categories); break;
-      case 'again': busCore.resetGame(this.room); out = busCore.startRound(this.room, {}); break;
+      // جولة جديدة: حرف جديد وفاضي للكل، والمجموع التراكمي بيفضل زي ما هو
+      case 'again': out = busCore.startRound(this.room, {}); break;
       case 'lobby': busCore.resetGame(this.room); out = { ok: true }; break;
       default: out = { error: 'أمر غير معروف.' };
     }

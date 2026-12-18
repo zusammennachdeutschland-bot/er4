@@ -57,6 +57,12 @@
   .clock{font-size:2.2rem;font-weight:900;font-variant-numeric:tabular-nums;color:var(--brand)}
   .clock.low{color:var(--bad)}
   .field{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .wrapin{position:relative;flex:1;display:flex}
+  .wrapin input{padding-left:42px}
+  .clr{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;
+       border:0;background:rgba(0,0,0,.12);color:#334;font-size:14px;font-weight:800;line-height:1;padding:0;
+       display:grid;place-items:center;touch-action:manipulation}
+  .clr[hidden]{display:none}
   .field span{width:78px;font-weight:800;color:var(--brand);font-size:1rem}
   .field input{flex:1;padding:14px;font-size:1.15rem;border:2px solid var(--line);border-radius:14px;background:#fff}
   table{width:100%;border-collapse:collapse;font-size:.95rem}
@@ -331,13 +337,29 @@ function renderPlay() {
   }
   if (!document.querySelector('#answerFields input')) {
     $('answerFields').innerHTML = view.categories.map((c) =>
-      '<div class="field"><span>' + c + '</span><input type="text" data-cat="' + c.replace(/"/g, '&quot;') +
-      '" placeholder="بحرف ' + view.letter + '" autocomplete="off"></div>').join('');
+      '<div class="field"><span>' + c + '</span><div class="wrapin"><input type="text" data-cat="' + c.replace(/"/g, '&quot;') +
+      '" placeholder="بحرف ' + view.letter + '" autocomplete="off"><button class="clr" type="button" aria-label="امسح" hidden>✕</button></div></div>').join('');
     for (const inp of $('answerFields').querySelectorAll('input')) {
+      const btn = inp.parentElement.querySelector('.clr');
+      const syncBtn = () => { if (btn) btn.hidden = !inp.value; };
       inp.addEventListener('input', () => {
         answers[inp.dataset.cat] = inp.value;
         send({ type: 'submit', answers });
+        syncBtn();
       });
+      if (btn) {
+        // من غير ما نقفل الكيبورد: نمنع فقدان التركيز ونرجّعه بعد المسح
+        btn.addEventListener('pointerdown', (e) => e.preventDefault());
+        btn.addEventListener('mousedown', (e) => e.preventDefault());
+        btn.addEventListener('click', () => {
+          inp.value = '';
+          answers[inp.dataset.cat] = '';
+          send({ type: 'submit', answers });
+          syncBtn();
+          try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); }
+        });
+      }
+      syncBtn();
     }
   }
   startClock();
