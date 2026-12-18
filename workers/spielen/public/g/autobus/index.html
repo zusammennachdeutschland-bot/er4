@@ -42,6 +42,7 @@
   .code{font-size:2.6rem;font-weight:900;letter-spacing:.4rem;text-align:center;color:var(--brand);
     padding:10px;border-radius:16px;background:#e6f6f2;margin:6px 0 4px}
   .hint{color:var(--muted);font-size:.9rem;text-align:center;margin:0}
+  .linkbox{background:#0b1220;border:1px dashed rgba(45,212,191,.55);border-radius:12px;padding:12px;font-size:.9rem;color:#7ff3e3;word-break:break-all;direction:ltr;text-align:left;margin:0 0 8px}
   .players{display:flex;gap:10px;margin-top:10px}
   .player{flex:1;background:#f6faf9;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;font-weight:700}
   .player small{display:block;font-weight:400;color:var(--muted)}
@@ -83,13 +84,18 @@
   <div class="logo">EM</div>
   <div>
     <h1>أتوبيس</h1>
-    <p>لعبة الحروف — اتنين أونلاين</p>
+    <p>لعبة الحروف — من ٢ لحد ١٠ أونلاين</p>
   </div>
 </header>
 
 <main>
   <!-- 1) البداية -->
   <section id="screen-start">
+    <div class="card hidden" id="inviteCard">
+      <h2>انت متعزم على غرفة <span id="inviteCode">----</span></h2>
+      <p class="hint">اكتب اسمك تحت ودوس «ادخل الغرفة».</p>
+      <button class="btn" id="btnJoinInvite">ادخل الغرفة</button>
+    </div>
     <div class="card">
       <h2>ابدأ اللعب</h2>
       <label for="myName">اسمك</label>
@@ -114,9 +120,10 @@
   <!-- 2) اللوبي -->
   <section id="screen-lobby" class="hidden">
     <div class="card">
-      <h2>كود الغرفة</h2>
-      <div class="code" id="lobbyCode">----</div>
-      <p class="hint">قول الكود ده لصاحبك يدخل بيه من تليفونه</p>
+      <h2>لينك الغرفة</h2>
+      <div id="lobbyLink" class="linkbox">—</div>
+      <button class="btn" id="btnCopyLink">انسخ اللينك</button>
+      <p class="hint">ابعت اللينك ده لطلابك، وأي حد يفتحه يدخل الغرفة على طول. أو قولهم الكود: <b id="lobbyCode">----</b></p>
       <div class="players" id="lobbyPlayers"></div>
     </div>
     <div class="card">
@@ -186,6 +193,17 @@ let sentDone = false;
 let answers = {};
 const saved = JSON.parse(localStorage.getItem('autobus') || '{}');
 window.__busCode = saved.code || '';
+// لينك الغرفة: اللي يفتح اللينك يدخل على طول من غير ما يكتب كود
+const inviteCode = (location.hash || '').replace(/^#/, '').trim().toUpperCase();
+if (/^[A-Z0-9]{4,8}$/.test(inviteCode)) {
+  window.__busCode = inviteCode;
+  const box = document.getElementById('inviteCard');
+  const label = document.getElementById('inviteCode');
+  const join = document.getElementById('joinCode');
+  if (box) box.classList.remove('hidden');
+  if (label) label.textContent = inviteCode;
+  if (join) join.value = inviteCode;
+}
 
 function wsUrl() {
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -212,6 +230,7 @@ function connect(onOpen) {
   ws.onmessage = (ev) => {
     const msg = JSON.parse(ev.data);
     if (msg.type === 'joined') {
+      try { history.replaceState(null, '', '#' + msg.code); } catch (e) {}
       saved.code = msg.code; saved.playerId = msg.playerId;
       localStorage.setItem('autobus', JSON.stringify(saved));
       return;
@@ -261,9 +280,15 @@ $('myName').value = localStorage.getItem('autobusName') || '';
 
 // ---------- lobby ----------
 let catTimer = null;
+function roomLink(code) {
+  return location.origin + location.pathname + '#' + code;
+}
+
 function renderLobby() {
   show('screen-lobby');
   $('lobbyCode').textContent = view.code;
+  const linkBox = $('lobbyLink');
+  if (linkBox) linkBox.textContent = roomLink(view.code);
   $('lobbyPlayers').innerHTML = view.players.map((p, i) => {
     const isYou = p.id === view.you;
     return '<div class="player">' + p.name + (isYou ? ' (انت)' : '') +
@@ -387,6 +412,29 @@ function renderResult() {
     (winners.length > 1 ? 'تعادل: ' + winners.join(' و ') : 'كسب ' + winners[0] + ' 🎉');
 }
 
+$('btnCopyLink').onclick = async () => {
+  const link = roomLink(view.code);
+  let ok = false;
+  try { await navigator.clipboard.writeText(link); ok = true; } catch (e) {}
+  if (!ok) {
+    const ta = document.createElement('textarea');
+    ta.value = link; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+  }
+  $('btnCopyLink').textContent = ok ? 'اتنسخ ✓' : link;
+  setTimeout(() => { $('btnCopyLink').textContent = 'انسخ اللينك'; }, 2000);
+};
+$('btnJoinInvite').onclick = () => {
+  const code = (location.hash || '').replace(/^#/, '').trim().toUpperCase() || inviteCode;
+  const name = $('myName').value.trim();
+  if (!name) { $('myName').focus(); flash('اكتب اسمك الأول'); return; }
+  window.__busCode = code;
+  $('joinCode').value = code;
+  localStorage.setItem('autobusName', name);
+  connect(() => send({ type: 'join', code, name }));
+};
 $('btnAgain').onclick = () => send({ type: 'again' });
 $('btnLobby').onclick = () => send({ type: 'lobby' });
 
