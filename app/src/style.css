@@ -1653,6 +1653,30 @@ a.em-setrow .em-setrow-side { color: var(--accent); font-size: 13px; font-weight
 .em-call-tile.nocam .em-call-av{display:flex}
 .em-call-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#16202b;border-radius:12px;padding:8px 12px;font-size:14px;min-width:240px;color:#eef1f6}
 
-/* تاب العبادة: أيقونات بس، والاسم يبان جوّه الصفحة */
-.ib-tiles .x-tile-l, .ib-tiles .x-tile-s { display: none; }
-.ib-tiles .x-tile { justify-content: center; align-items: center; }
+/* تاب العبادة: أيقونات بس من غير أي كارت أو حدود، والاسم يبان جوّه الصفحة لما يدوس */
+.x-tiles.ib-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding: 2px 0 10px; }
+.x-tiles.ib-tiles .x-tile-l, .x-tiles.ib-tiles .x-tile-s { display: none; }
+.x-tiles.ib-tiles .x-tile {
+    min-height: 0;
+    padding: 7px 2px;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    border-radius: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "ic";
+    grid-template-rows: auto;
+    justify-items: center;
+    align-items: center;
+}
+.x-tiles.ib-tiles .x-tile.is-on { background: none; border: 0; box-shadow: none; }
+.x-tiles.ib-tiles .x-tile-ic {
+    width: 46px;
+    height: 46px;
+    border-radius: 0;
+    background: none;
+    opacity: 0.72;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.x-tiles.ib-tiles .x-tile.is-on .x-tile-ic { background: none; color: inherit; opacity: 1; transform: scale(1.08); }
+.x-tiles.ib-tiles .x-tile:active .x-tile-ic { opacity: 1; }
