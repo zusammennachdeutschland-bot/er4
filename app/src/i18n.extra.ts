@@ -687,4 +687,6 @@ Object.assign(STR, {
     'ميتينج الآن ولينك لكل طالب': { de: 'Meeting jetzt und ein Link pro Schüler', en: 'Meeting now and a link per student' },
     'مش قادر أتحقق من التحديث دلوقتي': { de: 'Kann die Update-Prüfung gerade nicht erreichen', en: 'Cannot check for updates right now' },
     'لسه مفحصتش': { de: 'Noch nicht geprüft', en: 'Not checked yet' },
+    'اربط حساب Zoom': { de: 'Zoom-Konto verbinden', en: 'Connect a Zoom account' },
+    'معرفتش أبدأ ربط Zoom — اتأكد إنك داخل بكود الدخول.': { de: 'Zoom-Verbindung konnte nicht starten — melde dich mit dem Zugangscode an.', en: 'Could not start linking Zoom — make sure you are signed in with the access code.' },
 });
