@@ -94,7 +94,7 @@ body.lk-on #clickLayer { pointer-events:none; }
         <div id="topbar2">
             <button id="copyLink" type="button">انسخ لينك المكالمة</button>
             <button id="altLink" type="button">لينك بديل</button>
-            <button id="memBtn" type="button">المسموح لهم</button>
+            <button id="memBtn" type="button">الموجودون</button>
             <button id="boardBtn" type="button">السبورة</button>
             <button id="ctlBtn" type="button">اسمح بالتحكم</button>
         </div>
@@ -115,7 +115,7 @@ body.lk-on #clickLayer { pointer-events:none; }
         <button id="gateNoCam" type="button">ادخل من غير كاميرا</button>
     </div>
     <div id="members">
-        <h3>المسموح لهم</h3>
+        <h3 id="memTitle">الموجودون</h3>
         <div id="memList"></div>
         <button id="membersClose" type="button">اقفل</button>
     </div>
@@ -284,23 +284,37 @@ function renderCount() {
 function renderMembers() {
     const box = $('memList');
     box.textContent = '';
-    if (!members.length) {
+    const room = window.__lkRoom || null;
+    const names = [];
+    if (room) {
+        const lp = room.localParticipant;
+        names.push(role === 'host' ? 'أنا (صاحب الحصة)' : (lp.name || lp.identity || 'أنا'));
+        room.remoteParticipants.forEach((p) => names.push(p.name || p.identity || '—'));
+    } else {
+        for (const name of members) names.push(name);
+    }
+    const title = $('memTitle');
+    if (title) title.textContent = 'الموجودون (' + names.length + ')';
+    if (!names.length) {
         const d = document.createElement('div');
         d.className = 'mrow';
-        d.textContent = 'لسه محدش معتمد.';
+        d.textContent = 'لسه محدش دخل.';
         box.appendChild(d);
         return;
     }
-    for (const name of members) {
+    for (const name of names) {
         const row = document.createElement('div');
         row.className = 'mrow';
         const s = document.createElement('span');
         s.textContent = name;
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = 'شيله';
-        b.onclick = () => wsSend({ t: 'revoke', name });
-        row.appendChild(s); row.appendChild(b);
+        row.appendChild(s);
+        if (role === 'host' && !room) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = 'شيله';
+            b.onclick = () => wsSend({ t: 'revoke', name });
+            row.appendChild(b);
+        }
         box.appendChild(row);
     }
 }
@@ -552,7 +566,7 @@ async function start(name, opts) {
     const link = location.origin + location.pathname + '#' + id;
     $('link').textContent = isHost ? link : '';
 
-    ['copyLink', 'altLink', 'memBtn', 'share', 'boardBtn', 'ctlBtn'].forEach((b) => { const el = $(b); if (el) el.style.display = isHost ? '' : 'none'; });
+    ['copyLink', 'altLink', 'share', 'boardBtn', 'ctlBtn'].forEach((b) => { const el = $(b); if (el) el.style.display = isHost ? '' : 'none'; });
     await loadIce();
 
     // الاتصال والطلب بيتبعتوا الأول، والكاميرا بتجيلها بعد كده — عشان الموافقة ماتستناش إذن الكاميرا
@@ -684,8 +698,16 @@ $('deny').onclick = () => {
     showAsk();
 };
 
-$('memBtn').onclick = () => { renderMembers(); $('members').style.display = 'flex'; };
-$('membersClose').onclick = () => { $('members').style.display = 'none'; };
+let memTimer = null;
+$('memBtn').onclick = () => {
+    renderMembers();
+    $('members').style.display = 'flex';
+    if (!memTimer) memTimer = setInterval(() => { if ($('members').style.display === 'flex') renderMembers(); }, 2000);
+};
+$('membersClose').onclick = () => {
+    $('members').style.display = 'none';
+    if (memTimer) { clearInterval(memTimer); memTimer = null; }
+};
 
 $('copyLink').onclick = () => {
     const link = location.origin + location.pathname + '#' + id;

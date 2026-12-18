@@ -70,6 +70,7 @@ class MainActivity : Activity() {
     private lateinit var settingsPanel: LinearLayout
     private var selectedIndex = 0
     private var currentRoom = ""
+    private var peopleOpen = false
 
     private lateinit var joinPanel: LinearLayout
     private lateinit var tilesBox: LinearLayout
@@ -83,6 +84,8 @@ class MainActivity : Activity() {
     private lateinit var shareBtn: ImageView
     private lateinit var pauseBtn: ImageView
     private lateinit var penBtn: ImageView
+    private lateinit var peopleBtn: ImageView
+    private lateinit var peoplePanel: LinearLayout
     private lateinit var endBtn: ImageView
     private lateinit var strokeLayer: StrokeLayerView
     private lateinit var pauseCard: TextView
@@ -196,8 +199,9 @@ class MainActivity : Activity() {
         shareBtn = control(R.drawable.ic_desktop_computer) { toggleScreenShare() }
         pauseBtn = control(R.drawable.ic_pause_button) { togglePauseShare() }
         penBtn = control(R.drawable.ic_artist_palette) { toggleAnnotations() }
+        peopleBtn = control(R.drawable.ic_people) { togglePeople() }
         endBtn = control(R.drawable.ic_telephone_receiver) { hangUp("قفلت المكالمة") }
-        for (b in listOf(micBtn, camBtn, shareBtn, pauseBtn, penBtn, endBtn)) {
+        for (b in listOf(micBtn, camBtn, shareBtn, pauseBtn, penBtn, peopleBtn, endBtn)) {
             val lp = LinearLayout.LayoutParams(0, dp(58), 1f)
             lp.setMargins(dp(3), 0, dp(3), 0)
             controls.addView(b, lp)
@@ -220,6 +224,15 @@ class MainActivity : Activity() {
         }
         val pcLp = FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER)
         root.addView(pauseCard, pcLp)
+
+        peoplePanel = LinearLayout(this)
+        peoplePanel.orientation = LinearLayout.VERTICAL
+        peoplePanel.background = Ui.card(this, Ui.CARD, 16, Ui.BORDER)
+        peoplePanel.setPadding(dp(16), dp(14), dp(16), dp(14))
+        peoplePanel.visibility = View.GONE
+        val peopleLp = FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.BOTTOM or Gravity.END)
+        peopleLp.setMargins(0, 0, dp(14), dp(96))
+        root.addView(peoplePanel, peopleLp)
 
         joinPanel = LinearLayout(this)
         joinPanel.orientation = LinearLayout.VERTICAL
@@ -326,6 +339,8 @@ class MainActivity : Activity() {
     }
 
     private fun showJoin() {
+        peopleOpen = false
+        peoplePanel.visibility = View.GONE
         joinPanel.visibility = View.VISIBLE
         codeCard.visibility = View.GONE
         pauseCard.visibility = View.GONE
@@ -473,6 +488,42 @@ class MainActivity : Activity() {
         parent.addView(settingsPanel, index, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
     }
 
+    private fun togglePeople() {
+        peopleOpen = !peopleOpen
+        if (peopleOpen) rebuildPeople()
+        peoplePanel.visibility = if (peopleOpen) View.VISIBLE else View.GONE
+        paintControls()
+    }
+
+    private fun rebuildPeople() {
+        if (!peopleOpen) return
+        val r = room ?: return
+        peoplePanel.removeAllViews()
+        val people = ArrayList<String>()
+        val me = r.localParticipant.name ?: "أنا"
+        people.add(me)
+        for (p in r.remoteParticipants.values) people.add(p.name ?: p.identity?.value ?: "")
+
+        val title = TextView(this).apply {
+            text = "الموجودون (" + people.size + ")"
+            setTextColor(Ui.GOLD)
+            textSize = 15f
+            typeface = Ui.font(this@MainActivity, true)
+            setPadding(0, 0, 0, dp(8))
+        }
+        peoplePanel.addView(title)
+        for (name in people) {
+            val row = TextView(this).apply {
+                text = name.ifEmpty { "—" }
+                setTextColor(Ui.TXT)
+                textSize = 14f
+                typeface = Ui.font(this@MainActivity)
+                setPadding(0, dp(6), 0, dp(6))
+            }
+            peoplePanel.addView(row)
+        }
+    }
+
     private fun paintControls() {
         val r = room
         micBtn.background = Ui.circle(this, if (r?.localParticipant?.isMicrophoneEnabled == true) Ui.TEAL else Ui.CARD_SOFT, Ui.BORDER)
@@ -483,6 +534,7 @@ class MainActivity : Activity() {
         val paused = r?.localParticipant?.getTrackPublication(Track.Source.SCREEN_SHARE)?.muted == true
         pauseBtn.background = Ui.circle(this, if (paused) Ui.DANGER else Ui.CARD_SOFT, Ui.BORDER)
         penBtn.background = Ui.circle(this, if (annotations?.isShown() == true) Ui.TEAL else Ui.CARD_SOFT, Ui.BORDER)
+        peopleBtn.background = Ui.circle(this, if (peopleOpen) Ui.TEAL else Ui.CARD_SOFT, Ui.BORDER)
     }
 
     // ------------------------------------------------------------ call
@@ -594,6 +646,7 @@ class MainActivity : Activity() {
             else -> { }
         }
         paintControls()
+        rebuildPeople()
     }
 
     private fun addTile(participant: Participant, isLocal: Boolean) {
