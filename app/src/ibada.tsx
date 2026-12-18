@@ -160,11 +160,11 @@ export function HomePrayerCard() {
         if (list.length) return list[0];
         const t = cairoYMD(now + 86400000); return { key: 'fajr' as PrayerKey, at: prayerTimes(t.y, t.m, t.d).fajr };
     }, [today, now]);
-    return <div className="hd-pray">
+    return <a className="hd-pray" href="#/ibada" style={{ textDecoration: 'none', color: 'inherit' }}>
         <div className="hd-pray-top"><span className="hd-pray-n">{prayerName(next.key)}</span><bdi className="hd-pray-t">{fmtClock(next.at)}</bdi></div>
         <div className="hd-pray-c">{L('بعد', 'in', 'in')} {countdown(next.at - now)}</div>
         <div className="hd-pray-d"><bdi>{hijriDate(now)}</bdi><span>{gregDate(now)}</span></div>
-    </div>;
+    </a>;
 }
 
 /** أصوات الأذان المتاحة: مدمجة في التطبيق (مجلد adhan)، ومصادرها وتراخيصها موثقة. */
@@ -184,7 +184,7 @@ export const ADHAN_VOICES: AdhanVoice[] = [
     // عماد بلّغ ١٧ ديسمبر إن الظهر والعصر والمغرب والعشاء لسه بيقولوا «الصلاة خير من النوم»، والتسجيل ده هو
     // اللي كان شغال عليهم، فهو أذان فجر كامل وفيه الجملة. عشان كده بقى fajrOnly زي v1، والافتراضي
     // لباقي الصلوات بقى v2 (أذان عادي من غير الجملة).
-    { id: 'v4', file: 'adhan/v4.mp3', secs: 188, ar: 'أذان الفجر — مشاري العفاسي', de: 'Fajr-Adhan — Mishary al-Afasy', credit: 'Mishary Rashid al-Afasy (Public Domain Mark 1.0)', fajrOnly: true },
+    { id: 'v4', file: 'adhan/v4.mp3', secs: 188, ar: 'أذان مشاري العفاسي', de: 'Adhan — Mishary al-Afasy', credit: 'Mishary Rashid al-Afasy (Public Domain Mark 1.0)' },
 ];
 const voiceById = (id: string): AdhanVoice => ADHAN_VOICES.find((v) => v.id === id) ?? ADHAN_VOICES[0];
 
@@ -200,7 +200,7 @@ const readLS = (k: string, d: string): string => { try { const v = JSON.parse(lo
 // صوت الصلوات العادية: لو المحفوظ على الجهاز صوت مخصص للفجر (فيه «الصلاة خير من النوم») بنرجّعه للصوت الأساسي،
 // عشان الفجر بس هو اللي يتقال فيه السطر ده. بيحصل على الجهاز اللي عنده الاختيار القديم من غير ما يفتح الإعدادات.
 const isFajrOnly = (id: string): boolean => ADHAN_VOICES.some((v) => v.id === id && v.fajrOnly);
-export const adhanVoice = (): string => { const id = readLS('er4.adhan.voice', 'v2'); return isFajrOnly(id) ? 'v2' : id; };
+export const adhanVoice = (): string => { const id = readLS('er4.adhan.voice', 'v4'); return isFajrOnly(id) ? 'v4' : id; };
 export const adhanVoiceFajr = (): string => {
     const id = readLS('er4.adhan.voice.fajr', 'v1');
     // تصحيح مرة واحدة بعد تبديل التسجيلين: النسخ القديمة كانت بتحفظ v4 كافتراضي للفجر، وv4 بقى التسجيل العادي.
@@ -387,7 +387,7 @@ function AdhanVoicePicker() {
     // قايمة «صوت الأذان» (باقي الصلوات) مابتعرّضش صوت الفجر خالص؛ هو متاح في اختيار «أذان الفجر» بس.
     const general = all.filter((v) => !isFajrOnly(v.id));
     // مفيش مدة في القايمة المنسدلة: المدة مكتوبة في السطور اللي فوق، والقايمة الضيقة كانت بتقصّها.
-    const optLabel = (v: VoiceEntry) => v.label;
+    const optLabel = (v: VoiceEntry) => (v.secs > 0 ? `${v.label} · ${mmss(v.secs)}` : v.label);
     const pick = (setter: (v: string) => void) => (e: React.ChangeEvent<HTMLSelectElement>) => { setter(e.target.value); window.setTimeout(() => void syncAdhan(true), 300); };
     const row = (v: VoiceEntry) => (
         <div key={v.id} className="ib-voice">
@@ -439,7 +439,7 @@ function AdhanVoicePicker() {
                 <span className="ib-lbl">{prayerName(k)}{own ? ' ✓' : ''}</span>
                 <select className="em-input ib-select" value={own} onChange={(e) => setPrayerVoice(k, e.target.value)} aria-label={prayerName(k)}>
                     <option value="">{`${L('افتراضي', 'Standard', 'Default')} (${effName})`}</option>
-                    {(k === 'fajr' ? all : general).map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
+                    {(k === 'fajr' ? all.filter((v) => v.id !== 'v4') : general).map((v) => <option key={v.id} value={v.id}>{optLabel(v)}</option>)}
                 </select>
             </div>;
         })}
@@ -478,14 +478,6 @@ function PrayerSection() {
         <div className="ib-times">
             {PRAYER_KEYS.map((k) => <div key={k} className={'ib-time' + (k === next.key ? ' is-next' : '') + (k === 'sunrise' ? ' is-sun' : '')}><span>{prayerName(k)}</span><bdi>{fmtClock(today[k])}</bdi></div>)}
         </div>
-        <div className="ib-row">
-            <span className="ib-lbl">{L('تنبيه الأذان', 'Adhan-Erinnerung', 'Adhan alert')}</span>
-            <div className="ib-seg" role="group">
-                <button type="button" className={adhanOn ? 'is-on' : ''} onClick={() => setAdhanOn(true)}>{L('شغال', 'An', 'On')}</button>
-                <button type="button" className={!adhanOn ? 'is-on' : ''} onClick={() => setAdhanOn(false)}>{L('مش شغال', 'Aus', 'Off')}</button>
-            </div>
-        </div>
-            {adhanOn ? <AdhanVoicePicker /> : null}
             <PrayerOngoingRow today={today} />
             <SuhoorRow />
             {GUEST && !adhanOn ? <div className="ib-note">{L('الآذان مقفول', 'Adhan ist aus', 'Adhan is off')}</div> : null}
@@ -1829,9 +1821,29 @@ function NotifTest() {
 }
 
 /** إعدادات العبادة: مفاتيح الإشعارات (الدعاء، الأذكار، الآية، الصلاة على النبي) في مكان واحد، بعيد عن الأدعية. */
+/** إعدادات الأذان: كل حاجة عن صوت الأذان في مكان واحد جوه إعدادات العبادة. */
+function AdhanSettings() {
+    const [adhanOn, setAdhanOn] = useLocalState<boolean>('er4.adhan.on', false);
+    useEffect(() => { void syncAdhan(adhanOn); }, [adhanOn]);
+    useEffect(() => { if (!adhanOn) return; const t = window.setInterval(() => void syncAdhan(true), 6 * 3600000); return () => window.clearInterval(t); }, [adhanOn]);
+    return <>
+        <Group label={L('الأذان', 'Adhan', 'Adhan')} icon="1f54c" heading>
+            <div className="ib-row">
+                <span className="ib-lbl">{L('تنبيه الأذان', 'Adhan-Erinnerung', 'Adhan alert')}</span>
+                <div className="ib-seg" role="group">
+                    <button type="button" className={adhanOn ? 'is-on' : ''} onClick={() => setAdhanOn(true)}>{L('شغال', 'An', 'On')}</button>
+                    <button type="button" className={!adhanOn ? 'is-on' : ''} onClick={() => setAdhanOn(false)}>{L('مش شغال', 'Aus', 'Off')}</button>
+                </div>
+            </div>
+            {adhanOn ? <AdhanVoicePicker /> : null}
+        </Group>
+    </>;
+}
+
 function IbadaSettings({ slot, more, onBack }: { slot?: React.ReactNode; more?: React.ReactNode; onBack: () => void }) {
     return <>
         <button type="button" className="em-ghost ib-hisn-back" onClick={onBack}>‹ {L('العبادة', 'Gebet & Dhikr', 'Worship')}</button>
+        <AdhanSettings />
         <Group label={L('الإشعارات', 'Benachrichtigungen', 'Notifications')} icon="1f514" heading>
             {slot}
             <SalawatRow />
@@ -1874,7 +1886,7 @@ export function IbadaPage({ duaSlot, duaMore }: { duaSlot?: React.ReactNode; dua
             <span className="em-setrow-label">{L('إعدادات العبادة', 'Gebet-Einstellungen', 'Worship settings')}</span>
             <span className="em-setrow-side"><span className="ib-setrow-hint">{L('الإشعارات', 'Benachrichtigungen', 'Notifications')}</span><Ic n="gear" s={16} /></span>
         </button>
-        <div className="x-tiles" role="tablist">{items.map((x) => <button key={x.id} type="button" role="tab" aria-selected={sec === x.id} className={'x-tile' + (x.id === 'adhkar' ? ' x-tile-hisn' : '') + (sec === x.id ? ' is-on' : '')} onClick={() => setSec(x.id)}><span className="x-tile-ic"><Ic n={tileIcon[x.id] ?? 'check'} s={20} /></span><span className="x-tile-l">{x.label}</span><span className="x-tile-s">{tileSub[x.id] ?? ''}</span></button>)}</div>
+        <div className="x-tiles ib-tiles" role="tablist">{items.map((x) => <button key={x.id} type="button" role="tab" aria-label={x.label} aria-selected={sec === x.id} className={'x-tile' + (x.id === 'adhkar' ? ' x-tile-hisn' : '') + (sec === x.id ? ' is-on' : '')} onClick={() => setSec(x.id)}><span className="x-tile-ic"><Ic n={tileIcon[x.id] ?? 'check'} s={20} /></span><span className="x-tile-l">{x.label}</span><span className="x-tile-s">{tileSub[x.id] ?? ''}</span></button>)}</div>
         {sec === 'set' ? <div ref={setRef}><IbadaSettings slot={duaSlot} more={duaMore} onBack={() => setSec('track')} /></div> : sec === 'track' ? <TrackSection go={setSec} /> : sec === 'race' ? (raceOff() ? <TrackSection go={setSec} /> : <RaceSection />) : sec === 'pray' ? <PrayerSection /> : sec === 'adhkar' || sec === 'dua' ? <HisnSection /> : sec === 'quran' ? <QuranSection /> : sec === 'tasbih' ? <TasbihSection /> : <QiblaSection />}
     </>;
 }

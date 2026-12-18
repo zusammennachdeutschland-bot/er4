@@ -292,6 +292,11 @@ export function PortalPage({ students, groups, focus }: { students: PStudent[]; 
         <Header title={T('الواجبات')} />
         {err ? <p className="pt-err">{err}</p> : null}
 
+        <a className="em-setrow em-setrow-link" href="#/meeting">
+            <span className="em-setrow-label">{T('المكالمة')}</span>
+            <span className="em-setrow-side">{T('ميتينج الآن ولينك لكل طالب')}<span aria-hidden="true">‹</span></span>
+        </a>
+
         <Group label={T('واجب جديد')} heading fold>
             <div className="pt-field">
                 <span className="pt-lbl">{T('اللعبة')}</span>

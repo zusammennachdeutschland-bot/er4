@@ -576,7 +576,7 @@ function LessonSheet({ s, groups, students, state, setState, reminders, setRemin
                     })}
                 </div>
             </div> : null}
-            {onl ? <div className="em-sheet-row em-zoom-row">
+            {onl && studs.some((x) => [''].some((n) => (x.name || '').includes(n))) ? <div className="em-sheet-row em-zoom-row">
                 <span className="em-sheet-row-label">{T('مكالمة فيديو')}</span>
                 {st?.call
                     ? <>
@@ -1092,9 +1092,6 @@ function Home({ migr, setMigr, plan, setPlan, update, data, schedule, reminders,
         {GUEST ? null : <HomeDuesCard data={data} />}
         {GUEST ? null : <HomeHomeworkCard />}
         {GUEST ? null : <HomeFeedCard />}
-        <HomeCertsCard />
-        <HomeSchoolCard />
-        {<a className="fd-home" href="#/staff"><span className="fd-hw"><Ic n="users" s={20} /><b>{T('الموظفين')}</b>{T('حضور وشكاوى')}</span></a>}
         <WeekGrid schedule={schedule} groups={data.groups} students={data.students} onEditGroup={onEditGroup} state={sessionState} setState={setSessionState} reminders={reminders} setReminders={setReminders} onLessonVisibility={(open) => { setTimetableLessonOpen(open); if (open) setPaymentsOpen(false); }} />
         <MigrNotice m={migr} setM={setMigr} update={update} />
         <PricePlanNotice plan={plan} setPlan={setPlan} data={data} update={update} />
@@ -1344,22 +1341,14 @@ function Students({ data, update, ready, onSelect }: { data: Data; update: (fn: 
                     return <Item key={s.id} av={<Av st={s} data={data} />} title={<span className="em-stu-top"><Link to="/student" className="file-hover-underline" onClick={() => onSelect(s.id)}>{dnS(s)}</Link><span className="em-stu-acts"><WaPicker targets={waTargets(s)} variant="plain" label={<Ic n="chat" s={17} />} /><button type="button" className="em-icobtn" disabled={!ready} aria-label={T('تعديل')} onClick={() => startEdit(s)}><Ic n="edit" s={17} /></button><PortalLinkBtn copied={copiedId === s.id} onOpen={() => void openPortal(s)} onCopy={() => void copyPortal(s)} /><button type="button" className="em-icobtn" disabled={!ready} aria-label={T('لينك جديد')} onClick={() => void newPortal(s)}><Ic n="refresh" s={17} /></button><button type="button" className="em-icobtn" disabled={!ready} aria-label={T('امسح الطالب')} onClick={() => { if (window.confirm(delMsg(s))) delStudent(s); }}><Ic n="trash" s={17} /></button></span></span>} sub={anyBits ? <span className="xs-meta">{subBits.map((b, k) => <span className="xs-chip" key={k}>{b}</span>)}{pkgNode}{dueNode}</span> : ''} />;
                 };
                 return <>
-                    <div className="em-chipbar" aria-label={T('فلتر المجموعات')}>
-                        <button type="button" className={'em-min-chip' + (gFilter === '' ? ' is-on' : '')} aria-pressed={gFilter === ''} onClick={() => setGFilter('')}>{Tf('الكل ({v0})', { v0: vis.length })}</button>
-                        {buckets.map((b) => <button key={b.id} type="button" className={'em-min-chip' + (gFilter === b.id ? ' is-on' : '')} aria-pressed={gFilter === b.id} onClick={() => setGFilter(gFilter === b.id ? '' : b.id)}>{Tf('{v0} ({v1})', { v0: b.name, v1: b.list.length })}</button>)}
-                    </div>
                     {shown.length === 0 ? <Caption>{T('مفيش طلبة بالاسم ده.')}</Caption> : shown.map((b) => (
-                        <Group key={b.id + (qn ? '|q' : '') + (gFilter ? '|f' : '')} label={Tf('{v0} ({v1})', { v0: b.name, v1: b.list.length })} fold {...((qn || gFilter) ? { open: true } : {})}>
+                        <Group key={b.id + (qn ? '|q' : '')} label={b.list.map((x) => dnS(x)).join(' · ') || Tf('{v0} ({v1})', { v0: b.name, v1: b.list.length })} fold {...(qn ? { open: true } : {})}>
                             {b.list.map((s) => row(s))}
                         </Group>
                     ))}
                 </>;
             })()}
         </Group>
-        <Link to="/settings" className="em-setrow em-setrow-link">
-            <span className="em-setrow-label">{T('ابدأ من جديد')}</span>
-            <span className="em-setrow-side">{T('نسخة كاملة ومسح كل الطلاب')}<Ic n="link" s={16} /></span>
-        </Link>
         <div className="x-pad-bottom" />
     </>;
 }
@@ -3807,6 +3796,16 @@ export function App() {
     });
     const [fabOpen, setFabOpen] = useState(false);
     const [tempPick, setTempPick] = useState(false);
+    // ميتينج الآن: غرفة على طول، ومفتاحها بيتحفظ على الجهاز فبتفتح للمضيف من غير أي سؤال.
+    const quickMeeting = async () => {
+        try {
+            const r = await fetch(`${WORKER_URL}/call/new`, { method: 'POST' });
+            const j = (await r.json()) as { room?: string; hostKey?: string } | null;
+            if (!j || !j.room) return;
+            if (j.hostKey) { try { localStorage.setItem(`er4.hostkey.${j.room}`, String(j.hostKey)); } catch { /* ignore */ } }
+            navigate(`/call/${j.room}`);
+        } catch { /* مفيش نت */ }
+    };
     // لينك داخلي جاي من اختصار الضغط الطويل على أيقونة البرنامج (شاشة الهدوء).
     useEffect(() => {
         // الاختصارات: شاشة + قسم جوه العبادة + باب جوه حصن المسلم.
@@ -4481,12 +4480,10 @@ export function App() {
             </div>} />
         </Routes>
         <AdhanSync />
-        <Tour />
         <nav className="file-nav em-nav" aria-label={T('أقسام البرنامج')}>
             <div className="em-nav-tabs">
             <NavLink to="/" end aria-label={T('الرئيسية')} className="t-home"><Ic n="home" /><span className="em-nav-l">{T('الرئيسية')}</span></NavLink>
             <NavLink to="/students" aria-label={T('الطلبة')} className="t-students"><Ic n="cap" /><span className="em-nav-l">{T('الطلبة')}</span></NavLink>
-            <NavLink to="/meeting" aria-label={T('المكالمة')} className="t-meeting"><Ic n="play" /><span className="em-nav-l">{T('المكالمة')}</span></NavLink>
             <NavLink to="/portal" aria-label={T('بورتال')} className="t-portal"><Ic n="globe" /><span className="em-nav-l">{T('بورتال')}</span></NavLink>
             {GUEST ? null : <NavLink to="/games" aria-label={T('الألعاب')} className="t-games"><Ic n="game" /><span className="em-nav-l">{T('الألعاب')}</span></NavLink>}
             <NavLink to="/course" aria-label={T('الكورس')} className="t-course"><Ic n="book" /><span className="em-nav-l">{T('الكورس')}</span></NavLink>
@@ -4502,6 +4499,7 @@ export function App() {
             <Link to="/session-report" role="menuitem" onClick={() => setFabOpen(false)}><Ic n="doc" s={18} />{T('تقرير حصة')}</Link>
             {GUEST ? null : <Link to="/games" role="menuitem" onClick={() => setFabOpen(false)}><Ic n="game" s={18} />{T('لعبة جديدة')}</Link>}
             <button type="button" role="menuitem" onClick={() => { setFabOpen(false); setTempPick(true); }}><Ic n="clock" s={18} />{T('ابدأ حصة مؤقتة')}</button>
+            <button type="button" role="menuitem" onClick={() => { setFabOpen(false); void quickMeeting(); }}><Ic n="play" s={18} />{T('ميتينج الآن')}</button>
         </div> : null}
         </div> : null}
         {tempPick ? <div className="em-sheet-overlay" role="dialog" aria-modal="true" aria-label={T('ابدأ حصة مؤقتة')} onClick={() => setTempPick(false)}>

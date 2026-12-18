@@ -1652,3 +1652,7 @@ a.em-setrow .em-setrow-side { color: var(--accent); font-size: 13px; font-weight
 .em-call-tile.nocam .em-call-remote{visibility:hidden}
 .em-call-tile.nocam .em-call-av{display:flex}
 .em-call-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#16202b;border-radius:12px;padding:8px 12px;font-size:14px;min-width:240px;color:#eef1f6}
+
+/* تاب العبادة: أيقونات بس، والاسم يبان جوّه الصفحة */
+.ib-tiles .x-tile-l, .ib-tiles .x-tile-s { display: none; }
+.ib-tiles .x-tile { justify-content: center; align-items: center; }

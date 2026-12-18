@@ -684,4 +684,5 @@ Object.assign(STR, {
     'كود البرنامج (اللي بتفتح بيه التطبيق) — مش كود الغرفة': { de: 'Der Programm-Code (mit dem du die App öffnest) — nicht der Raum-Code', en: 'The program code (the one you open the app with) — not the room code' },
     'لو انت اللي بتفتح الغرفة: اعملها من تاب المكالمة ← ميتينج الآن، ومش هيتطلب منك كود.': { de: 'Wenn du den Raum öffnest: erstelle ihn im Anruf-Tab über „Meeting jetzt“, dann wird kein Code verlangt.', en: 'If you are opening the room: create it from the call tab with “Meeting now”, and no code is asked.' },
     'ادخل كضيف بالاسم': { de: 'Als Gast mit Namen beitreten', en: 'Join as a guest with your name' },
+    'ميتينج الآن ولينك لكل طالب': { de: 'Meeting jetzt und ein Link pro Schüler', en: 'Meeting now and a link per student' },
 });
