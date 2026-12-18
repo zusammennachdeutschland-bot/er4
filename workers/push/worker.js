@@ -201,6 +201,34 @@ var src_default = {
         return json({ ok: false, error: "no_key" }, 500);
       return json({ ok: true, room, hostKey: out.hostKey });
     }
+
+    if (url.pathname === "/api/board/ticket" && req.method === "POST") {
+      const b = await req.json().catch(() => ({}));
+      const room = String(b.room || "").toLowerCase();
+      const name = String(b.name || "").trim();
+      const key = String(b.h || "");
+      if (!/^[a-z0-9]{8,32}$/.test(room)) return json({ ok: false, error: "bad_room" }, 400);
+      const rid = env.ROOMS.idFromName(room);
+      let role = "";
+      if (key) {
+        const chk = await env.ROOMS.get(rid).fetch("https://room.internal/room/" + room + "/check", { method: "POST", body: JSON.stringify({ h: key }) });
+        const ok = await chk.json().catch(() => ({}));
+        if (ok && ok.host) role = "teacher";
+      }
+      if (!role && name) {
+        const mem = await env.ROOMS.get(rid).fetch("https://room.internal/room/" + room + "/member", { method: "POST", body: JSON.stringify({ name }) });
+        const ok = await mem.json().catch(() => ({}));
+        if (ok && ok.ok) role = "student";
+      }
+      if (!role) return json({ ok: false, error: "not_allowed" }, 403);
+      const exp = Date.now() + 12 * 3600 * 1000;
+      const ticket = await signTicket(env, JSON.stringify({ room, role, exp }));
+      return json({ ok: true, ticket, role, room, exp });
+    }
+    if (url.pathname === "/api/board/check" && req.method === "GET") {
+      const out = await verifyTicket(env, url.searchParams.get("ticket") || "");
+      return out ? json({ ok: true, room: out.room, role: out.role, exp: out.exp }) : json({ ok: false }, 403);
+    }
     if (url.pathname === "/livekit/token" && req.method === "POST") {
       const b = await req.json().catch(() => ({}));
       const room = String(b.room || "");
@@ -571,13 +599,20 @@ var Room = class {
   }
   async fetch(request) {
     const u = new URL(request.url);
-    const m = u.pathname.match(/^\/room\/[a-z0-9]{8,32}\/(create|claim|check|ws)$/);
+    const m = u.pathname.match(/^\/room\/[a-z0-9]{8,32}\/(create|claim|check|member|ws)$/);
     if (!m) return new Response("bad room path", { status: 400 });
     if (m[1] === "check") {
       const stored0 = (await this.state.storage.get("hostKey")) || "";
       let body0 = {};
       try { body0 = await request.json(); } catch (e) { body0 = {}; }
       return new Response(JSON.stringify({ host: Boolean(stored0 && safeEq(body0.h, stored0)) }), { headers: { "content-type": "application/json" } });
+    }
+    if (m[1] === "member") {
+      const b = await request.json().catch(() => ({}));
+      const who = String(b.name || "").trim().toLowerCase();
+      const allowed = (await this.state.storage.get("allowed")) || [];
+      const ok = !!who && allowed.some((n) => String(n).trim().toLowerCase() === who);
+      return new Response(JSON.stringify({ ok }), { headers: { "content-type": "application/json" } });
     }
     if (m[1] === "create" || m[1] === "claim") {
       let hostKey = m[1] === "claim" ? (await this.state.storage.get("hostKey")) || "" : "";
@@ -735,6 +770,36 @@ var Room = class {
   }
 };
 __name(Room, "Room");
+
+// ——— تذاكر السبورة: مين يقدر يفتح سبورة الدرس (مدرس / طالب متقبل) ———
+function boardB64(bytes) {
+  let s = "";
+  for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+async function ticketKey(env) {
+  const secret = env.BOARD_SECRET || env.LIVEKIT_API_SECRET || env.TURN_KEY_API_TOKEN || "er4-board-dev";
+  const data = new TextEncoder().encode("er4-board|" + secret);
+  return crypto.subtle.importKey("raw", data, { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
+}
+async function signTicket(env, body) {
+  const payload = boardB64(new TextEncoder().encode(body));
+  const sig = await crypto.subtle.sign("HMAC", await ticketKey(env), new TextEncoder().encode(payload));
+  return payload + "." + boardB64(sig);
+}
+async function verifyTicket(env, ticket) {
+  const parts = String(ticket || "").split(".");
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
+  try {
+    const b64 = (x) => Uint8Array.from(atob(x.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+    const ok = await crypto.subtle.verify("HMAC", await ticketKey(env), b64(parts[1]), new TextEncoder().encode(parts[0]));
+    if (!ok) return null;
+    const obj = JSON.parse(new TextDecoder().decode(b64(parts[0])));
+    if (!obj || !obj.exp || obj.exp < Date.now()) return null;
+    return obj;
+  } catch (e) { return null; }
+}
+
 export {
   Room,
   src_default as default

@@ -19,6 +19,11 @@
     #bar button.main { background: #2dd4bf; color: #06231f; }
     #bar button.gold { background: #d4b26a; color: #241a05; }
     #status { font-size: 11.5px; color: #94a3b8; padding: 0 8px; min-width: 42px; text-align: center; }
+    #badge { position: absolute; top: 8px; right: 8px; z-index: 30; font-size: 11.5px; font-weight: 700;
+        padding: 6px 10px; border-radius: 14px; border: 1px solid #1e2430; background: rgba(16,19,26,.92); color: #94a3b8; }
+    #badge.shared { color: #2dd4bf; border-color: #2dd4bf; }
+    #denied { position: absolute; inset: 0; display: none; place-items: center; text-align: center; padding: 24px;
+        color: #fff; font-size: 16px; font-weight: 700; background: #07080c; z-index: 40; }
     #boot { position: absolute; inset: 0; display: grid; place-items: center; color: #94a3b8; font-size: 13px; }
 </style>
 </head>
@@ -30,11 +35,17 @@
     <button id="clear" type="button">مسح</button>
     <span id="status">…</span>
 </div>
+<div id="badge"></div>
+<div id="denied"></div>
 <div id="boot">بيحمّل السبورة…</div>
 <script>
     // Excalidraw (MIT) loads lazily: nothing is fetched until this page is opened.
-    const session = new URLSearchParams(location.search).get('room') || new URLSearchParams(location.search).get('lesson') || 'demo';
-    const storeKey = 'er4.exc.' + session;
+    const params = new URLSearchParams(location.search);
+    const localMode = params.get('local') === '1';
+    const WORKER = 'https://er4-push.er4-mgr.workers.dev';
+    let session = (params.get('room') || params.get('lesson') || 'demo').toLowerCase();
+    let storeKey = (localMode ? 'er4.exc.local.' : 'er4.exc.room.') + session;
+    let role = localMode ? 'local' : '';
     const status = document.getElementById('status');
     let api = null;
     let saveTimer = null;
@@ -99,11 +110,41 @@
         return blob.size;
     }
 
-    (async () => {
+    async function gate() {
+        if (localMode) {
+            document.getElementById('badge').textContent = 'سبورة محلية — مش بتتشارك';
+            return true;
+        }
+        const t = params.get('ticket') || '';
         try {
-            await loadScript('https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.production.min.js');
-            await loadScript('https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.production.min.js');
-            await loadScript('https://cdn.jsdelivr.net/npm/@excalidraw/excalidraw@0.17.6/dist/excalidraw.production.min.js');
+            const r = await fetch(WORKER + '/api/board/check?ticket=' + encodeURIComponent(t), { cache: 'no-store' });
+            const j = await r.json().catch(() => null);
+            if (!r.ok || !j || !j.ok) return false;
+            if (String(j.room).toLowerCase() !== session) return false;
+            role = String(j.role || '');
+            storeKey = 'er4.exc.room.' + session;
+            const badge = document.getElementById('badge');
+            badge.classList.add('shared');
+            badge.textContent = 'سبورة الدرس (' + (role === 'teacher' ? 'مدرس' : 'طالب') + ') — المزامنة لسه مش مفعّلة';
+            return true;
+        } catch (e) { return false; }
+    }
+
+    (async () => {
+        if (!(await gate())) {
+            document.getElementById('boot').style.display = 'none';
+            document.getElementById('bar').style.display = 'none';
+            const d = document.getElementById('denied');
+            d.textContent = 'السبورة دي مش ليك. افتحها من جوه درسك.';
+            d.style.display = 'grid';
+            window.__exc = { ready: false, denied: true };
+            return;
+        }
+        try {
+            window.EXCALIDRAW_ASSET_PATH = '/vendor/excalidraw/';
+            await loadScript('/vendor/excalidraw/react.production.min.js');
+            await loadScript('/vendor/excalidraw/react-dom.production.min.js');
+            await loadScript('/vendor/excalidraw/excalidraw.production.min.js');
         } catch (e) {
             document.getElementById('boot').textContent = 'السبورة محتاجة نت أول مرة';
             return;
