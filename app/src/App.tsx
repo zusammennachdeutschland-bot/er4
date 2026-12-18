@@ -4448,9 +4448,6 @@ export function App() {
                     {apkLink ? <Caption><a href={apkLink} dir="ltr">{T('افتح اللينك')}</a></Caption> : null}
                 </> : null}
             </Group>
-            <Group label={T('جولة تعريفية')} heading fold>
-                <FileButton variant="ghost" onClick={() => window.dispatchEvent(new Event('er4-tour-start'))}>{T('ابدأ الجولة')}</FileButton>
-            </Group>
             <Link to="/backup" className="em-setrow em-setrow-link">
                 <span className="em-setrow-label">{T('نسخ ومزامنة')}</span>
                 <span className="em-setrow-side">{T('افتح')}<Ic n="link" s={16} /></span>
@@ -4460,7 +4457,6 @@ export function App() {
                 <Caption>Microsoft Fluent Emoji (MIT) · Adhan audio CC BY-SA 4.0 · tanzil.net</Caption>
             </Group>
         </Group>
-        <FreshStart data={data} />
         <Group label={T('الشكل')} icon="1f3a8" fold>
                 <Field label={T('فاتح ولا غامق')}>
                     <Seg options={[{ value: 'light', label: <><img className="em-ico" src="icons/2600.png" alt="" />{T('فاتح')}</> }, { value: 'dark', label: <><img className="em-ico" src="icons/1f319.png" alt="" />{T('غامق')}</> }, { value: 'auto', label: T('تلقائي') }]} value={theme} onChange={setTheme} />

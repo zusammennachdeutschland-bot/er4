@@ -160,7 +160,7 @@ export function HomePrayerCard() {
         if (list.length) return list[0];
         const t = cairoYMD(now + 86400000); return { key: 'fajr' as PrayerKey, at: prayerTimes(t.y, t.m, t.d).fajr };
     }, [today, now]);
-    return <a className="hd-pray" href="#/ibada" style={{ textDecoration: 'none', color: 'inherit' }}>
+    return <a className="hd-pray" href="#/ibada?p=1" style={{ textDecoration: 'none', color: 'inherit' }}>
         <div className="hd-pray-top"><span className="hd-pray-n">{prayerName(next.key)}</span><bdi className="hd-pray-t">{fmtClock(next.at)}</bdi></div>
         <div className="hd-pray-c">{L('بعد', 'in', 'in')} {countdown(next.at - now)}</div>
         <div className="hd-pray-d"><bdi>{hijriDate(now)}</bdi><span>{gregDate(now)}</span></div>
@@ -1858,6 +1858,13 @@ function IbadaSettings({ slot, more, onBack }: { slot?: React.ReactNode; more?: 
 
 export function IbadaPage({ duaSlot, duaMore }: { duaSlot?: React.ReactNode; duaMore?: React.ReactNode }) {
     const [sec, setSec] = useLocalState<Sec>('er4.ibada.sec', 'track');
+    // كارت الصلاة في الرئيسية بيفتح المواقيت بالظبط، حتى لو آخر حاجة فتحتها كانت الإعدادات.
+    useEffect(() => {
+        try {
+            if (new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('p') === '1') setSec('pray');
+        } catch { /* ignore */ }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
     // لما يفتح الإعدادات، الشاشة تنزل عليها على طول بدل ما يدوّر عليها تحت البلاطات.
     const setRef = useRef<HTMLDivElement | null>(null);
     useEffect(() => { if (sec !== 'set') return; const el = setRef.current; if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, [sec]);
