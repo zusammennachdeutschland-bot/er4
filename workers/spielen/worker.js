@@ -62,11 +62,40 @@ export default {
         const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM results WHERE game_id = ?').bind(g[1]).first();
         if (n.n >= MAX_RESULTS_PER_GAME) return json({ error: 'full' }, 429);
         const name = clip(b.name, 30); if (!name) return json({ error: 'name' }, 400);
-        // Practice results only: score is computed here from the answers; the client's own score is ignored. Answers must name items that exist in this game.
+        // Practice results only. The score is recomputed here from the stored
+        // game content; the client's own ok flags are ignored entirely.
+        // q names the item (a word, the odd-one-out answer, or a sentence) and
+        // a is what the student picked/typed, so an answer is correct only if
+        // it matches the stored correct answer for that item:
+        //   word item  -> a is the word itself (meaning/listen/spelling) or its
+        //                 stored meaning (meaning pick), or "meaning|True/False"
+        //                 for true/false items (verified against the meaning).
+        //   odd item   -> a is the stored odd word.  sentence -> a is the sentence.
+        // Each item counts once, so repeats cannot inflate the score.
+        // Note: game content is public to players, so a determined student can
+        // still forge answers; this stops casual score faking, it is not an exam.
         const c = JSON.parse(game.content);
-        const known = new Set([...c.words.map((x) => x.de), ...c.odd.map((q) => q.w[q.o]), ...c.sents.split('\n').filter(Boolean)]);
-        const answers = (Array.isArray(b.answers) ? b.answers : []).slice(0, 150).map((a) => ({ q: clip(a.q, 80), a: clip(a.a, 80), ok: !!a.ok }));
-        if (!answers.length || answers.some((a) => !known.has(a.q))) return json({ error: 'answers' }, 400);
+        const norm = (x) => String(x ?? '').trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.?!]+$/, '');
+        const meanOf = new Map(c.words.map((x) => [x.de, x.mean]));
+        const oddAnswers = new Set(c.odd.map((q) => q.w[q.o]));
+        const sentences = new Set(c.sents.split('\n').filter(Boolean));
+        const known = new Set([...meanOf.keys(), ...oddAnswers, ...sentences]);
+        const seen = new Set();
+        const answers = [];
+        for (const raw of (Array.isArray(b.answers) ? b.answers : []).slice(0, 150)) {
+          const q = clip(raw.q, 80), a = clip(raw.a, 80);
+          if (!known.has(q) || seen.has(q)) continue;
+          seen.add(q);
+          let ok = false;
+          if (sentences.has(q) || oddAnswers.has(q)) ok = norm(a) === norm(q);
+          else if (meanOf.has(q)) {
+            const tf = /^(.*)\|(True|False)$/.exec(a);
+            if (tf) ok = (norm(tf[1]) === norm(meanOf.get(q))) === (tf[2] === 'True');
+            else ok = norm(a) === norm(q) || norm(a) === norm(meanOf.get(q));
+          }
+          answers.push({ q, a, ok });
+        }
+        if (!answers.length) return json({ error: 'answers' }, 400);
         const total = answers.length, correct = answers.filter((a) => a.ok).length, wrong = total - correct;
         const stars = wrong === 0 ? 3 : wrong <= 2 ? 2 : 1;
         await env.DB.prepare('INSERT INTO results (game_id, name, stars, correct, total, answers, created_at, v) VALUES (?,?,?,?,?,?,?,2)')

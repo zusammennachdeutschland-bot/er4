@@ -15,7 +15,7 @@ self.addEventListener('push', (event) => {
         fetch(WORKER_URL + '/push-ack', {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ tag: data.tag || '' }),
+            body: JSON.stringify({ tag: data.tag || '', ack: data.ack || '' }),
         }).catch(() => null),
     ]));
 });

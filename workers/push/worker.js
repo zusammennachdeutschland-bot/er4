@@ -2,12 +2,44 @@ var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 
 // src/index.ts
-var cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type,Authorization,X-Admin-Secret"
-};
-var json = /* @__PURE__ */ __name((body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", ...cors } }), "json");
+// CORS is restricted to the app's own origins (Capacitor shell, OTA/PWA host,
+// and this project's workers). Extra origins can be allowed at deploy time via
+// the ALLOWED_ORIGINS secret/var (comma-separated), without a code change.
+var DEFAULT_ORIGINS = [
+  "https://localhost",
+  "capacitor://localhost",
+  "http://localhost",
+  "https://er4-ota.pages.dev",
+  "https://er4-push.er4-mgr.workers.dev",
+  "https://deutsch-spielen.er4-mgr.workers.dev",
+  "https://er4-portal.er4-mgr.workers.dev",
+  "https://er4-race.er4-mgr.workers.dev"
+];
+function corsFor(req, env) {
+  const origin = req.headers.get("Origin") ?? "";
+  const extra = String(env?.ALLOWED_ORIGINS ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  const allowed = DEFAULT_ORIGINS.includes(origin) || extra.includes(origin) || /^http:\/\/localhost:\d+$/.test(origin);
+  if (!origin || !allowed)
+    return {};
+  return {
+    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type,Authorization,X-Admin-Secret",
+    "Vary": "Origin"
+  };
+}
+__name(corsFor, "corsFor");
+// Constant-time string comparison for secrets/signatures.
+function safeEq(a, b) {
+  const x = String(a ?? ""), y = String(b ?? "");
+  let r = x.length ^ y.length;
+  const n = Math.max(x.length, y.length);
+  for (let i = 0; i < n; i++)
+    r |= (x.charCodeAt(i) || 0) ^ (y.charCodeAt(i) || 0);
+  return r === 0;
+}
+__name(safeEq, "safeEq");
+var json = /* @__PURE__ */ __name((body, status = 200, cors = {}) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", ...cors } }), "json");
 var te = new TextEncoder();
 async function sha256Hex(data) {
   const buf = await crypto.subtle.digest("SHA-256", te.encode(data));
@@ -33,7 +65,7 @@ async function validToken(env, req) {
   const [payload, sig] = token.split(".");
   if (!payload || !sig)
     return false;
-  if (sig !== await hmacSign(payload, env.TOKEN_SECRET))
+  if (!safeEq(sig, await hmacSign(payload, env.TOKEN_SECRET)))
     return false;
   try {
     const { exp } = JSON.parse(fromB64url(payload));
@@ -43,6 +75,12 @@ async function validToken(env, req) {
   }
 }
 __name(validToken, "validToken");
+// Push payloads carry a short HMAC of their tag so the service worker can
+// prove the ack came from a real notification, not from anyone who knows the URL.
+async function ackSig(env, tag) {
+  return (await hmacSign("ack:" + String(tag ?? ""), env.TOKEN_SECRET)).slice(0, 32);
+}
+__name(ackSig, "ackSig");
 async function getSchedule(env) {
   return await env.ER4_KV.get("sched/current", "json");
 }
@@ -87,11 +125,29 @@ __name(zoomAccess, "zoomAccess");
 var src_default = {
   async fetch(req, env) {
     const url = new URL(req.url);
+    const cors = corsFor(req, env);
+    const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", ...cors } });
     if (req.method === "OPTIONS")
       return new Response(null, { status: 204, headers: cors });
     if (url.pathname === "/health")
       return json({ ok: true });
+    if (url.pathname === "/zoom/link-code" && req.method === "POST") {
+      // Only the signed-in owner can start linking a Zoom account. The app
+      // asks for a one-time code, then opens /zoom/start?code=... in a browser
+      // (a plain navigation cannot send the Authorization header).
+      if (!(await validToken(env, req)))
+        return json({ ok: false, error: "unauthorized" }, 401);
+      const code = [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, "0")).join("");
+      await env.ER4_KV.put("zoom/link/" + code, "1", { expirationTtl: 600 });
+      return json({ ok: true, code, url: url.origin + "/zoom/start?code=" + code, expiresInSeconds: 600 });
+    }
     if (url.pathname === "/zoom/start") {
+      const linkCode = url.searchParams.get("code") ?? "";
+      const codeOk = linkCode && await env.ER4_KV.get("zoom/link/" + linkCode);
+      if (codeOk)
+        await env.ER4_KV.delete("zoom/link/" + linkCode);
+      if (!codeOk && !(await validToken(env, req)))
+        return new Response("Unauthorized. Open ER4, sign in, and use the Zoom link button there.", { status: 401, headers: { "content-type": "text/plain; charset=utf-8", ...cors } });
       const state = crypto.randomUUID();
       await env.ER4_KV.put("zoom/state/" + state, "1", { expirationTtl: 900 });
       const u = new URL("https://zoom.us/oauth/authorize");
@@ -268,7 +324,7 @@ var src_default = {
       if (lock && lock.until > Date.now())
         return json({ error: "locked", retryAfterSeconds: Math.ceil((lock.until - Date.now()) / 1e3) }, 429);
       const { code } = await req.json().catch(() => ({}));
-      if (!code || await sha256Hex(code) !== env.ACCESS_CODE_HASH) {
+      if (!code || !safeEq(await sha256Hex(code), env.ACCESS_CODE_HASH)) {
         const fails = (lock?.fails ?? 0) + 1;
         const until = fails >= 5 ? Date.now() + 15 * 60 * 1e3 : 0;
         await env.ER4_KV.put(lockKey, JSON.stringify({ fails: until ? 0 : fails, until }), { expirationTtl: 1800 });
@@ -286,7 +342,7 @@ var src_default = {
       return json(sched);
     }
     if (url.pathname === "/schedule" && req.method === "POST") {
-      if (req.headers.get("X-Admin-Secret") !== env.ADMIN_SECRET)
+      if (!safeEq(req.headers.get("X-Admin-Secret"), env.ADMIN_SECRET))
         return json({ error: "auth" }, 401);
       const body = await req.json().catch(() => null);
       if (!body || !Array.isArray(body.sessions))
@@ -305,10 +361,10 @@ var src_default = {
       return json({ ok: true });
     }
     if (url.pathname === "/push-test" && req.method === "POST") {
-      if (req.headers.get("X-Admin-Secret") !== env.ADMIN_SECRET)
+      if (!safeEq(req.headers.get("X-Admin-Secret"), env.ADMIN_SECRET))
         return json({ error: "auth" }, 401);
       const subs = await listSubs(env);
-      const payload = JSON.stringify({ title: "\u062A\u062C\u0631\u0628\u0629 \u0625\u0634\u0639\u0627\u0631\u0627\u062A \u2705", body: "\u0644\u0648 \u0648\u0635\u0644\u0643 \u062F\u0647\u060C \u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062A \u0634\u063A\u0627\u0644\u0629.", tag: "test" });
+      const payload = JSON.stringify({ title: "\u062A\u062C\u0631\u0628\u0629 \u0625\u0634\u0639\u0627\u0631\u0627\u062A \u2705", body: "\u0644\u0648 \u0648\u0635\u0644\u0643 \u062F\u0647\u060C \u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062A \u0634\u063A\u0627\u0644\u0629.", tag: "test", ack: await ackSig(env, "test") });
       let sent = 0, failed = 0;
       for (const { sub } of subs) {
         try {
@@ -322,11 +378,15 @@ var src_default = {
     }
     if (url.pathname === "/push-ack" && req.method === "POST") {
       const body = await req.json().catch(() => ({}));
-      await env.ER4_KV.put("ack/last", JSON.stringify({ at: (/* @__PURE__ */ new Date()).toISOString(), tag: body.tag ?? "" }), { expirationTtl: 7 * 24 * 3600 });
+      const tag = String(body.tag ?? "");
+      const signed = tag && safeEq(body.ack, await ackSig(env, tag));
+      if (!signed && !(await validToken(env, req)))
+        return json({ ok: false, error: "unauthorized" }, 401);
+      await env.ER4_KV.put("ack/last", JSON.stringify({ at: (/* @__PURE__ */ new Date()).toISOString(), tag }), { expirationTtl: 7 * 24 * 3600 });
       return json({ ok: true });
     }
     if (url.pathname === "/push-ack" && req.method === "GET") {
-      if (req.headers.get("X-Admin-Secret") !== env.ADMIN_SECRET)
+      if (!safeEq(req.headers.get("X-Admin-Secret"), env.ADMIN_SECRET))
         return json({ error: "auth" }, 401);
       const ack = await env.ER4_KV.get("ack/last", "json");
       return ack ? json(ack) : json({ error: "no_ack" }, 404);
@@ -351,7 +411,8 @@ var src_default = {
       const payload = JSON.stringify({
         title: `\u062D\u0635\u0629 ${s.name} \u0627\u0644\u0633\u0627\u0639\u0629 ${hh}:${mm}`,
         body: `\u064A\u0641\u0636\u0644 \u062D\u0648\u0627\u0644\u064A \u0631\u0628\u0639 \u0633\u0627\u0639\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u064A\u0639\u0627\u062F${s.online ? " (\u0623\u0648\u0646\u0644\u0627\u064A\u0646)" : ""}`,
-        tag: marker
+        tag: marker,
+        ack: await ackSig(env, marker)
       });
       for (const { sub } of subs) {
         try {
@@ -506,7 +567,7 @@ var Room = class {
       const stored0 = (await this.state.storage.get("hostKey")) || "";
       let body0 = {};
       try { body0 = await request.json(); } catch (e) { body0 = {}; }
-      return new Response(JSON.stringify({ host: Boolean(stored0 && body0.h === stored0) }), { headers: { "content-type": "application/json" } });
+      return new Response(JSON.stringify({ host: Boolean(stored0 && safeEq(body0.h, stored0)) }), { headers: { "content-type": "application/json" } });
     }
     if (m[1] === "create" || m[1] === "claim") {
       let hostKey = m[1] === "claim" ? (await this.state.storage.get("hostKey")) || "" : "";
@@ -521,7 +582,7 @@ var Room = class {
     if (roomName) await this.state.storage.put("roomName", roomName);
     const stored = (await this.state.storage.get("hostKey")) || "";
     const key = u.searchParams.get("h") || "";
-    const isHost = Boolean(key && stored && key === stored);
+    const isHost = Boolean(key && stored && safeEq(key, stored));
     const pair = new WebSocketPair();
     const client = pair[0];
     const server = pair[1];

@@ -17,7 +17,7 @@ const t = (k: string) => (UI[k] ? UI[k].en : k);
 
 const BLANK = ['', 'Spiel ohne Namen', 'لعبة بدون اسم', 'Game', 'Unnamed game'];
 export function StudentApp({ id }: { id: string }) {
-    const teamLink = /^\/t\//.test(location.pathname);
+    const teamLink = location.pathname.startsWith('/t/');
     setLang('de');
     const [data, setData] = useState<Data | null>(null);
     const [err, setErr] = useState('');

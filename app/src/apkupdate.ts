@@ -63,7 +63,7 @@ export const apkUpdateReady = (): boolean => Capacitor.isNativePlatform() && Cap
 // بينزّل الـAPK من رابط الـfeed وبعدين يفتح شاشة التثبيت. onPct بيتنادى بالنسبة المئوية.
 export async function installApkUpdate(url: string, version: string, onPct?: (pct: number) => void): Promise<ApkResult> {
     if (!apkUpdateReady()) return { ok: false, msg: 'التحديث بيتثبت من التطبيق على الموبايل.' };
-    if (!/^https:\/\//.test(url)) return { ok: false, msg: 'رابط التحديث مش مظبوط.' };
+    if (!url.startsWith('https://')) return { ok: false, msg: 'رابط التحديث مش مظبوط.' };
     const name = `er4-${version || 'update'}.apk`;
     try {
         const can = await UpdN.canInstall().catch(() => ({ ok: true }));
@@ -156,7 +156,7 @@ export function installFailText(reason: string, message?: string): { msg: string
 
 export async function installApkInApp(url: string, version: string, sha256?: string, onPct?: (pct: number) => void): Promise<ApkResult> {
     if (!apkUpdateReady()) return { ok: false, msg: 'التحديث بيتثبت من التطبيق على الموبايل.' };
-    if (!/^https:\/\//.test(url)) return { ok: false, msg: 'رابط التحديث مش مظبوط.' };
+    if (!url.startsWith('https://')) return { ok: false, msg: 'رابط التحديث مش مظبوط.' };
     wire();
     pctCb = onPct ?? null;
     try {
