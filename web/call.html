@@ -810,10 +810,15 @@ if ($('appBtn')) $('appBtn').onclick = () => {
     if (!open && !shareStream) $('share').click();
 };
 
+// السبورة: Excalidraw بتتحمل lazy أول ما تتفتح، ومربوطة بجلسة/درس المكالمة
 $('boardBtn').onclick = () => {
     const b = $('board');
+    if (!b) return;
     const open = b.style.display === 'block';
-    if (!open && !b.getAttribute('data-room')) { b.setAttribute('data-room', id); b.src = (location.origin === SITE ? '' : SITE) + '/board/#' + id; }
+    if (!open && !b.getAttribute('data-room')) {
+        b.setAttribute('data-room', id);
+        b.src = 'board-exc.html?room=' + encodeURIComponent(id);
+    }
     b.style.display = open ? 'none' : 'block';
     $('boardBtn').textContent = open ? 'افتح السبورة' : 'اقفل السبورة';
     if (!open && !shareStream) $('share').click();

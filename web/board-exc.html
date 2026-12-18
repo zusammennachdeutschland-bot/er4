@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>سبورة ER4</title>
+<style>
+    :root { color-scheme: dark; }
+    html, body { margin: 0; height: 100%; background: #07080c; color: #eef1f6; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; overflow: hidden; }
+    #board { position: absolute; inset: 0; }
+    #bar {
+        position: absolute; bottom: 84px; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; gap: 6px; align-items: center;
+        background: rgba(16,19,26,.92); border: 1px solid #1e2430; border-radius: 20px; padding: 5px 6px;
+    }
+    #bar button {
+        border: 0; border-radius: 14px; padding: 8px 12px; font-size: 12.5px; font-weight: 700;
+        background: #161a23; color: #fff; cursor: pointer;
+    }
+    #bar button.main { background: #2dd4bf; color: #06231f; }
+    #bar button.gold { background: #d4b26a; color: #241a05; }
+    #status { font-size: 11.5px; color: #94a3b8; padding: 0 8px; min-width: 42px; text-align: center; }
+    #boot { position: absolute; inset: 0; display: grid; place-items: center; color: #94a3b8; font-size: 13px; }
+</style>
+</head>
+<body>
+<div id="board"></div>
+<div id="bar">
+    <button id="save" class="main" type="button">حفظ</button>
+    <button id="png" class="gold" type="button">صورة</button>
+    <button id="clear" type="button">مسح</button>
+    <span id="status">…</span>
+</div>
+<div id="boot">بيحمّل السبورة…</div>
+<script>
+    // Excalidraw (MIT) loads lazily: nothing is fetched until this page is opened.
+    const session = new URLSearchParams(location.search).get('room') || new URLSearchParams(location.search).get('lesson') || 'demo';
+    const storeKey = 'er4.exc.' + session;
+    const status = document.getElementById('status');
+    let api = null;
+    let saveTimer = null;
+
+    function loadScript(src) {
+        return new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = src;
+            s.async = true;
+            s.onload = () => resolve();
+            s.onerror = () => reject(new Error('load failed: ' + src));
+            document.head.appendChild(s);
+        });
+    }
+
+    function readScene() {
+        try {
+            const raw = localStorage.getItem(storeKey);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (!parsed || !Array.isArray(parsed.elements)) return null;
+            return { elements: parsed.elements, appState: { theme: 'dark' }, files: parsed.files || {} };
+        } catch (e) { return null; }
+    }
+
+    function writeScene() {
+        if (!api) return;
+        try {
+            const elements = api.getSceneElements();
+            const files = api.getFiles ? api.getFiles() : {};
+            localStorage.setItem(storeKey, JSON.stringify({ at: Date.now(), elements, files }));
+            status.textContent = 'اتحفظ';
+        } catch (e) { status.textContent = 'مشكلة'; }
+    }
+
+    function download(blob, name) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    async function exportJson() {
+        const payload = { type: 'excalidraw', version: 2, source: 'er4', elements: api.getSceneElements(), appState: { viewBackgroundColor: '#0b0e14' }, files: api.getFiles ? api.getFiles() : {} };
+        const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+        download(blob, 'er4-board-' + session + '.excalidraw');
+        return blob.size;
+    }
+
+    async function exportPng() {
+        const elements = api.getSceneElements();
+        if (!elements.length) return 0;
+        if (typeof ExcalidrawLib.exportToBlob !== 'function') return 0;
+        const blob = await ExcalidrawLib.exportToBlob({
+            elements,
+            files: api.getFiles ? api.getFiles() : {},
+            appState: { exportBackground: true, viewBackgroundColor: '#0b0e14' },
+            mimeType: 'image/png',
+        });
+        download(blob, 'er4-board-' + session + '.png');
+        return blob.size;
+    }
+
+    (async () => {
+        try {
+            await loadScript('https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.production.min.js');
+            await loadScript('https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.production.min.js');
+            await loadScript('https://cdn.jsdelivr.net/npm/@excalidraw/excalidraw@0.17.6/dist/excalidraw.production.min.js');
+        } catch (e) {
+            document.getElementById('boot').textContent = 'السبورة محتاجة نت أول مرة';
+            return;
+        }
+        window.__exc = { ready: false, get api() { return api; }, exportJson, exportPng, session, storeKey };
+        const Excalidraw = ExcalidrawLib.Excalidraw;
+        const initial = readScene();
+        const root = ReactDOM.createRoot(document.getElementById('board'));
+        root.render(
+            React.createElement(Excalidraw, {
+                theme: 'dark',
+                langCode: 'ar',
+                name: 'سبورة ER4',
+                initialData: initial || { appState: { theme: 'dark' } },
+                UIOptions: { canvasActions: { export: false, loadScene: false, saveAsImage: false, clearCanvas: false, changeViewBackgroundColor: false } },
+                excalidrawAPI: (instance) => {
+                    api = instance;
+                    document.getElementById('boot').style.display = 'none';
+                    try {
+                        try { instance.updateScene({ appState: { theme: 'dark' } }); } catch (e) {}
+                    } catch (e) {}
+                    status.textContent = 'جاهزة';
+                    window.__exc.ready = true;
+                },
+                onChange: () => {
+                    if (saveTimer) clearTimeout(saveTimer);
+                    saveTimer = setTimeout(writeScene, 800);
+                },
+            })
+        );
+    })();
+
+    document.getElementById('save').onclick = () => { writeScene(); exportJson(); };
+    document.getElementById('png').onclick = () => exportPng().catch(() => {});
+    document.getElementById('clear').onclick = () => {
+        if (!api) return;
+        api.updateScene({ elements: [] });
+        writeScene();
+    };
+</script>
+</body>
+</html>
