@@ -1,0 +1,163 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.er4.call"
+4    android:versionCode="1"
+5    android:versionName="0.1.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="26"
+9        android:targetSdkVersion="35" />
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:4:5-67
+11-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:4:22-64
+12    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+12-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:5:5-79
+12-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:5:22-76
+13    <uses-permission android:name="android.permission.CAMERA" />
+13-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:6:5-65
+13-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:6:22-62
+14    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+14-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:7:5-71
+14-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:7:22-68
+15    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+15-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:8:5-80
+15-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:8:22-77
+16    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+16-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:9:5-77
+16-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:9:22-74
+17    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+17-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:10:5-94
+17-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:10:22-91
+18    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+18-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:11:5-77
+18-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:11:22-74
+19
+20    <uses-feature
+20-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:13:5-85
+21        android:name="android.hardware.camera"
+21-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:13:19-57
+22        android:required="false" />
+22-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:13:58-82
+23
+24    <permission
+24-->[androidx.core:core:1.13.1] /home/sandbox/.gradle/caches/8.11.1/transforms/f88024d782fbd660513f181c182e908c/transformed/core-1.13.1/AndroidManifest.xml:22:5-24:47
+25        android:name="com.er4.call.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+25-->[androidx.core:core:1.13.1] /home/sandbox/.gradle/caches/8.11.1/transforms/f88024d782fbd660513f181c182e908c/transformed/core-1.13.1/AndroidManifest.xml:23:9-81
+26        android:protectionLevel="signature" />
+26-->[androidx.core:core:1.13.1] /home/sandbox/.gradle/caches/8.11.1/transforms/f88024d782fbd660513f181c182e908c/transformed/core-1.13.1/AndroidManifest.xml:24:9-44
+27
+28    <uses-permission android:name="com.er4.call.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+28-->[androidx.core:core:1.13.1] /home/sandbox/.gradle/caches/8.11.1/transforms/f88024d782fbd660513f181c182e908c/transformed/core-1.13.1/AndroidManifest.xml:26:5-97
+28-->[androidx.core:core:1.13.1] /home/sandbox/.gradle/caches/8.11.1/transforms/f88024d782fbd660513f181c182e908c/transformed/core-1.13.1/AndroidManifest.xml:26:22-94
+29    <uses-permission
+29-->[com.github.davidliu:audioswitch:89582c47c9a04c62f90aa5e57251af4800a62c9a] /home/sandbox/.gradle/caches/8.11.1/transforms/a1b027f123c08b536a9a2e743464c32f/transformed/audioswitch-89582c47c9a04c62f90aa5e57251af4800a62c9a/AndroidManifest.xml:9:5-11:38
+30        android:name="android.permission.BLUETOOTH"
+30-->[com.github.davidliu:audioswitch:89582c47c9a04c62f90aa5e57251af4800a62c9a] /home/sandbox/.gradle/caches/8.11.1/transforms/a1b027f123c08b536a9a2e743464c32f/transformed/audioswitch-89582c47c9a04c62f90aa5e57251af4800a62c9a/AndroidManifest.xml:10:9-52
+31        android:maxSdkVersion="30" />
+31-->[com.github.davidliu:audioswitch:89582c47c9a04c62f90aa5e57251af4800a62c9a] /home/sandbox/.gradle/caches/8.11.1/transforms/a1b027f123c08b536a9a2e743464c32f/transformed/audioswitch-89582c47c9a04c62f90aa5e57251af4800a62c9a/AndroidManifest.xml:11:9-35
+32
+33    <application
+33-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:15:5-31:19
+34        android:allowBackup="false"
+34-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:16:9-36
+35        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+35-->[androidx.core:core:1.13.1] /home/sandbox/.gradle/caches/8.11.1/transforms/f88024d782fbd660513f181c182e908c/transformed/core-1.13.1/AndroidManifest.xml:28:18-86
+36        android:extractNativeLibs="false"
+37        android:label="ER4 مكالمة"
+37-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:17:9-35
+38        android:supportsRtl="true"
+38-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:18:9-35
+39        android:theme="@android:style/Theme.Material.Light.NoActionBar"
+39-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:20:9-72
+40        android:usesCleartextTraffic="false" >
+40-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:19:9-45
+41        <activity
+41-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:21:9-30:20
+42            android:name="com.er4.call.MainActivity"
+42-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:22:13-41
+43            android:configChanges="orientation|screenSize|keyboardHidden"
+43-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:24:13-74
+44            android:exported="true"
+44-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:23:13-36
+45            android:screenOrientation="fullSensor" >
+45-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:25:13-51
+46            <intent-filter>
+46-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:26:13-29:29
+47                <action android:name="android.intent.action.MAIN" />
+47-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:27:17-69
+47-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:27:25-66
+48
+49                <category android:name="android.intent.category.LAUNCHER" />
+49-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:28:17-77
+49-->/workspace/er4-src/native-call/app/src/main/AndroidManifest.xml:28:27-74
+50            </intent-filter>
+51        </activity>
+52
+53        <service
+53-->[io.livekit:livekit-android:2.18.2] /home/sandbox/.gradle/caches/8.11.1/transforms/63bae8f37cf2fa230542f2fe1c8caf09/transformed/livekit-android-2.18.2/AndroidManifest.xml:30:9-34:43
+54            android:name="io.livekit.android.room.track.screencapture.ScreenCaptureService"
+54-->[io.livekit:livekit-android:2.18.2] /home/sandbox/.gradle/caches/8.11.1/transforms/63bae8f37cf2fa230542f2fe1c8caf09/transformed/livekit-android-2.18.2/AndroidManifest.xml:31:13-92
+55            android:enabled="true"
+55-->[io.livekit:livekit-android:2.18.2] /home/sandbox/.gradle/caches/8.11.1/transforms/63bae8f37cf2fa230542f2fe1c8caf09/transformed/livekit-android-2.18.2/AndroidManifest.xml:32:13-35
+56            android:foregroundServiceType="mediaProjection"
+56-->[io.livekit:livekit-android:2.18.2] /home/sandbox/.gradle/caches/8.11.1/transforms/63bae8f37cf2fa230542f2fe1c8caf09/transformed/livekit-android-2.18.2/AndroidManifest.xml:33:13-60
+57            android:stopWithTask="true" />
+57-->[io.livekit:livekit-android:2.18.2] /home/sandbox/.gradle/caches/8.11.1/transforms/63bae8f37cf2fa230542f2fe1c8caf09/transformed/livekit-android-2.18.2/AndroidManifest.xml:34:13-40
+58
+59        <provider
+59-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/sandbox/.gradle/caches/8.11.1/transforms/7e096f78f6e464c8c8f791c50564bfe6/transformed/profileinstaller-1.3.0/AndroidManifest.xml:24:9-32:20
+60            android:name="androidx.startup.InitializationProvider"
+60-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/sandbox/.gradle/caches/8.11.1/transforms/7e096f78f6e464c8c8f791c50564bfe6/transformed/profileinstaller-1.3.0/AndroidManifest.xml:25:13-67
+61            android:authorities="com.er4.call.androidx-startup"
+61-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/sandbox/.gradle/caches/8.11.1/transforms/7e096f78f6e464c8c8f791c50564bfe6/transformed/profileinstaller-1.3.0/AndroidManifest.xml:26:13-68
+62            android:exported="false" >
+62-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/sandbox/.gradle/caches/8.11.1/transforms/7e096f78f6e464c8c8f791c50564bfe6/transformed/profileinstaller-1.3.0/AndroidManifest.xml:27:13-37
+63            <meta-data
+63-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/sandbox/.gradle/caches/8.11.1/transforms/7e096f78f6e464c8c8f791c50564bfe6/transformed/profileinstaller-1.3.0/AndroidManifest.xml:29:13-31:52
+64                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+64-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/sandbox/.gradle/caches/8.11.1/transforms/7e096f78f6e464c8c8f791c50564bfe6/transformed/profileinstaller-1.3.0/AndroidManifest.xml:30:17-85
+65                android:value="androidx.startup" />
+65-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/sandbox/.gradle/caches/8.11.1/transforms/7e096f78f6e464c8c8f791c50564bfe6/transformed/profileinstaller-1.3.0/AndroidManifest.xml:31:17-49
+66        </provider>
+67
+68        <receiver
+68-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/sandbox/.gradle/caches/8.11.1/transforms/7e096f78f6e464c8c8f791c50564bfe6/transformed/profileinstaller-1.3.0/AndroidManifest.xml:34:9-52:20
+69            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+69-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/sandbox/.gradle/caches/8.11.1/transforms/7e096f78f6e464c8c8f791c50564bfe6/transformed/profileinstaller-1.3.0/AndroidManifest.xml:35:13-76
+70            android:directBootAware="false"
+70-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/sandbox/.gradle/caches/8.11.1/transforms/7e096f78f6e464c8c8f791c50564bfe6/transformed/profileinstaller-1.3.0/AndroidManifest.xml:36:13-44
+71            android:enabled="true"
+71-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/sandbox/.gradle/caches/8.11.1/transforms/7e096f78f6e464c8c8f791c50564bfe6/transformed/profileinstaller-1.3.0/AndroidManifest.xml:37:13-35
+72            android:exported="true"
+72-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/sandbox/.gradle/caches/8.11.1/transforms/7e096f78f6e464c8c8f791c50564bfe6/transformed/profileinstaller-1.3.0/AndroidManifest.xml:38:13-36
+73            android:permission="android.permission.DUMP" >
+73-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/sandbox/.gradle/caches/8.11.1/transforms/7e096f78f6e464c8c8f791c50564bfe6/transformed/profileinstaller-1.3.0/AndroidManifest.xml:39:13-57
+74            <intent-filter>
+74-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/sandbox/.gradle/caches/8.11.1/transforms/7e096f78f6e464c8c8f791c50564bfe6/transformed/profileinstaller-1.3.0/AndroidManifest.xml:40:13-42:29
+75                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+75-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/sandbox/.gradle/caches/8.11.1/transforms/7e096f78f6e464c8c8f791c50564bfe6/transformed/profileinstaller-1.3.0/AndroidManifest.xml:41:17-91
+75-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/sandbox/.gradle/caches/8.11.1/transforms/7e096f78f6e464c8c8f791c50564bfe6/transformed/profileinstaller-1.3.0/AndroidManifest.xml:41:25-88
+76            </intent-filter>
+77            <intent-filter>
+77-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/sandbox/.gradle/caches/8.11.1/transforms/7e096f78f6e464c8c8f791c50564bfe6/transformed/profileinstaller-1.3.0/AndroidManifest.xml:43:13-45:29
+78                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+78-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/sandbox/.gradle/caches/8.11.1/transforms/7e096f78f6e464c8c8f791c50564bfe6/transformed/profileinstaller-1.3.0/AndroidManifest.xml:44:17-85
+78-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/sandbox/.gradle/caches/8.11.1/transforms/7e096f78f6e464c8c8f791c50564bfe6/transformed/profileinstaller-1.3.0/AndroidManifest.xml:44:25-82
+79            </intent-filter>
+80            <intent-filter>
+80-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/sandbox/.gradle/caches/8.11.1/transforms/7e096f78f6e464c8c8f791c50564bfe6/transformed/profileinstaller-1.3.0/AndroidManifest.xml:46:13-48:29
+81                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+81-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/sandbox/.gradle/caches/8.11.1/transforms/7e096f78f6e464c8c8f791c50564bfe6/transformed/profileinstaller-1.3.0/AndroidManifest.xml:47:17-88
+81-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/sandbox/.gradle/caches/8.11.1/transforms/7e096f78f6e464c8c8f791c50564bfe6/transformed/profileinstaller-1.3.0/AndroidManifest.xml:47:25-85
+82            </intent-filter>
+83            <intent-filter>
+83-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/sandbox/.gradle/caches/8.11.1/transforms/7e096f78f6e464c8c8f791c50564bfe6/transformed/profileinstaller-1.3.0/AndroidManifest.xml:49:13-51:29
+84                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+84-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/sandbox/.gradle/caches/8.11.1/transforms/7e096f78f6e464c8c8f791c50564bfe6/transformed/profileinstaller-1.3.0/AndroidManifest.xml:50:17-95
+84-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/sandbox/.gradle/caches/8.11.1/transforms/7e096f78f6e464c8c8f791c50564bfe6/transformed/profileinstaller-1.3.0/AndroidManifest.xml:50:25-92
+85            </intent-filter>
+86        </receiver>
+87    </application>
+88
+89</manifest>
