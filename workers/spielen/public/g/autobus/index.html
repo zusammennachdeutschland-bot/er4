@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>أتوبيس — لعبة الحروف</title>
+<style>
+  :root{
+    --bg:#f3f6f5; --card:#ffffff; --ink:#12211f; --muted:#5b6b68;
+    --brand:#0f766e; --brand-2:#14b8a6; --line:#d8e3e0;
+    --ok:#12805c; --dup:#b45309; --bad:#b91c1c;
+    --r:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI","Noto Naskh Arabic","Geeza Pro",Tahoma,Arial,sans-serif;
+    font-size:18px;line-height:1.5}
+  body{min-height:100dvh;display:flex;flex-direction:column}
+  header{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;padding:14px 16px;
+    display:flex;align-items:center;gap:12px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+  header .logo{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.18);
+    display:grid;place-items:center;font-weight:800;letter-spacing:1px}
+  header h1{margin:0;font-size:1.25rem;font-weight:800}
+  header p{margin:0;font-size:.8rem;opacity:.9}
+  main{flex:1;padding:16px;max-width:640px;width:100%;margin:0 auto}
+  footer{text-align:center;color:var(--muted);font-size:.78rem;padding:10px 12px 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px;
+    box-shadow:0 1px 2px rgba(16,32,30,.04)}
+  h2{margin:0 0 10px;font-size:1.1rem}
+  label{display:block;font-size:.9rem;color:var(--muted);margin:10px 0 6px}
+  input[type=text]{width:100%;padding:14px;border:2px solid var(--line);border-radius:14px;font-size:1.15rem;
+    background:#fbfdfc;color:var(--ink)}
+  input[type=text]:focus{outline:none;border-color:var(--brand-2)}
+  .btn{display:block;width:100%;padding:16px;border:none;border-radius:16px;font-size:1.15rem;font-weight:800;
+    background:var(--brand);color:#fff;margin-top:12px;cursor:pointer}
+  .btn:disabled{opacity:.45}
+  .btn.ghost{background:#fff;color:var(--brand);border:2px solid var(--brand)}
+  .btn.warn{background:#fff;color:var(--bad);border:2px solid #f3c6c6}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+  .code{font-size:2.6rem;font-weight:900;letter-spacing:.4rem;text-align:center;color:var(--brand);
+    padding:10px;border-radius:16px;background:#e6f6f2;margin:6px 0 4px}
+  .hint{color:var(--muted);font-size:.9rem;text-align:center;margin:0}
+  .players{display:flex;gap:10px;margin-top:10px}
+  .player{flex:1;background:#f6faf9;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;font-weight:700}
+  .player small{display:block;font-weight:400;color:var(--muted)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .chip{padding:10px 14px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:700;cursor:pointer}
+  .chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .cats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .cats input{padding:10px;font-size:1rem}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .letter{width:92px;height:92px;border-radius:24px;background:linear-gradient(135deg,var(--brand),var(--brand-2));
+    color:#fff;font-size:3rem;font-weight:900;display:grid;place-items:center;box-shadow:0 6px 18px rgba(15,118,110,.28)}
+  .clock{font-size:2.2rem;font-weight:900;font-variant-numeric:tabular-nums;color:var(--brand)}
+  .clock.low{color:var(--bad)}
+  .field{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .field span{width:78px;font-weight:800;color:var(--brand);font-size:1rem}
+  .field input{flex:1;padding:14px;font-size:1.15rem;border:2px solid var(--line);border-radius:14px;background:#fff}
+  table{width:100%;border-collapse:collapse;font-size:.95rem}
+  th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+  th{font-size:.8rem;color:var(--muted);font-weight:700}
+  td .ans{font-weight:700}
+  td .st{font-size:.75rem;color:var(--muted)}
+  .pts{font-weight:900;color:var(--ok);white-space:nowrap}
+  .pts.zero{color:var(--bad)}
+  .kill{border:none;background:#fdeaea;color:var(--bad);border-radius:10px;padding:6px 9px;font-weight:900;cursor:pointer}
+  .kill.off{background:#eef2f1;color:var(--muted)}
+  .totals{display:flex;gap:10px;margin-top:12px}
+  .total{flex:1;text-align:center;background:#e6f6f2;border-radius:16px;padding:12px}
+  .total b{display:block;font-size:1.8rem;color:var(--brand)}
+  .win{text-align:center;font-size:1.3rem;font-weight:900;color:var(--ok);margin:14px 0 0}
+  .hidden{display:none!important}
+  .flash{position:fixed;inset-inline:16px;bottom:18px;background:#12211f;color:#fff;padding:14px 16px;
+    border-radius:14px;text-align:center;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+  .flash.on{opacity:1}
+</style>
+<script>window.AUTOBUS_WS = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/bus/ws";</script>
+</head>
+<body>
+<header>
+  <div class="logo">EM</div>
+  <div>
+    <h1>أتوبيس</h1>
+    <p>لعبة الحروف — اتنين أونلاين</p>
+  </div>
+</header>
+
+<main>
+  <!-- 1) البداية -->
+  <section id="screen-start">
+    <div class="card">
+      <h2>ابدأ اللعب</h2>
+      <label for="myName">اسمك</label>
+      <input id="myName" type="text" inputmode="text" autocomplete="name" placeholder="اكتب اسمك الأول">
+      <button class="btn" id="btnCreate">اعمل غرفة جديدة</button>
+      <label for="joinCode">أو ادخل بكود صاحبك</label>
+      <div class="row">
+        <input id="joinCode" type="text" inputmode="text" autocapitalize="characters" placeholder="الكود (٤ حروف)">
+        <button class="btn ghost" style="max-width:130px" id="btnJoin">دخول</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>إزاي بنلعب؟</h2>
+      <p style="margin:0;color:var(--muted);font-size:.95rem">
+        واحد يعمل غرفة ويبعت الكود لصاحبه. الاتنين ياخدوا نفس الحرف ونفس الوقت،
+        وكل واحد يكتب في الفئات على تليفونه. لما الوقت يخلص، الإجابات تظهر جنب بعضها:
+        إجابة صح محدش كتبها = ٢٠، صح ومتكررة = ١٠، غلط أو فاضي = ٠.
+      </p>
+    </div>
+  </section>
+
+  <!-- 2) اللوبي -->
+  <section id="screen-lobby" class="hidden">
+    <div class="card">
+      <h2>كود الغرفة</h2>
+      <div class="code" id="lobbyCode">----</div>
+      <p class="hint">قول الكود ده لصاحبك يدخل بيه من تليفونه</p>
+      <div class="players" id="lobbyPlayers"></div>
+    </div>
+    <div class="card">
+      <h2>الفئات</h2>
+      <div class="cats" id="catInputs"></div>
+      <label>وقت الجولة</label>
+      <div class="chips" id="timeChips"></div>
+    </div>
+    <div class="card">
+      <button class="btn" id="btnStart" disabled>ابدأ الجولة</button>
+      <button class="btn warn" id="btnLeaveLobby">خروج</button>
+    </div>
+  </section>
+
+  <!-- 3) اللعب -->
+  <section id="screen-play" class="hidden">
+    <div class="card">
+      <div class="topbar">
+        <div class="letter" id="playLetter">ا</div>
+        <div style="text-align:center">
+          <div class="clock" id="playClock">1:30</div>
+          <div class="hint">الجولة <span id="playRound">1</span></div>
+        </div>
+        <button class="btn warn" style="width:auto;margin:0;padding:12px 14px" id="btnEndGame">إنهاء</button>
+      </div>
+      <div id="answerFields"></div>
+      <button class="btn" id="btnDone">خلصت</button>
+    </div>
+  </section>
+
+  <!-- 4) النتيجة -->
+  <section id="screen-result" class="hidden">
+    <div class="card">
+      <h2>النتيجة — حرف <span id="resLetter">ا</span></h2>
+      <div id="resTables"></div>
+      <div class="totals" id="resTotals"></div>
+      <p class="win" id="resWin"></p>
+      <p class="hint" style="margin-top:6px">اضغط ✕ على أي إجابة لو مش من الفئة عشان تتشال.</p>
+    </div>
+    <div class="card">
+      <button class="btn" id="btnAgain">جولة جديدة</button>
+      <button class="btn warn" id="btnLobby">قائمة جديدة</button>
+    </div>
+  </section>
+</main>
+
+<footer>Herr Emad Rashad · 01005192530</footer>
+<div class="flash" id="flash"></div>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const flashEl = $('flash');
+let flashTimer = null;
+function flash(msg) {
+  flashEl.textContent = msg;
+  flashEl.classList.add('on');
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => flashEl.classList.remove('on'), 2600);
+}
+
+// ---------- state ----------
+let ws = null;
+let view = null;
+let clockOffset = 0;
+let tickTimer = null;
+let sentDone = false;
+let answers = {};
+const saved = JSON.parse(localStorage.getItem('autobus') || '{}');
+window.__busCode = saved.code || '';
+
+function wsUrl() {
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const base = window.AUTOBUS_WS || (proto + '//' + location.host + '/ws');
+  // على الـWorker الغرفة بتتحدد من الكود، فالغرفة اللي بندخلها لازم تبقى في الرابط
+  const code = String(window.__busCode || '').trim().toUpperCase();
+  if (!code) return base;
+  return base + (base.indexOf('?') >= 0 ? '&' : '?') + 'code=' + encodeURIComponent(code);
+}
+
+function connect(onOpen) {
+  const want = wsUrl();
+  // لو الرابط اتغيّر (دخول بكود بعد ما الصفحة فتحت) بنقفل القديم ونفتح على الغرفة الصح
+  if (ws && ws.__url && ws.__url !== want) { try { ws.close(); } catch (e) {} ws = null; }
+  if (ws && (ws.readyState === 0 || ws.readyState === 1)) { onOpen && onOpen(); return; }
+  ws = new WebSocket(want);
+  ws.__url = want;
+  ws.onopen = () => {
+    if (saved.code && saved.playerId) {
+      ws.send(JSON.stringify({ type: 'resume', code: saved.code, playerId: saved.playerId }));
+    }
+    onOpen && onOpen();
+  };
+  ws.onmessage = (ev) => {
+    const msg = JSON.parse(ev.data);
+    if (msg.type === 'joined') {
+      saved.code = msg.code; saved.playerId = msg.playerId;
+      localStorage.setItem('autobus', JSON.stringify(saved));
+      return;
+    }
+    if (msg.type === 'error') { flash(msg.message); return; }
+    if (msg.type === 'state') {
+      clockOffset = msg.view.serverNow - Date.now();
+      const prevPhase = view && view.phase;
+      view = msg.view;
+      if (view.phase !== 'playing') sentDone = false;
+      if (view.phase === 'playing' && prevPhase !== 'playing') { answers = {}; }
+      render();
+    }
+  };
+  ws.onclose = () => { setTimeout(() => connect(), 1200); };
+}
+
+function send(obj) {
+  if (!ws || ws.readyState !== 1) { flash('الاتصال قطع، بنحاول تاني…'); connect(); return; }
+  ws.send(JSON.stringify(obj));
+}
+
+// ---------- screens ----------
+function show(id) {
+  for (const s of ['screen-start', 'screen-lobby', 'screen-play', 'screen-result']) {
+    $(s).classList.toggle('hidden', s !== id);
+  }
+}
+
+// ---------- start ----------
+$('btnCreate').onclick = () => {
+  const name = $('myName').value.trim();
+  if (!name) { flash('اكتب اسمك الأول'); return; }
+  localStorage.setItem('autobusName', name);
+  connect(() => send({ type: 'create', name }));
+};
+$('btnJoin').onclick = () => {
+  const name = $('myName').value.trim();
+  const code = $('joinCode').value.trim().toUpperCase();
+  window.__busCode = code;
+  if (!name) { flash('اكتب اسمك الأول'); return; }
+  if (code.length < 3) { flash('اكتب كود الغرفة'); return; }
+  localStorage.setItem('autobusName', name);
+  connect(() => send({ type: 'join', code, name }));
+};
+$('myName').value = localStorage.getItem('autobusName') || '';
+
+// ---------- lobby ----------
+let catTimer = null;
+function renderLobby() {
+  show('screen-lobby');
+  $('lobbyCode').textContent = view.code;
+  $('lobbyPlayers').innerHTML = view.players.map((p, i) => {
+    const isYou = p.id === view.you;
+    return '<div class="player">' + p.name + (isYou ? ' (انت)' : '') +
+      '<small>' + (p.connected === false ? 'الاتصال واقف' : 'جاهز') + '</small></div>';
+  }).join('') + (view.players.length < 2 ? '<div class="player" style="opacity:.55">مستني باقي اللاعبين…<small>الغرفة بتاخد لحد ١٠</small></div>' : '');
+
+  if (!catTimer) {
+    $('catInputs').innerHTML = view.categories.map((c, i) =>
+      '<input type="text" data-cat="' + i + '" value="' + c.replace(/"/g, '&quot;') + '" maxlength="14">').join('');
+    $('catInputs').oninput = () => {
+      clearTimeout(catTimer);
+      catTimer = setTimeout(() => {
+        const cats = [...$('catInputs').querySelectorAll('input')].map((i) => i.value.trim()).filter(Boolean);
+        if (cats.length >= 2) send({ type: 'setCategories', categories: cats });
+        catTimer = null;
+      }, 700);
+    };
+    $('timeChips').innerHTML = [60, 90, 120].map((s) =>
+      '<button class="chip' + (s === view.seconds ? ' on' : '') + '" data-sec="' + s + '">' + s + ' ثانية</button>').join('');
+    $('timeChips').onclick = (e) => {
+      const b = e.target.closest('.chip'); if (!b) return;
+      send({ type: 'setSeconds', seconds: Number(b.dataset.sec) });
+      [...$('timeChips').children].forEach((c) => c.classList.toggle('on', c === b));
+    };
+  }
+  $('btnStart').disabled = !view.canStart;
+}
+$('btnStart').onclick = () => send({ type: 'start' });
+$('btnLeaveLobby').onclick = () => { localStorage.removeItem('autobus'); location.reload(); };
+
+// ---------- play ----------
+function renderPlay() {
+  show('screen-play');
+  $('playLetter').textContent = view.letter || '؟';
+  $('playRound').textContent = view.round;
+  if (renderedRound !== view.round) {
+    renderedRound = view.round;
+    answers = {};
+    $('answerFields').innerHTML = '';
+  }
+  if (!document.querySelector('#answerFields input')) {
+    $('answerFields').innerHTML = view.categories.map((c) =>
+      '<div class="field"><span>' + c + '</span><input type="text" data-cat="' + c.replace(/"/g, '&quot;') +
+      '" placeholder="بحرف ' + view.letter + '" autocomplete="off"></div>').join('');
+    for (const inp of $('answerFields').querySelectorAll('input')) {
+      inp.addEventListener('input', () => {
+        answers[inp.dataset.cat] = inp.value;
+        send({ type: 'submit', answers });
+      });
+    }
+  }
+  startClock();
+}
+
+function startClock() {
+  clearInterval(tickTimer);
+  const paint = () => {
+    if (!view || view.phase !== 'playing') { clearInterval(tickTimer); return; }
+    const now = Date.now() + clockOffset;
+    const left = Math.max(0, Math.round((view.roundEndsAt - now) / 1000));
+    const m = Math.floor(left / 60), s = left % 60;
+    const el = $('playClock');
+    el.textContent = m + ':' + String(s).padStart(2, '0');
+    el.classList.toggle('low', left <= 15);
+    if (left === 0 && !sentDone) {
+      sentDone = true;
+      send({ type: 'submit', answers });
+      send({ type: 'finish' });
+    }
+  };
+  paint();
+  tickTimer = setInterval(paint, 300);
+}
+
+$('btnDone').onclick = () => {
+  send({ type: 'submit', answers });
+  send({ type: 'finish' });
+  flash('تم الإرسال، بنستنى الطرف التاني…');
+};
+$('btnEndGame').onclick = () => {
+  send({ type: 'submit', answers });
+  send({ type: 'finish' });
+  flash('قفلنا الجولة، بنحسب النقط…');
+};
+
+// ---------- result ----------
+function renderResult() {
+  clearInterval(tickTimer);
+  show('screen-result');
+  const r = view.result;
+  if (!r) return;
+  $('resLetter').textContent = r.letter;
+  const players = view.players || [];
+  const head = '<tr>' + players.map((p) => '<th>' + p.name + '</th>').join('') + '<th>الفئة</th></tr>';
+  const cell = (p, cat) => {
+    const row = r.rows[p.id] ? r.rows[p.id][cat] : null;
+    if (!row || !row.answer) return '<td><span class="st">فاضي</span></td>';
+    const cls = row.points ? 'pts' : 'pts zero';
+    return '<td><span class="ans">' + row.answer.replace(/</g, '&lt;') + '</span><br>' +
+      '<span class="st">' + row.status + '</span> ' +
+      '<span class="' + cls + '">' + row.points + '</span> ' +
+      '<button class="kill' + (row.status === 'اتشال' ? ' off' : '') + '" data-p="' + p.id + '" data-c="' +
+      cat.replace(/"/g, '&quot;') + '">✕</button></td>';
+  };
+  const rows = view.categories.map((cat) =>
+    '<tr>' + players.map((p) => cell(p, cat)).join('') + '<th>' + cat + '</th></tr>').join('');
+  $('resTables').innerHTML = '<table>' + head + rows + '</table>';
+  $('resTables').onclick = (e) => {
+    const b = e.target.closest('.kill'); if (!b) return;
+    send({ type: 'toggleWrong', playerId: b.dataset.p, category: b.dataset.c });
+  };
+  $('resTotals').innerHTML = players.map((p) =>
+    '<div class="total">' + p.name + '<b>' + (r.totals[p.id] || 0) + '</b>الجولة<br>' +
+    '<span class="st">المجموع ' + (p.score || 0) + '</span></div>').join('');
+  // الترتيب: الأعلى نقطة في الجولة، ولو أكتر من واحد ليهم نفس الرقم يبقى تعادل
+  const ranked = players.map((p) => ({ name: p.name, t: r.totals[p.id] || 0 })).sort((x, y) => y.t - x.t);
+  const top = ranked.length ? ranked[0].t : 0;
+  const winners = ranked.filter((x) => x.t === top).map((x) => x.name);
+  $('resWin').textContent = !players.length ? '' :
+    top === 0 ? 'محدش جاب نقط الجولة دي' :
+    (winners.length > 1 ? 'تعادل: ' + winners.join(' و ') : 'كسب ' + winners[0] + ' 🎉');
+}
+
+$('btnAgain').onclick = () => send({ type: 'again' });
+$('btnLobby').onclick = () => send({ type: 'lobby' });
+
+// ---------- render ----------
+let lastScreen = '';
+let renderedRound = null;
+function render() {
+  if (!view) return;
+  if (view.phase === 'lobby') { catTimer = null; renderLobby(); lastScreen = 'lobby'; }
+  else if (view.phase === 'playing') { if (lastScreen !== 'play') { lastScreen = 'play'; } renderPlay(); }
+  else if (view.phase === 'reveal') { renderResult(); lastScreen = 'result'; }
+}
+
+connect();
+</script>
+</body>
+</html>

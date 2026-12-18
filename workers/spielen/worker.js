@@ -1,4 +1,5 @@
 // Teacher/student game API. Stores: games (teacher content) and results (nickname, score, answers). No IP, no cookies for students.
+import * as busCore from './bus-core.js';
 const DAY = 86400000, RETAIN_DAYS = 90, MAX_BODY = 24000, MAX_RESULTS_PER_GAME = 200;
 const enc = new TextEncoder();
 const json = (o, s = 200, h = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...h } });
@@ -32,6 +33,15 @@ export default {
     const url = new URL(req.url), p = url.pathname, m = req.method;
     try {
       if (!p.startsWith('/api/')) return env.ASSETS.fetch(req);
+
+      if (p === '/api/bus/ws') {
+        const code = (url.searchParams.get('code') || busCore.makeCode()).toUpperCase();
+        const id = env.BUS.idFromName('room:' + code);
+        const headers = new Headers(req.headers);
+        headers.set('x-bus-code', code);
+        const fwd = new Request('https://bus.internal/ws', { headers, method: 'GET' });
+        return env.BUS.get(id).fetch(fwd);
+      }
       if (p === '/api/teacher/login' && m === 'POST') {
         if (env.RL && !(await env.RL.limit({ key: 'login' })).success) return json({ error: 'slow down' }, 429);
         // Brute-force defense: global lockout (no IP stored). 5 wrong tries in 15 min locks login for 15 min, even for the right password.
@@ -158,3 +168,137 @@ export default {
     await env.DB.prepare('DELETE FROM preset_results WHERE created_at < ?').bind(Date.now() - RETAIN_DAYS * DAY).run();
   },
 };
+
+// ——— أتوبيس: غرفة واحدة لكل كود، على Durable Object ———
+export class BusRoom {
+  constructor(state, env) {
+    this.state = state;
+    this.env = env;
+    this.room = null;
+    this.sockets = new Map(); // ws -> playerId
+  }
+
+  async load() {
+    if (!this.room) this.room = (await this.state.storage.get('room')) || null;
+    return this.room;
+  }
+
+  save() {
+    if (this.room) return this.state.storage.put('room', this.room);
+    return Promise.resolve();
+  }
+
+  send(ws, obj) {
+    try { ws.send(JSON.stringify(obj)); } catch (e) {}
+  }
+
+  view(playerId) {
+    return busCore.viewFor(this.room, playerId);
+  }
+
+  broadcast() {
+    if (!this.room) return;
+    for (const [ws, pid] of this.sockets) {
+      this.send(ws, { type: 'state', view: this.view(pid) });
+    }
+  }
+
+  armAlarm() {
+    if (this.room && this.room.phase === 'playing' && this.room.roundEndsAt) {
+      return this.state.storage.setAlarm(this.room.roundEndsAt);
+    }
+    return this.state.storage.deleteAlarm();
+  }
+
+  async alarm() {
+    await this.load();
+    if (this.room && this.room.phase === 'playing' && Date.now() >= this.room.roundEndsAt) {
+      busCore.reveal(this.room, {});
+      await this.save();
+      this.broadcast();
+    }
+  }
+
+  async fetch(req) {
+    const url = new URL(req.url);
+    const code = (req.headers.get('x-bus-code') || url.searchParams.get('code') || '').toUpperCase();
+    if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
+    await this.load();
+    const pair = new WebSocketPair();
+    const client = pair[0], server = pair[1];
+    server.accept();
+    server.addEventListener('message', (ev) => this.onMessage(server, ev.data, code));
+    server.addEventListener('close', () => this.onClose(server));
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  async onClose(ws) {
+    const pid = this.sockets.get(ws);
+    this.sockets.delete(ws);
+    if (this.room && pid) {
+      const p = busCore.findPlayer(this.room, pid);
+      if (p) p.connected = false;
+      await this.save();
+      this.broadcast();
+    }
+  }
+
+  async onMessage(ws, raw, code) {
+    let msg = null;
+    try { msg = JSON.parse(typeof raw === 'string' ? raw : new TextDecoder().decode(raw)); } catch (e) { return; }
+    if (!msg || !msg.type) return;
+
+    if (msg.type === 'create') {
+      if (!this.room) this.room = busCore.createRoom({ code, name: msg.name });
+      const pid = this.room.players[0].id;
+      this.sockets.set(ws, pid);
+      this.send(ws, { type: 'joined', code: this.room.code, playerId: pid });
+      await this.save();
+      this.broadcast();
+      return;
+    }
+
+    if (msg.type === 'join') {
+      if (!this.room) return this.send(ws, { type: 'error', message: 'مفيش غرفة بالكود ده.' });
+      const r = busCore.joinRoom(this.room, { name: msg.name });
+      if (r.error) return this.send(ws, { type: 'error', message: r.error });
+      this.sockets.set(ws, r.player.id);
+      this.send(ws, { type: 'joined', code: this.room.code, playerId: r.player.id });
+      await this.save();
+      this.broadcast();
+      return;
+    }
+
+    if (msg.type === 'resume') {
+      const p = this.room && busCore.findPlayer(this.room, msg.playerId);
+      if (!p) return this.send(ws, { type: 'error', message: 'الغرفة اتقفلت.' });
+      p.connected = true;
+      this.sockets.set(ws, p.id);
+      this.send(ws, { type: 'joined', code: this.room.code, playerId: p.id });
+      await this.save();
+      this.broadcast();
+      return;
+    }
+
+    const pid = this.sockets.get(ws);
+    if (!this.room || !pid) return this.send(ws, { type: 'error', message: 'مش في غرفة.' });
+    if (this.room.phase === 'playing' && Date.now() >= this.room.roundEndsAt) busCore.reveal(this.room, {});
+
+    let out = null;
+    switch (msg.type) {
+      case 'start': out = busCore.startRound(this.room, {}); break;
+      case 'submit': out = busCore.submitAnswers(this.room, pid, msg.answers || {}); break;
+      case 'finish': out = busCore.reveal(this.room, {}); break;
+      case 'toggleWrong': out = busCore.toggleWrong(this.room, msg.playerId, msg.category); break;
+      case 'setSeconds': busCore.setSeconds(this.room, msg.seconds); out = { ok: true }; break;
+      case 'setCategories': out = busCore.setCategories(this.room, msg.categories); break;
+      case 'again': busCore.resetGame(this.room); out = busCore.startRound(this.room, {}); break;
+      case 'lobby': busCore.resetGame(this.room); out = { ok: true }; break;
+      default: out = { error: 'أمر غير معروف.' };
+    }
+    if (out && out.error) this.send(ws, { type: 'error', message: out.error });
+    await this.save();
+    await this.armAlarm();
+    this.broadcast();
+  }
+}

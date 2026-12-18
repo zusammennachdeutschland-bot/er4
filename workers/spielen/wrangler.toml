@@ -11,6 +11,14 @@ run_worker_first = ["/api/*"]
 binding = "DB"
 database_name = "deutsch-spielen"
 database_id = "22eafd21-b0d3-4aad-8eb1-c9c428046c9e"
+[[durable_objects.bindings]]
+name = "BUS"
+class_name = "BusRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["BusRoom"]
+
 [triggers]
 crons = ["17 3 * * *"]
 [observability]

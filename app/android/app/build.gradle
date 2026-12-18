@@ -11,7 +11,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode guestBuild ? 28 : 344
-        versionName guestBuild ? "1.0.28" : "1.14.385"
+        versionName guestBuild ? "1.0.28" : "1.14.386"
         resValue "string", "app_name", guestBuild ? "ER4" : "er4"
         resValue "string", "title_activity_main", guestBuild ? "ER4" : "er4"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
