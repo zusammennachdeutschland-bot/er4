@@ -4,6 +4,9 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
 <title>سبورة ER4</title>
+<script type="importmap">
+{"imports": {"lib0/array": "/vendor/lib0/array.js", "lib0/binary": "/vendor/lib0/binary.js", "lib0/broadcastchannel": "/vendor/lib0/broadcastchannel.js", "lib0/buffer": "/vendor/lib0/buffer.js", "lib0/cache": "/vendor/lib0/cache.js", "lib0/component": "/vendor/lib0/component.js", "lib0/conditions": "/vendor/lib0/conditions.js", "lib0/decoding": "/vendor/lib0/decoding.js", "lib0/diff": "/vendor/lib0/diff.js", "lib0/dom": "/vendor/lib0/dom.js", "lib0/encoding": "/vendor/lib0/encoding.js", "lib0/environment": "/vendor/lib0/environment.js", "lib0/error": "/vendor/lib0/error.js", "lib0/eventloop": "/vendor/lib0/eventloop.js", "lib0/function": "/vendor/lib0/function.js", "lib0/index": "/vendor/lib0/index.js", "lib0/indexeddb": "/vendor/lib0/indexeddb.js", "lib0/isomorphic": "/vendor/lib0/isomorphic.js", "lib0/iterator": "/vendor/lib0/iterator.js", "lib0/json": "/vendor/lib0/json.js", "lib0/list": "/vendor/lib0/list.js", "lib0/logging": "/vendor/lib0/logging.js", "lib0/map": "/vendor/lib0/map.js", "lib0/math": "/vendor/lib0/math.js", "lib0/metric": "/vendor/lib0/metric.js", "lib0/mutex": "/vendor/lib0/mutex.js", "lib0/number": "/vendor/lib0/number.js", "lib0/object": "/vendor/lib0/object.js", "lib0/observable": "/vendor/lib0/observable.js", "lib0/pair": "/vendor/lib0/pair.js", "lib0/performance": "/vendor/lib0/performance.js", "lib0/pledge": "/vendor/lib0/pledge.js", "lib0/prng": "/vendor/lib0/prng.js", "lib0/promise": "/vendor/lib0/promise.js", "lib0/queue": "/vendor/lib0/queue.js", "lib0/random": "/vendor/lib0/random.js", "lib0/set": "/vendor/lib0/set.js", "lib0/sort": "/vendor/lib0/sort.js", "lib0/statistics": "/vendor/lib0/statistics.js", "lib0/storage": "/vendor/lib0/storage.js", "lib0/string": "/vendor/lib0/string.js", "lib0/symbol": "/vendor/lib0/symbol.js", "lib0/test": "/vendor/lib0/test.js", "lib0/testing": "/vendor/lib0/testing.js", "lib0/time": "/vendor/lib0/time.js", "lib0/tree": "/vendor/lib0/tree.js", "lib0/url": "/vendor/lib0/url.js", "lib0/webcrypto": "/vendor/lib0/webcrypto.js", "lib0/websocket": "/vendor/lib0/websocket.js", "yjs": "/vendor/yjs/yjs.mjs"}}
+</script>
 <style>
     :root { color-scheme: dark; }
     html, body { margin: 0; height: 100%; background: #07080c; color: #eef1f6; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; overflow: hidden; }
@@ -49,6 +52,60 @@
     const status = document.getElementById('status');
     let api = null;
     let saveTimer = null;
+    let ydoc = null, ymap = null, syncWs = null, applying = false;
+
+    async function startSync() {
+        const Y = await import('yjs');
+        ydoc = new Y.Doc();
+        ymap = ydoc.getMap('els');
+        const url = WORKER.replace('https://', 'wss://') + '/api/board/ws?room=' + encodeURIComponent(session) +
+            '&ticket=' + encodeURIComponent(params.get('ticket') || '');
+        syncWs = new WebSocket(url);
+        const badge = document.getElementById('badge');
+        syncWs.onopen = () => {
+            badge.classList.add('shared');
+            badge.textContent = 'بيتشارك الآن — ' + (role === 'teacher' ? 'مدرس' : 'طالب');
+            if (ymap.size === 0) pushToY();
+        };
+        syncWs.onclose = () => {
+            badge.textContent = 'المزامنة واقفة — ' + (role === 'teacher' ? 'مدرس' : 'طالب');
+        };
+        syncWs.onmessage = (ev) => {
+            let m = null;
+            try { m = JSON.parse(ev.data); } catch (e) { return; }
+            const list = m.t === 'snap' ? (m.list || []) : (m.t === 'upd' ? [m.d] : []);
+            if (!list.length) return;
+            applying = true;
+            for (const d of list) {
+                try { Y.applyUpdate(ydoc, Uint8Array.from(atob(d), (c) => c.charCodeAt(0)), 'remote'); } catch (e) {}
+            }
+            applying = false;
+            renderFromY();
+        };
+        ydoc.on('update', (update, origin) => {
+            if (origin === 'remote' || !syncWs || syncWs.readyState !== 1) return;
+            let bin = '';
+            for (const b of update) bin += String.fromCharCode(b);
+            syncWs.send(JSON.stringify({ t: 'upd', d: btoa(bin) }));
+        });
+    }
+
+    function renderFromY() {
+        if (!ymap || !api) return;
+        const els = [];
+        ymap.forEach((v) => { try { els.push(JSON.parse(v)); } catch (e) {} });
+        applying = true;
+        api.updateScene({ elements: els });
+        applying = false;
+    }
+
+    function pushToY() {
+        if (!ymap || !api || applying) return;
+        const els = api.getSceneElements();
+        const seen = new Set();
+        for (const el of els) { seen.add(el.id); ymap.set(el.id, JSON.stringify(el)); }
+        for (const key of Array.from(ymap.keys())) if (!seen.has(key)) ymap.delete(key);
+    }
 
     function loadScript(src) {
         return new Promise((resolve, reject) => {
@@ -168,8 +225,10 @@
                     } catch (e) {}
                     status.textContent = 'جاهزة';
                     window.__exc.ready = true;
+                    if (!localMode) startSync().catch(() => {});
                 },
                 onChange: () => {
+                    if (!applying) pushToY();
                     if (saveTimer) clearTimeout(saveTimer);
                     saveTimer = setTimeout(writeScene, 800);
                 },

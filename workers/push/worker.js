@@ -225,6 +225,17 @@ var src_default = {
       const ticket = await signTicket(env, JSON.stringify({ room, role, exp }));
       return json({ ok: true, ticket, role, room, exp });
     }
+
+    if (url.pathname === "/api/board/ws") {
+      const out = await verifyTicket(env, url.searchParams.get("ticket") || "");
+      const room = String(url.searchParams.get("room") || "").toLowerCase();
+      if (!out || String(out.room).toLowerCase() !== room) return new Response("forbidden", { status: 403 });
+      if (req.headers.get("Upgrade") !== "websocket") return new Response("websocket only", { status: 426 });
+      const id = env.BOARD.idFromName("board:" + room);
+      const headers = new Headers(req.headers);
+      headers.set("x-board-room", room);
+      return env.BOARD.get(id).fetch(new Request("https://board.internal/ws", { headers, method: "GET" }));
+    }
     if (url.pathname === "/api/board/check" && req.method === "GET") {
       const out = await verifyTicket(env, url.searchParams.get("ticket") || "");
       return out ? json({ ok: true, room: out.room, role: out.role, exp: out.exp }) : json({ ok: false }, 403);
@@ -800,8 +811,46 @@ async function verifyTicket(env, ticket) {
   } catch (e) { return null; }
 }
 
+
+// ——— سبورة الدرس: غرفة واحدة لكل درس، بتخزن سجل التعديلات وبتوزعها على المسموح لهم بس ———
+class BoardRoom {
+  constructor(state, env) {
+    this.state = state;
+    this.env = env;
+    this.socks = new Set();
+  }
+
+  async fetch(req) {
+    if (req.headers.get("Upgrade") !== "websocket") return new Response("websocket only", { status: 426 });
+    const pair = new WebSocketPair();
+    const client = pair[0], server = pair[1];
+    server.accept();
+    this.socks.add(server);
+    const log = (await this.state.storage.get("log")) || [];
+    try { server.send(JSON.stringify({ t: "snap", list: log })); } catch (e) {}
+    server.addEventListener("message", async (ev) => {
+      let m = null;
+      try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (!m || m.t !== "upd" || typeof m.d !== "string" || m.d.length > 400000) return;
+      const cur = (await this.state.storage.get("log")) || [];
+      cur.push(m.d);
+      if (cur.length > 3000) cur.splice(0, cur.length - 3000);
+      await this.state.storage.put("log", cur);
+      for (const s of this.socks) {
+        if (s === server) continue;
+        try { s.send(JSON.stringify({ t: "upd", d: m.d })); } catch (e) {}
+      }
+    });
+    const drop = () => this.socks.delete(server);
+    server.addEventListener("close", drop);
+    server.addEventListener("error", drop);
+    return new Response(null, { status: 101, webSocket: client });
+  }
+}
+
 export {
   Room,
+  BoardRoom,
   src_default as default
 };
 //# sourceMappingURL=index.js.map
