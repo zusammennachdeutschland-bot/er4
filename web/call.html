@@ -817,7 +817,8 @@ $('boardBtn').onclick = () => {
     const open = b.style.display === 'block';
     if (!open && !b.getAttribute('data-room')) {
         b.setAttribute('data-room', id);
-        b.src = 'board-exc.html?room=' + encodeURIComponent(id);
+        const auth = hostKey ? '&h=' + encodeURIComponent(hostKey) : (myId ? '&pid=' + encodeURIComponent(myId) : '');
+        b.src = 'board-exc.html?room=' + encodeURIComponent(id) + auth;
     }
     b.style.display = open ? 'none' : 'block';
     $('boardBtn').textContent = open ? 'افتح السبورة' : 'اقفل السبورة';
