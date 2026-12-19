@@ -85,7 +85,7 @@ public final class DuaOverlay {
                     body.setTextSize(16);
                     body.setLineSpacing(5 * d, 1f);
                     body.setGravity(Gravity.END);
-                    body.setMaxWidth(Math.max((int) (180 * d), screenW - (int) (56 * d)));
+                    body.setMaxWidth(Math.max((int) (180 * d), (int) (screenW * 0.78f) - (int) (36 * d)));
 
                     LinearLayout row = new LinearLayout(c);
                     row.setOrientation(LinearLayout.HORIZONTAL);
@@ -125,11 +125,18 @@ public final class DuaOverlay {
                         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                             | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
                         PixelFormat.TRANSLUCENT);
-                    lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-                    int top = AyahService.cardBottomPx > 0 ? AyahService.cardBottomPx + (int) (8 * d) : (int) (72 * d);
+                    // الكارت في الركن العلوي زي شريط الأذكار اللي اتفقنا عليه، مش في نص الشاشة.
+                    int sbH = 0;
+                    try {
+                        int sid = c.getResources().getIdentifier("status_bar_height", "dimen", "android");
+                        if (sid > 0) sbH = c.getResources().getDimensionPixelSize(sid);
+                    } catch (Exception e) { /* ignore */ }
+                    lp.gravity = Gravity.TOP | Gravity.END;
+                    int top = Math.max(sbH + (int) (8 * d), AyahService.cardBottomPx > 0 ? AyahService.cardBottomPx + (int) (8 * d) : 0);
                     // كارت الأذكار العايم لو ظاهر: كارت الدعاء ينزل تحته، مايركبش عليه.
                     int adhBottom = AdhkarOverlay.bottomPx();
                     if (adhBottom > 0) top = Math.max(top, adhBottom + (int) (10 * d));
+                    lp.x = (int) (10 * d);
                     lp.y = top;
 
                     // الدوسة على الكارت نفسه: يختفي فورًا والدعاء ده مابيرجعش تاني النهاردة.
@@ -144,7 +151,7 @@ public final class DuaOverlay {
 
                     box.setMinimumWidth((int) (220 * d));
                     box.setAlpha(0f);
-                    box.setTranslationX(screenW * 0.45f);
+                    box.setTranslationX(-60 * d);
                     wm.addView(box, lp);
                     card = box;
                     box.animate().alpha(1f).translationX(0f).setDuration(260).start();

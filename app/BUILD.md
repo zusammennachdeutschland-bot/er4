@@ -1,4 +1,4 @@
-# ER4 Android source | 1.14.387 (version code 346)
+# ER4 Android source | 1.14.388 (version code 345)
 
 The native project is in `android/`. It includes the Gradle wrapper, manifest, Java sources, Android resources and audio, Capacitor configuration, and the packaged web assets in `android/app/src/main/assets/public/`. The editable web sources are in `src/` and `public/`, with a lockfile, Vite configuration and build scripts. No signing keys, passwords, API keys, private account data, dependency caches or build outputs are shipped.
 
