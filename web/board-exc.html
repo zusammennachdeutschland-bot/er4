@@ -19,11 +19,14 @@
     #bar button.main { background: #2dd4bf; color: #06231f; }
     #bar button.gold { background: #d4b26a; color: #241a05; }
     #status { font-size: 11.5px; color: #94a3b8; padding: 0 8px; min-width: 42px; text-align: center; }
-    #badge { position: absolute; top: 8px; right: 8px; z-index: 30; font-size: 11.5px; font-weight: 700;
-        padding: 6px 10px; border-radius: 14px; border: 1px solid #1e2430; background: rgba(16,19,26,.92); color: #94a3b8; }
+    #badge { position: absolute; bottom: 132px; left: 50%; transform: translateX(-50%); z-index: 30; font-size: 11.5px; font-weight: 700;
+        padding: 5px 12px; border-radius: 14px; border: 1px solid #1e2430; background: rgba(16,19,26,.92); color: #94a3b8;
+        white-space: nowrap; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; }
+    @media (max-height: 520px) { #badge { bottom: 118px; } }
     #badge.shared { color: #2dd4bf; border-color: #2dd4bf; }
     #denied { position: absolute; inset: 0; display: none; place-items: center; text-align: center; padding: 24px;
-        color: #fff; font-size: 16px; font-weight: 700; background: #07080c; z-index: 40; }
+        color: #fff; font-size: 16px; font-weight: 700; line-height: 1.7; background: #07080c; z-index: 40; }
+    #denied > span { display: block; max-width: 30ch; }
     #boot { position: absolute; inset: 0; display: grid; place-items: center; color: #94a3b8; font-size: 13px; }
 </style>
 </head>
@@ -188,30 +191,36 @@
     async function gate() {
         if (localMode) {
             document.getElementById('badge').textContent = 'سبورة محلية — مش بتتشارك';
-            return true;
+            return { ok: true };
         }
         const t = await getTicket();
-        if (!t) return false;
+        if (!t) return { ok: false, reason: 'no_ticket' };
         try {
             const r = await fetch(WORKER + '/api/board/check?ticket=' + encodeURIComponent(t), { cache: 'no-store' });
             const j = await r.json().catch(() => null);
-            if (!r.ok || !j || !j.ok) return false;
-            if (String(j.room).toLowerCase() !== session) return false;
+            if (!r.ok || !j || !j.ok) return { ok: false, reason: String((j && j.error) || 'denied') };
+            if (String(j.room).toLowerCase() !== session) return { ok: false, reason: 'denied' };
             role = String(j.role || '');
             storeKey = 'er4.exc.room.' + session;
             const badge = document.getElementById('badge');
             badge.classList.add('shared');
             badge.textContent = 'سبورة الدرس (' + (role === 'teacher' ? 'مدرس' : 'طالب') + ') — المزامنة لسه مش مفعّلة';
-            return true;
-        } catch (e) { return false; }
+            return { ok: true };
+        } catch (e) { return { ok: false, reason: 'offline' }; }
     }
 
     (async () => {
-        if (!(await gate())) {
+        const g = await gate();
+        if (!g.ok) {
             document.getElementById('boot').style.display = 'none';
             document.getElementById('bar').style.display = 'none';
             const d = document.getElementById('denied');
-            d.textContent = 'السبورة دي مش ليك. افتحها من جوه درسك.';
+            d.textContent = '';
+            const line = document.createElement('span');
+            line.textContent = (g.reason === 'session_ended' || g.reason === 'no_ticket')
+                ? 'انت مش جوه الحصة دلوقتي. لازم تكون في الحصة عشان السبورة تفتح — ارجع للحصة وافتحها من هناك.'
+                : 'السبورة دي مش ليك. افتحها من جوه درسك.';
+            d.appendChild(line);
             d.style.display = 'grid';
             window.__exc = { ready: false, denied: true };
             return;
