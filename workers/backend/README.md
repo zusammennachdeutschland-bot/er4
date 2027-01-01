@@ -11,8 +11,8 @@ One Cloudflare Worker + D1 (`schema.sql`):
   is set; passwords stored as PBKDF2 hashes), `POST /auth/login`.
   Tokens are HMAC-signed with the `AUTH_SECRET` secret. No secret is in code —
   this repo is public.
-- Records, owner-scoped, for `students`, `attendance`, `fees`, `lessons`,
-  `homework`, `results`: `GET /api/<collection>`,
+- Records, owner-scoped, for `students`, `groups`, `schedule`, `attendance`,
+  `fees`, `expenses`, `lessons`, `homework`, `results`, `settings`: `GET /api/<collection>`,
   `PUT /api/<collection>/<id>` with `{ data, student_id?, updated_at? }`,
   `DELETE /api/<collection>/<id>` (soft delete).
 - Sync: `GET /api/sync?since=<ms>` returns changes (including deletions);
@@ -21,7 +21,7 @@ One Cloudflare Worker + D1 (`schema.sql`):
 - Student portal: teacher `POST /api/students/<id>/portal-code` returns a
   one-time-shown code (only its hash is stored; regenerating revokes the old
   one). Student `POST /portal/login` with the code, then `GET /portal/me`
-  returns only that student's homework and results.
+  returns only that student's homework, results, attendance and lessons.
 
 ## Before deploying (owner decision)
 
@@ -29,8 +29,16 @@ One Cloudflare Worker + D1 (`schema.sql`):
 2. Put its id in `wrangler.toml`, apply `schema.sql`.
 3. `wrangler secret put AUTH_SECRET`, and `SETUP_CODE` only while registering.
 4. Deploy under a new worker name and test with throwaway data first.
-5. The new program's exact data shape still has to be confirmed with its
-   builder; `data` is intentionally JSON so fields can settle without
-   migrations.
+5. Canonical data shape is defined in `DATA-SHAPE.md` (owner-approved route:
+   built and dummy-tested without waiting on anyone else). `data` stays JSON
+   so extra fields never need migrations.
+
+## Dummy-data trial (no deploy)
+`node --test workers/backend.test.mjs` runs the whole flow in memory with
+throwaway data: teacher register/login, every collection, sync conflicts and
+deletions, second-teacher isolation, portal-code revocation and student
+isolation. `seed-dummy.mjs` does the same against a running local/dev worker
+(`BASE_URL`, `SETUP_CODE` env vars) and prints a summary; it refuses any
+non-localhost URL unless `ALLOW_REMOTE_DUMMY=1` is set explicitly.
 
 Tests: `node --test workers/backend.test.mjs`

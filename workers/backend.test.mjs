@@ -102,3 +102,66 @@ test('teacher register/login, records, sync conflict, portal isolation', async (
   r = await call(env, 'GET', '/api/students', undefined, studentToken);
   assert.equal(r.status, 401);
 });
+
+test('dummy data: all collections, isolation, delete sync, code revocation', async () => {
+  const env = mockEnv();
+  let r = await call(env, 'POST', '/auth/register',
+    { email: 'a@example.com', password: 'password-1', setup_code: 'setup-123' });
+  const t1 = (await r.json()).token;
+  r = await call(env, 'POST', '/auth/register',
+    { email: 'b@example.com', password: 'password-2', setup_code: 'setup-123' });
+  const t2 = (await r.json()).token;
+
+  const seed = [
+    ['groups', 'g1', { name: 'Klasse 7A' }],
+    ['students', 's1', { name: 'Dummy One', group_id: 'g1', active: true }],
+    ['schedule', 'sch1', { group_id: 'g1', weekday: 0, start: '16:00', end: '17:30' }],
+    ['attendance', 'a1', { date: '2027-01-03', status: 'present' }, 's1'],
+    ['fees', 'f1', { month: '2027-01', amount_minor: 30000, paid_minor: 0 }, 's1'],
+    ['expenses', 'e1', { date: '2027-01-03', title: 'Tools', amount_minor: 5000 }],
+    ['lessons', 'l1', { date: '2027-01-03', title: 'Lektion 1' }, 's1'],
+    ['homework', 'h1', { title: 'Übung 1' }, 's1'],
+    ['results', 'r1', { title: 'Quiz', score: 9, max_score: 10 }, 's1'],
+    ['settings', 'main', { teacher_name: 'Dummy' }],
+  ];
+  for (const [col, id, data, sid] of seed) {
+    r = await call(env, 'PUT', `/api/${col}/${id}`, { data, student_id: sid, updated_at: 3000 }, t1);
+    assert.equal(r.status, 200, col);
+  }
+  // Second teacher sees none of it.
+  r = await call(env, 'GET', '/api/students', undefined, t2);
+  assert.deepEqual((await r.json()).items, []);
+
+  // Delete propagates through sync.
+  r = await call(env, 'DELETE', '/api/homework/h1', undefined, t1);
+  assert.equal(r.status, 200);
+  r = await call(env, 'GET', '/api/sync?since=0', undefined, t1);
+  const changes = (await r.json()).changes;
+  assert.equal(changes.find((c) => c.id === 'h1').deleted, true);
+  assert.equal(changes.length, seed.length);
+
+  // Regenerating a portal code revokes the old one; portal never shows fees.
+  r = await call(env, 'POST', '/api/students/s1/portal-code', {}, t1);
+  const oldCode = (await r.json()).code;
+  r = await call(env, 'POST', '/api/students/s1/portal-code', {}, t1);
+  const newCode = (await r.json()).code;
+  r = await call(env, 'POST', '/portal/login', { code: oldCode });
+  assert.equal(r.status, 401);
+  r = await call(env, 'POST', '/portal/login', { code: newCode });
+  assert.equal(r.status, 200);
+  const st = (await r.json()).token;
+  r = await call(env, 'GET', '/portal/me', undefined, st);
+  const me = await r.json();
+  assert.equal(me.fees, undefined);
+  assert.deepEqual(me.results.map((x) => x.id), ['r1']);
+  assert.deepEqual(me.attendance.map((x) => x.id), ['a1']);
+  assert.deepEqual(me.homework, []); // deleted
+
+  // Registration closed without SETUP_CODE; bad token rejected.
+  const closed = { ...mockEnv(), SETUP_CODE: undefined };
+  r = await call(closed, 'POST', '/auth/register',
+    { email: 'c@example.com', password: 'password-3', setup_code: 'setup-123' });
+  assert.equal(r.status, 403);
+  r = await call(env, 'GET', '/api/students', undefined, 'bad.token.here');
+  assert.equal(r.status, 401);
+});

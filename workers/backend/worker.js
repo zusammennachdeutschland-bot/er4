@@ -3,7 +3,7 @@
 // One Cloudflare Worker + D1: teacher login, owner-scoped sync of students /
 // attendance / fees / lessons / homework / results, and a student portal.
 // Secrets come only from Worker secrets: AUTH_SECRET, SETUP_CODE.
-const COLLECTIONS = ['students', 'attendance', 'fees', 'lessons', 'homework', 'results'];
+const COLLECTIONS = ['students', 'groups', 'schedule', 'attendance', 'fees', 'expenses', 'lessons', 'homework', 'results', 'settings'];
 const ID_RE = /^[A-Za-z0-9_-]{1,80}$/;
 const te = new TextEncoder();
 const b64u = (buf) => {
@@ -119,7 +119,7 @@ export default {
       const c = await readToken(env, req, 'student');
       if (!c) return err(401, 'unauthorized');
       const out = {};
-      for (const col of ['homework', 'results']) {
+      for (const col of ['homework', 'results', 'attendance', 'lessons']) {
         const { results } = await env.DB.prepare(
           'SELECT * FROM records WHERE owner_id = ? AND collection = ? AND student_id = ? AND deleted = 0 ORDER BY updated_at DESC')
           .bind(c.owner, col, c.sub).all();
