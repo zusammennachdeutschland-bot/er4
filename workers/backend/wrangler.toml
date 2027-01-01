@@ -1,0 +1,13 @@
+# New clean backend for the new program. NOT deployed yet.
+# Before any deploy: create a NEW D1 database, put its id below, apply
+# schema.sql to it, and set secrets (never commit them):
+#   wrangler secret put AUTH_SECRET
+#   wrangler secret put SETUP_CODE   (only while registering the teacher)
+name = "er4-backend-new"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "er4-backend-new"
+database_id = "REPLACE_WITH_NEW_D1_DATABASE_ID"
